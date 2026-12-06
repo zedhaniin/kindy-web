@@ -55,19 +55,19 @@ export async function sendOtpEmail(params: {
   const secure = process.env.SMTP_SECURE === "true" || port === 465;
 
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST,
+    host: process.env.SMTP_HOST?.trim(),
     port,
     secure,
     auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASS,
+      user: process.env.SMTP_USER?.trim(),
+      pass: process.env.SMTP_PASS?.replace(/\s+/g, ""),
     },
   });
 
   const html = `
     <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#ffffff; padding:32px; color:#090514;">
       <div style="max-width:480px; margin:0 auto; border:3px solid #090514; border-radius:24px; padding:28px; box-shadow:6px 6px 0px #090514; background:#ffffff;">
-        <div style="display:inline-block; background:#FFE14D; border:2px solid #090514; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
+        <div style="display:inline-block; background:#FFE600; border:2px solid #090514; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
           KINDY • TEMAN ONLINEMU
         </div>
         <h1 style="margin:0 0 10px; font-size:22px; font-weight:900;">${copy.heading}</h1>
@@ -95,4 +95,61 @@ export async function sendOtpEmail(params: {
   });
 
   return { delivered: true, devFallback: false };
+}
+
+export async function sendGentleReminderEmail(params: {
+  to: string;
+  name: string;
+  title: string;
+  description?: string | null;
+  dueLabel: string;
+}): Promise<{ delivered: boolean }> {
+  if (!isSmtpConfigured()) {
+    return { delivered: false };
+  }
+
+  const port = Number(process.env.SMTP_PORT ?? 587);
+  const secure = process.env.SMTP_SECURE === "true" || port === 465;
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST?.trim(),
+    port,
+    secure,
+    auth: {
+      user: process.env.SMTP_USER?.trim(),
+      pass: process.env.SMTP_PASS?.replace(/\s+/g, ""),
+    },
+  });
+
+  const html = `
+    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#ffffff; padding:32px; color:#090514;">
+      <div style="max-width:480px; margin:0 auto; border:3px solid #090514; border-radius:24px; padding:28px; box-shadow:6px 6px 0px #090514; background:#ffffff;">
+        <div style="display:inline-block; background:#00E59B; border:2px solid #090514; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
+          KINDY • PENGINGAT LEMBUT
+        </div>
+        <h1 style="margin:0 0 8px; font-size:22px; font-weight:900;">Hai ${params.name}, pengingat kecil buatmu 🌱</h1>
+        <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#334155;">
+          Pelan-pelan aja ya! Ini jadwal yang sempat kamu titipin ke Kindy:
+        </p>
+        <div style="margin:16px 0; padding:18px; background:#FFE600; border:2.5px solid #090514; border-radius:18px; box-shadow:4px 4px 0px #090514;">
+          <div style="font-size:18px; font-weight:900; color:#090514;">${params.title}</div>
+          ${params.description ? `<p style="margin:8px 0 0; font-size:13px; font-weight:600;">${params.description}</p>` : ""}
+          <div style="margin-top:10px; font-family:monospace; font-size:12px; font-weight:800;">🕒 ${params.dueLabel}</div>
+        </div>
+        <p style="margin:0; font-size:12px; color:#64748b;">
+          Nggak perlu terburu-buru—lakukan sesuai ritmemu ya!
+        </p>
+      </div>
+    </div>
+  `;
+
+  await transporter.sendMail({
+    from: process.env.SMTP_FROM || process.env.SMTP_USER,
+    to: params.to,
+    subject: `Pengingat lembut Kindy: ${params.title}`,
+    text: `Hai ${params.name}, pengingat kecil dari Kindy: "${params.title}" pada ${params.dueLabel}. Pelan-pelan aja ya!`,
+    html,
+  });
+
+  return { delivered: true };
 }

@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-handwriting: var(--font-caveat), cursive;
+
+  /* Brand Electric Blue Palette */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+
+  /* Ink / Border Dark Color */
+  --color-stage-950: #090514;
+
+  /* Super Bright Playful Neo-Brutalist Accents */
+  --color-sunny: #ffe600;
+  --color-mint: #00e59b;
+  --color-pink: #ff4d8d;
+  --color-sky: #00d4ff;
+  --color-peach: #ff7a2f;
+  --color-redpop: #ef4444;
+}
+
+/* Neo-Brutalist Crisp Dot Paper Texture on White */
+.neo-dots {
+  background-image: radial-gradient(rgba(9, 5, 20, 0.13) 1.35px, transparent 1.35px);
+  background-size: 22px 22px;
+}
+
+/* Subtle Notebook Lined Paper Texture for Diary */
+.diary-lined {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(9, 5, 20, 0.08) 32px);
+  background-size: 100% 32px;
+}
+
+/* Neo-Brutalist Tactile Card Surface */
+.neo-card {
+  border: 2px solid #090514;
+  box-shadow: 4px 4px 0px #090514;
+}
+
+.neo-card-lg {
+  border: 2.5px solid #090514;
+  box-shadow: 6px 6px 0px #090514;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+body {
+  background-color: #ffffff;
+  color: #090514;
+  font-family: var(--font-sans);
+}

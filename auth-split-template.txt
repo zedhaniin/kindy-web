@@ -1,0 +1,765 @@
+================================================================================
+TEMPLATE UI & ANIMASI SPLIT-SCREEN LOGIN / REGISTER (NEO-BRUTALIST UNGU)
+Gaya: Putih Halftone (.neo-dots) + Ungu (brand-600) + Border/Ink (#090514)
+Animasi: Curved Purple Sliding Curtain Swap (/login <-> /register)
+================================================================================
+
+[CARA PAKAI]
+Berikan seluruh isi file .txt ini ke AI agent di project barumu, lalu ganti:
+- [BRAND_NAME]        -> Contoh: "Nama Aplikasi Kamu"
+- [LOGO_SRC]          -> Contoh: "/images/logo.png"
+- [LOGIN_ENDPOINT]    -> Contoh: "/api/auth/login"
+- [REGISTER_ENDPOINT] -> Contoh: "/api/auth/register"
+- [AFTER_LOGIN_URL]   -> Contoh: "/dashboard"
+- [AFTER_REGISTER_URL]-> Contoh: "/verify-otp" atau "/login"
+
+--------------------------------------------------------------------------------
+BAGIAN 1: PROMPT INSTRUKSI UNTUK AI AGENT
+--------------------------------------------------------------------------------
+Implementasikan halaman Login (`/login`) dan Register (`/register`) dengan
+desain Split-Screen Neo-Brutalist + animasi Curved Purple Curtain Slide-Swap:
+1. Install dependency: `npm install motion lucide-react`
+2. Bungkus `/login` dan `/register` dengan `app/(auth)/layout.tsx` yang merender
+   `<AuthSplitShell>` agar wrapper tidak ter-unmount saat pindah route sehingga
+   animasi transisi CSS (`duration-[650ms] ease-[cubic-bezier(0.65,0,0.35,1)]`)
+   berjalan mulus.
+3. Jangan ubah struktur class animasi tirai melengkung (`rounded-l-[5.5rem]` /
+   `rounded-r-[5.5rem]`) atau efek 2D-to-3D hover pada input, kartu, dan tombol.
+4. Pastikan tombol submit memakai `InteractiveHoverButton` dengan `showDot={false}`
+   (tanpa titik di samping teks tombol), dan jangan taruh badge/eyebrow pill di
+   atas judul `"Login"` atau `"Membuat Akun"`.
+5. Hubungkan form submit ke backend auth milik project ini.
+
+--------------------------------------------------------------------------------
+BAGIAN 2: TAILWIND & CSS TOKENS (`src/app/globals.css`)
+--------------------------------------------------------------------------------
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand Purple Palette */
+  --color-brand-50: oklch(0.97 0.02 285);
+  --color-brand-100: oklch(0.93 0.04 285);
+  --color-brand-200: oklch(0.87 0.08 285);
+  --color-brand-400: oklch(0.68 0.18 285);
+  --color-brand-500: oklch(0.55 0.24 285);
+  --color-brand-600: oklch(0.48 0.26 285);
+  --color-brand-700: oklch(0.40 0.24 285);
+
+  /* Ink / Border Dark Color */
+  --color-stage-950: #090514;
+}
+
+/* Neo-Brutalist Crisp Dot Paper Texture on White */
+.neo-dots {
+  background-image: radial-gradient(rgba(9, 5, 20, 0.11) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 3: FONT SETUP (`src/app/layout.tsx`)
+--------------------------------------------------------------------------------
+import {
+  Bricolage_Grotesque,
+  JetBrains_Mono,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
+import "./globals.css";
+
+const bricolageGrotesque = Bricolage_Grotesque({
+  variable: "--font-bricolage",
+  subsets: ["latin"],
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  variable: "--font-jetbrains-mono",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+});
+
+// Pada <html> di RootLayout, pasang class:
+// className={`${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
+
+--------------------------------------------------------------------------------
+BAGIAN 4: `src/components/ui/InteractiveHoverButton.tsx`
+--------------------------------------------------------------------------------
+"use client";
+
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+
+type Variant = "primary" | "white" | "dark";
+
+interface InteractiveHoverButtonProps {
+  children: React.ReactNode;
+  href?: string;
+  external?: boolean;
+  type?: "button" | "submit" | "reset";
+  disabled?: boolean;
+  onClick?: () => void;
+  variant?: Variant;
+  className?: string;
+  showArrow?: boolean;
+  showDot?: boolean;
+}
+
+const VARIANT_CLASSES: Record<
+  Variant,
+  {
+    base: string;
+    fill: string;
+    hoverText: string;
+  }
+> = {
+  primary: {
+    base: "bg-brand-600 text-white border-stage-950 hover:shadow-[5px_5px_0px_#090514]",
+    fill: "bg-white",
+    hoverText: "text-stage-950",
+  },
+  white: {
+    base: "bg-white text-stage-950 border-stage-950 hover:shadow-[5px_5px_0px_#6d28d9]",
+    fill: "bg-stage-950",
+    hoverText: "text-white",
+  },
+  dark: {
+    base: "bg-stage-950 text-white border-stage-950 hover:shadow-[5px_5px_0px_#6d28d9]",
+    fill: "bg-brand-600",
+    hoverText: "text-white",
+  },
+};
+
+export function InteractiveHoverButton({
+  children,
+  href,
+  external = false,
+  type = "button",
+  disabled = false,
+  onClick,
+  variant = "primary",
+  className = "",
+  showArrow = true,
+  showDot = false,
+}: InteractiveHoverButtonProps) {
+  const theme = VARIANT_CLASSES[variant];
+  const sharedClass = `group relative inline-flex cursor-pointer items-center justify-center overflow-hidden rounded-2xl border-2 px-6 py-3.5 text-sm font-extrabold tracking-tight transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 active:shadow-none disabled:pointer-events-none disabled:opacity-60 ${theme.base} ${className}`;
+
+  const innerContent = (
+    <>
+      {showDot ? (
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full transition-transform duration-300 group-hover:scale-[110] ${theme.fill}`}
+          />
+          <span className="inline-flex items-center gap-2 transition-all duration-300 group-hover:translate-x-10 group-hover:opacity-0">
+            {children}
+          </span>
+        </div>
+      ) : (
+        <>
+          <span
+            className={`pointer-events-none absolute inset-0 -translate-x-full transition-transform duration-300 group-hover:translate-x-0 ${theme.fill}`}
+          />
+          <span className="relative z-10 inline-flex items-center gap-2 transition-all duration-300 group-hover:translate-x-10 group-hover:opacity-0">
+            {children}
+          </span>
+        </>
+      )}
+
+      <div
+        className={`absolute inset-0 z-10 flex -translate-x-8 items-center justify-center gap-2 opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 ${theme.hoverText}`}
+      >
+        <span className="inline-flex items-center gap-2">{children}</span>
+        {showArrow && <ArrowRight className="h-4 w-4 shrink-0" />}
+      </div>
+    </>
+  );
+
+  if (href) {
+    if (external) {
+      return (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onClick}
+          className={sharedClass}
+        >
+          {innerContent}
+        </a>
+      );
+    }
+    return (
+      <Link href={href} onClick={onClick} className={sharedClass}>
+        {innerContent}
+      </Link>
+    );
+  }
+
+  return (
+    <button
+      type={type}
+      disabled={disabled}
+      onClick={onClick}
+      className={sharedClass}
+    >
+      {innerContent}
+    </button>
+  );
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 5: `src/components/auth/AuthSplitShell.tsx`
+--------------------------------------------------------------------------------
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
+import { AuthVisualStage } from "@/components/auth/AuthVisualStage";
+
+export function AuthSplitShell({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const isRegister = pathname.startsWith("/register");
+
+  return (
+    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white neo-dots px-4 py-8 sm:px-6 lg:px-8 font-sans text-stage-950 antialiased">
+      {/* Mobile Header */}
+      <div className="mb-6 flex w-full max-w-5xl items-center justify-between lg:hidden">
+        <Link href="/" className="group flex items-center gap-3">
+          <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border-2 border-stage-950 bg-white p-0.5 transition-all group-hover:-translate-y-0.5 group-hover:shadow-[3px_3px_0px_#090514]">
+            <Image
+              src="[LOGO_SRC]"
+              alt="[BRAND_NAME]"
+              width={36}
+              height={36}
+              className="h-full w-full rounded-lg object-cover"
+            />
+          </div>
+          <span className="font-display text-xl font-black tracking-tight text-stage-950">
+            [BRAND_NAME]
+          </span>
+        </Link>
+      </div>
+
+      {/* Centered Split-Card Container with Sliding Curved Purple Curtain */}
+      <div className="relative flex min-h-[580px] w-full max-w-5xl overflow-hidden rounded-[2.25rem] border-2 border-stage-950 bg-white transition-shadow duration-200 hover:shadow-[8px_8px_0px_#090514]">
+        {/* Sliding Form Column (Desktop: starts right on Login, slides left on Register) */}
+        <div
+          className={`relative z-10 flex w-full lg:w-1/2 items-center justify-center bg-white p-7 sm:p-12 transition-transform duration-[650ms] ease-[cubic-bezier(0.65,0,0.35,1)] will-change-transform ${
+            isRegister ? "lg:translate-x-0" : "lg:translate-x-full"
+          }`}
+        >
+          <motion.div
+            key={pathname}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.28, delay: 0.14 }}
+            className="w-full max-w-md"
+          >
+            {children}
+          </motion.div>
+        </div>
+
+        {/* Sliding Curved Purple Curtain Overlay (Desktop) */}
+        <div
+          className={`hidden lg:block absolute inset-y-0 left-0 z-30 w-1/2 bg-brand-600 transition-all duration-[650ms] ease-[cubic-bezier(0.65,0,0.35,1)] will-change-transform ${
+            isRegister
+              ? "translate-x-full rounded-l-[5.5rem] border-l-2 border-stage-950"
+              : "translate-x-0 rounded-r-[5.5rem] border-r-2 border-stage-950"
+          }`}
+        >
+          <AuthVisualStage isRegister={isRegister} />
+        </div>
+      </div>
+
+      {/* Bottom Back to Home */}
+      <div className="mt-7 text-center">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950 bg-white px-4 py-2 text-xs font-extrabold text-stage-950 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-brand-50 hover:shadow-[4px_4px_0px_#090514]"
+        >
+          <ArrowLeft className="h-3.5 w-3.5 text-brand-600" />
+          <span>Kembali ke Beranda</span>
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 6: `src/components/auth/AuthVisualStage.tsx`
+--------------------------------------------------------------------------------
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowLeftRight } from "lucide-react";
+
+export function AuthVisualStage({
+  isRegister = false,
+}: {
+  isRegister?: boolean;
+}) {
+  return (
+    <div className="flex h-full w-full flex-col justify-between p-10 lg:p-12 text-white">
+      {/* Top: Simplified Logo + Name */}
+      <div className="flex items-center">
+        <Link
+          href="/"
+          className="group inline-flex items-center gap-3.5 transition-transform duration-200 hover:-translate-y-0.5"
+        >
+          <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-1 transition-all group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0px_#090514]">
+            <Image
+              src="[LOGO_SRC]"
+              alt="[BRAND_NAME] Logo"
+              width={40}
+              height={40}
+              className="h-full w-full rounded-xl object-cover"
+            />
+          </div>
+          <span className="font-display text-2xl font-black tracking-tight text-white">
+            [BRAND_NAME]
+          </span>
+        </Link>
+      </div>
+
+      {/* Center: Title + Switch Route Button */}
+      <div className="my-auto flex flex-col items-start py-10">
+        <h2 className="font-display text-3xl xl:text-4xl font-black leading-tight tracking-tight text-white">
+          {isRegister ? "Gabung [BRAND_NAME]" : "Selamat Datang Kembali"}
+        </h2>
+
+        <div className="mt-7">
+          <Link
+            href={isRegister ? "/login" : "/register"}
+            className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-stage-950 bg-white px-6 py-3.5 text-sm font-black text-stage-950 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-stage-950 hover:text-white hover:shadow-[5px_5px_0px_#090514] active:translate-x-0 active:translate-y-0 active:shadow-none"
+          >
+            <ArrowLeftRight className="h-4 w-4 shrink-0" />
+            <span>{isRegister ? "Login" : "Daftar Sekarang"}</span>
+          </Link>
+        </div>
+      </div>
+
+      {/* Spacer for clean vertical centering */}
+      <div className="h-6" aria-hidden="true" />
+    </div>
+  );
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 7: `src/app/(auth)/layout.tsx`
+--------------------------------------------------------------------------------
+import { AuthSplitShell } from "@/components/auth/AuthSplitShell";
+
+export default function AuthLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  return <AuthSplitShell>{children}</AuthSplitShell>;
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 8: `src/components/auth/LoginForm.tsx`
+--------------------------------------------------------------------------------
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
+import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
+
+export function LoginForm({ redirectPath }: { redirectPath?: string }) {
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [remember, setRemember] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    setLoading(true);
+
+    try {
+      const res = await fetch("[LOGIN_ENDPOINT]", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password, remember }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message || "Email atau password salah.");
+        setLoading(false);
+        return;
+      }
+
+      const target =
+        redirectPath && redirectPath.startsWith("/")
+          ? redirectPath
+          : data.redirectTo || "[AFTER_LOGIN_URL]";
+      router.push(target);
+      router.refresh();
+    } catch {
+      setError("Gagal terhubung ke server. Coba beberapa saat lagi.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div>
+      <div className="mb-7">
+        <h2 className="font-display text-3xl font-black tracking-tight text-stage-950">
+          Login
+        </h2>
+        <p className="mt-1.5 text-sm font-semibold text-slate-600">
+          Masuk ke akun [BRAND_NAME] kamu untuk melanjutkan.
+        </p>
+      </div>
+
+      {error && (
+        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Alamat Email
+          </label>
+          <input
+            id="email"
+            type="email"
+            required
+            autoFocus
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="contoh@email.com"
+            className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Password
+          </label>
+          <div className="relative">
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              required
+              autoComplete="current-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label="Tampilkan password"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-brand-50 hover:text-stage-950"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div className="mt-1 flex items-center justify-between">
+          <label className="flex cursor-pointer select-none items-center gap-2">
+            <input
+              type="checkbox"
+              checked={remember}
+              onChange={(e) => setRemember(e.target.checked)}
+              className="h-4 w-4 rounded border-2 border-stage-950 accent-brand-600"
+            />
+            <span className="text-xs font-bold text-slate-700">
+              Ingat saya
+            </span>
+          </label>
+          <Link
+            href="/forgot-password"
+            className="text-xs font-extrabold text-brand-600 hover:text-brand-700 hover:underline"
+          >
+            Lupa Password?
+          </Link>
+        </div>
+
+        <InteractiveHoverButton
+          type="submit"
+          disabled={loading}
+          variant="primary"
+          className="mt-2 w-full"
+          showArrow={!loading}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Memproses...</span>
+            </>
+          ) : (
+            <span>Masuk ke Dasbor</span>
+          )}
+        </InteractiveHoverButton>
+      </form>
+
+      <p className="mt-7 text-center text-xs font-bold text-slate-600">
+        Belum memiliki akun?{" "}
+        <Link
+          href="/register"
+          className="font-black text-brand-600 underline underline-offset-2 hover:text-brand-700"
+        >
+          Daftar Sekarang
+        </Link>
+      </p>
+    </div>
+  );
+}
+
+--------------------------------------------------------------------------------
+BAGIAN 9: `src/components/auth/RegisterForm.tsx`
+--------------------------------------------------------------------------------
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion } from "motion/react";
+import {
+  AlertCircle,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  User,
+} from "lucide-react";
+import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
+
+export function RegisterForm() {
+  const router = useRouter();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+
+    if (password !== passwordConfirmation) {
+      setError("Konfirmasi password tidak cocok.");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const res = await fetch("[REGISTER_ENDPOINT]", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email, password, passwordConfirmation }),
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        setError(data.message || "Pendaftaran gagal.");
+        setLoading(false);
+        return;
+      }
+
+      router.push(data.redirectTo || "[AFTER_REGISTER_URL]");
+    } catch {
+      setError("Gagal terhubung ke server.");
+      setLoading(false);
+    }
+  }
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.35 }}
+    >
+      <div className="mb-6">
+        <h1 className="font-display text-3xl font-black tracking-tight text-stage-950">
+          Membuat Akun
+        </h1>
+        <p className="mt-1.5 text-sm font-semibold text-slate-600">
+          Buat akun baru untuk mengakses seluruh fitur [BRAND_NAME].
+        </p>
+      </div>
+
+      {error && (
+        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        <div>
+          <label
+            htmlFor="name"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Nama Lengkap
+          </label>
+          <div className="relative">
+            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
+            <input
+              id="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Contoh: Sheren Olivia"
+              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="email"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Email Aktif
+          </label>
+          <div className="relative">
+            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nama@gmail.com"
+              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="password"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Password (Min. 8 Karakter)
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
+            <input
+              id="password"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={8}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Minimal 8 karakter"
+              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label="Tampilkan password"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-brand-50 hover:text-stage-950"
+            >
+              {showPassword ? (
+                <EyeOff className="h-4 w-4" />
+              ) : (
+                <Eye className="h-4 w-4" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="passwordConfirmation"
+            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+          >
+            Konfirmasi Password
+          </label>
+          <div className="relative">
+            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
+            <input
+              id="passwordConfirmation"
+              type={showPassword ? "text" : "password"}
+              required
+              minLength={8}
+              value={passwordConfirmation}
+              onChange={(e) => setPasswordConfirmation(e.target.value)}
+              placeholder="Ulangi password"
+              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-brand-600 focus:shadow-[4px_4px_0px_#6d28d9] focus:outline-none"
+            />
+          </div>
+        </div>
+
+        <InteractiveHoverButton
+          type="submit"
+          disabled={loading}
+          variant="primary"
+          className="mt-2 w-full"
+          showArrow={!loading}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Memproses...</span>
+            </>
+          ) : (
+            <span>Daftar Sekarang</span>
+          )}
+        </InteractiveHoverButton>
+      </form>
+
+      <p className="mt-7 text-center text-xs font-bold text-slate-600">
+        Sudah punya akun?{" "}
+        <Link
+          href="/login"
+          className="font-black text-brand-600 underline underline-offset-2 hover:text-brand-700"
+        >
+          Masuk di sini
+        </Link>
+      </p>
+    </motion.div>
+  );
+}

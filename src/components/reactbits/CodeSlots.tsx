@@ -122,10 +122,10 @@ export function CodeSlots({
             className={cn(
               "h-13 w-11 sm:h-15 sm:w-13 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-black transition-all focus:outline-none",
               hasError
-                ? "border-red-700 bg-red-50 text-red-900 shadow-[3px_3px_0px_#991b1b]"
+                ? "border-red-700 bg-red-50 text-red-900 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]"
                 : digit
-                  ? "border-stage-950 bg-sunny text-stage-950 shadow-[4px_4px_0px_#090514]"
-                  : "border-stage-950 bg-white text-stage-950 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-blue-600 focus:bg-blue-50 focus:shadow-[4px_4px_0px_#2563eb]"
+                  ? "border-stage-950/75 bg-sunny text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
+                  : "border-stage-950/75 bg-white text-stage-950 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-blue-600 focus:bg-blue-50 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)]"
             )}
           />
         </motion.div>

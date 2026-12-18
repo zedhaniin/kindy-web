@@ -198,9 +198,9 @@ export function FlashcardsWorkspace({
   return (
     <div className="space-y-6">
       <AnimatedContent distance={14}>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950 bg-white p-6 shadow-[5px_5px_0px_#090514]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-peach px-3 py-1 font-mono text-[11px] font-black text-stage-950">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-peach px-3 py-1 font-mono text-[11px] font-black text-stage-950">
               <Layers className="h-3.5 w-3.5" />
               FLASHCARDS
             </span>
@@ -211,7 +211,7 @@ export function FlashcardsWorkspace({
               Buat deck materi sendiri, balik kartu untuk menguji ingatanmu, dan kumpulin Sparks setelah selesai sesi.
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
             <Sparkles className="h-3.5 w-3.5" />
             +10 Sparks selesai sesi / hari
           </span>
@@ -223,7 +223,7 @@ export function FlashcardsWorkspace({
         <div className="space-y-4 lg:col-span-4">
           <form
             onSubmit={handleCreateDeck}
-            className="rounded-[2rem] border-2 border-stage-950 bg-white p-5 shadow-[5px_5px_0px_#090514]"
+            className="rounded-[2rem] border-2 border-stage-950/75 bg-white p-5 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]"
           >
             <h2 className="font-display text-lg font-black text-stage-950">
               + Deck Baru
@@ -236,7 +236,7 @@ export function FlashcardsWorkspace({
                 value={deckTitle}
                 onChange={(e) => setDeckTitle(e.target.value)}
                 placeholder="Misal: Kosakata Jepang / Psikologi..."
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none"
               />
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5">
@@ -247,7 +247,7 @@ export function FlashcardsWorkspace({
                       aria-label={swatch.label}
                       onClick={() => setDeckColor(swatch.value)}
                       className={cn(
-                        "h-6 w-6 cursor-pointer rounded-full border-2 border-stage-950 transition-transform",
+                        "h-6 w-6 cursor-pointer rounded-full border-2 border-stage-950/75 transition-transform",
                         swatch.bg,
                         deckColor === swatch.value ? "scale-120" : "opacity-75"
                       )}
@@ -257,7 +257,7 @@ export function FlashcardsWorkspace({
                 <button
                   type="submit"
                   disabled={creatingDeck || !deckTitle.trim()}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950 bg-blue-600 px-3.5 py-2 text-xs font-black text-white shadow-[2px_2px_0px_#090514] disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950/75 bg-blue-600 px-3.5 py-2 text-xs font-black text-white shadow-[2px_3px_0px_rgba(30,32,48,0.15)] disabled:opacity-50"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Buat</span>
@@ -284,17 +284,17 @@ export function FlashcardsWorkspace({
                     key={deck.id}
                     onClick={() => selectDeck(deck.id)}
                     className={cn(
-                      "cursor-pointer rounded-2xl border-2 border-stage-950 p-4 transition-all",
+                      "cursor-pointer rounded-2xl border-2 border-stage-950/75 p-4 transition-all",
                       selected
-                        ? `${surface.bg} ${surface.text} shadow-[4px_4px_0px_#090514]`
-                        : "bg-white text-stage-950 hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514]"
+                        ? `${surface.bg} ${surface.text} shadow-[4px_4px_0px_rgba(30,32,48,0.15)]`
+                        : "bg-white text-stage-950 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                     )}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <h3 className="font-display text-base font-black">
                         {deck.title}
                       </h3>
-                      <span className="rounded-lg border border-stage-950 bg-white px-2 py-0.5 font-mono text-[10px] font-black text-stage-950">
+                      <span className="rounded-lg border border-stage-950/75 bg-white px-2 py-0.5 font-mono text-[10px] font-black text-stage-950">
                         {mastered}/{count} paham
                       </span>
                     </div>
@@ -314,7 +314,7 @@ export function FlashcardsWorkspace({
               </p>
             </div>
           ) : (
-            <div className="space-y-5 rounded-[2rem] border-2 border-stage-950 bg-white p-6 shadow-[6px_6px_0px_#090514]">
+            <div className="space-y-5 rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <h2 className="font-display text-2xl font-black text-stage-950">
@@ -360,13 +360,13 @@ export function FlashcardsWorkspace({
                     <button
                       type="button"
                       onClick={() => setMode("manage")}
-                      className="mt-3 cursor-pointer rounded-xl border-2 border-stage-950 bg-sunny px-4 py-2 text-xs font-black"
+                      className="mt-3 cursor-pointer rounded-xl border-2 border-stage-950/75 bg-sunny px-4 py-2 text-xs font-black"
                     >
                       + Tambah Kartu Pertama
                     </button>
                   </div>
                 ) : sessionFinished ? (
-                  <div className="rounded-3xl border-2 border-stage-950 bg-mint p-8 text-center shadow-[4px_4px_0px_#090514]">
+                  <div className="rounded-3xl border-2 border-stage-950/75 bg-mint p-8 text-center shadow-[4px_4px_0px_rgba(30,32,48,0.15)]">
                     <CheckCircle2 className="mx-auto h-12 w-12 text-stage-950" />
                     <h3 className="mt-3 font-display text-2xl font-black text-stage-950">
                       Yeay! Semua Kartu Selesai Dipelajari 🎉
@@ -384,7 +384,7 @@ export function FlashcardsWorkspace({
                         setSessionFinished(false);
                         setSessionBanner(null);
                       }}
-                      className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950 bg-white px-5 py-2.5 text-xs font-black shadow-[3px_3px_0px_#090514]"
+                      className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-white px-5 py-2.5 text-xs font-black shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                     >
                       <RotateCw className="h-4 w-4" />
                       <span>Ulangi Sesi</span>
@@ -416,9 +416,9 @@ export function FlashcardsWorkspace({
                         {/* Front */}
                         <div
                           style={{ backfaceVisibility: "hidden" }}
-                          className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-3 border-stage-950 bg-sunny p-8 text-center shadow-[6px_6px_0px_#090514]"
+                          className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-sunny p-8 text-center shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                         >
-                          <span className="rounded-lg border-2 border-stage-950 bg-white px-2.5 py-0.5 font-mono text-[10px] font-black">
+                          <span className="rounded-lg border-2 border-stage-950/75 bg-white px-2.5 py-0.5 font-mono text-[10px] font-black">
                             DEPAN / PERTANYAAN
                           </span>
                           <p className="mt-4 font-display text-2xl font-black text-stage-950">
@@ -432,9 +432,9 @@ export function FlashcardsWorkspace({
                             backfaceVisibility: "hidden",
                             transform: "rotateY(180deg)",
                           }}
-                          className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-3 border-stage-950 bg-sky p-8 text-center shadow-[6px_6px_0px_#090514]"
+                          className="absolute inset-0 flex flex-col items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-sky p-8 text-center shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                         >
-                          <span className="rounded-lg border-2 border-stage-950 bg-white px-2.5 py-0.5 font-mono text-[10px] font-black">
+                          <span className="rounded-lg border-2 border-stage-950/75 bg-white px-2.5 py-0.5 font-mono text-[10px] font-black">
                             BELAKANG / JAWABAN
                           </span>
                           <p className="mt-4 font-display text-xl sm:text-2xl font-black text-stage-950">
@@ -448,14 +448,14 @@ export function FlashcardsWorkspace({
                       <button
                         type="button"
                         onClick={() => void handleRateCard(0)}
-                        className="cursor-pointer rounded-2xl border-2 border-stage-950 bg-peach px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[3px_3px_0px_#090514] transition-transform active:scale-95"
+                        className="cursor-pointer rounded-2xl border-2 border-stage-950/75 bg-peach px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-transform active:scale-95"
                       >
                         🔁 Masih Belajar
                       </button>
                       <button
                         type="button"
                         onClick={() => void handleRateCard(2)}
-                        className="cursor-pointer rounded-2xl border-2 border-stage-950 bg-mint px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[3px_3px_0px_#090514] transition-transform active:scale-95"
+                        className="cursor-pointer rounded-2xl border-2 border-stage-950/75 bg-mint px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-transform active:scale-95"
                       >
                         ✅ Udah Nempel!
                       </button>
@@ -466,7 +466,7 @@ export function FlashcardsWorkspace({
                 <div className="space-y-5">
                   <form
                     onSubmit={handleCreateCard}
-                    className="grid grid-cols-1 gap-3 rounded-2xl border-2 border-stage-950 bg-slate-50 p-4 sm:grid-cols-2"
+                    className="grid grid-cols-1 gap-3 rounded-2xl border-2 border-stage-950/75 bg-slate-50 p-4 sm:grid-cols-2"
                   >
                     <input
                       type="text"
@@ -474,7 +474,7 @@ export function FlashcardsWorkspace({
                       value={frontText}
                       onChange={(e) => setFrontText(e.target.value)}
                       placeholder="Sisi Depan (Pertanyaan / Istilah)"
-                      className="rounded-xl border-2 border-stage-950 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold"
+                      className="rounded-xl border-2 border-stage-950/75 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold"
                     />
                     <input
                       type="text"
@@ -482,14 +482,14 @@ export function FlashcardsWorkspace({
                       value={backText}
                       onChange={(e) => setBackText(e.target.value)}
                       placeholder="Sisi Belakang (Jawaban / Arti)"
-                      className="rounded-xl border-2 border-stage-950 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold"
+                      className="rounded-xl border-2 border-stage-950/75 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold"
                     />
                     <button
                       type="submit"
                       disabled={
                         creatingCard || !frontText.trim() || !backText.trim()
                       }
-                      className="sm:col-span-2 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950 bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-[3px_3px_0px_#090514] disabled:opacity-50"
+                      className="sm:col-span-2 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-blue-600 px-4 py-2.5 text-xs font-black text-white shadow-[2px_3px_0px_rgba(30,32,48,0.15)] disabled:opacity-50"
                     >
                       <Plus className="h-4 w-4" />
                       <span>
@@ -502,7 +502,7 @@ export function FlashcardsWorkspace({
                     items={deckCards}
                     keyExtractor={(c) => c.id}
                     renderItem={(card) => (
-                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-stage-950 bg-white p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-stage-950/75 bg-white p-4">
                         <div className="min-w-0 flex-1 space-y-1">
                           <p className="text-sm font-black text-stage-950">
                             Q: {card.frontText}

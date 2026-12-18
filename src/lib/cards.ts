@@ -18,6 +18,16 @@ export function getJakartaDateKey(date = new Date()): string {
   }).format(date);
 }
 
+export function getJakartaHour(date = new Date()): number {
+  return Number(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Jakarta",
+      hour: "2-digit",
+      hour12: false,
+    }).format(date)
+  );
+}
+
 function pickWeightedRarity(): CardRarity {
   const roll = crypto.randomInt(0, 100);
   if (roll < 55) return "daily_hug";
@@ -27,13 +37,17 @@ function pickWeightedRarity(): CardRarity {
 }
 
 export async function claimDailyLoginCard(userId: string) {
-  const today = getJakartaDateKey();
+  const now = new Date();
+  const today = getJakartaDateKey(now);
+  const yesterday = getJakartaDateKey(new Date(now.getTime() - 24 * 60 * 60 * 1000));
 
   return db.transaction(async (tx) => {
     const [user] = await tx
       .select({
         id: users.id,
         lastDailyLoginDate: users.lastDailyLoginDate,
+        currentStreak: users.currentStreak,
+        longestStreak: users.longestStreak,
       })
       .from(users)
       .where(eq(users.id, userId))
@@ -42,6 +56,11 @@ export async function claimDailyLoginCard(userId: string) {
     if (!user) return null;
 
     if (user.lastDailyLoginDate !== today) {
+      const nextStreak =
+        user.lastDailyLoginDate === yesterday ? user.currentStreak + 1 : 1;
+      const nextLongest = Math.max(user.longestStreak, nextStreak);
+      const bonusPetXp = 20 + Math.min(nextStreak, 7) * 5;
+
       const targetRarity = pickWeightedRarity();
       let poolCards = await tx
         .select()
@@ -71,7 +90,7 @@ export async function claimDailyLoginCard(userId: string) {
           .update(userCards)
           .set({
             count: sql`${userCards.count} + 1`,
-            lastObtainedAt: new Date(),
+            lastObtainedAt: now,
           })
           .where(eq(userCards.id, existingUserCard.id));
       } else {
@@ -90,6 +109,9 @@ export async function claimDailyLoginCard(userId: string) {
         .update(users)
         .set({
           lastDailyLoginDate: today,
+          currentStreak: nextStreak,
+          longestStreak: nextLongest,
+          petXp: sql`${users.petXp} + ${bonusPetXp}`,
           sparksBalance: sql`${users.sparksBalance} + ${dailySparks}`,
         })
         .where(eq(users.id, userId));
@@ -99,18 +121,19 @@ export async function claimDailyLoginCard(userId: string) {
         userId,
         amount: dailySparks,
         source: "daily_login",
-        description: `Login harian (${today}) + Kartu "${chosen.title}"`,
+        description: `Streak ${nextStreak} hari (+${bonusPetXp} Pet XP) • "${chosen.title}"`,
       });
 
       return {
         isNewToday: true,
         bonusSparks: dailySparks,
+        bonusPetXp,
+        currentStreak: nextStreak,
         isDuplicate: Boolean(existingUserCard),
         card: chosen,
       };
     }
 
-    // Already claimed today: return user's latest daily card (or latest obtained card)
     const [latestDaily] = await tx
       .select({ card: encouragementCards })
       .from(userCards)
@@ -128,6 +151,8 @@ export async function claimDailyLoginCard(userId: string) {
       return {
         isNewToday: false,
         bonusSparks: 0,
+        bonusPetXp: 0,
+        currentStreak: user.currentStreak,
         isDuplicate: false,
         card: latestDaily.card,
       };
@@ -138,6 +163,8 @@ export async function claimDailyLoginCard(userId: string) {
       ? {
           isNewToday: false,
           bonusSparks: 0,
+          bonusPetXp: 0,
+          currentStreak: user.currentStreak,
           isDuplicate: false,
           card: fallbackCard,
         }

@@ -10,9 +10,9 @@ const ALLOWED_MOODS: MoodType[] = [
   "happy",
   "calm",
   "tired",
-  "anxious",
   "sad",
-  "grateful",
+  "anxious",
+  "angry",
 ];
 
 export async function POST(request: Request) {

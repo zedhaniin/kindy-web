@@ -41,10 +41,10 @@ const CATEGORY_META: Record<
   ReminderItem["category"],
   { label: string; bg: string }
 > = {
-  self_care: { label: "🌿 Self-Care", bg: "bg-mint text-stage-950" },
-  belajar: { label: "📚 Belajar", bg: "bg-sky text-stage-950" },
-  kegiatan: { label: "🎯 Kegiatan", bg: "bg-sunny text-stage-950" },
-  lainnya: { label: "✨ Lainnya", bg: "bg-pink text-white" },
+  self_care: { label: "🌿 Self-Care", bg: "bg-mint-soft text-stage-950" },
+  belajar: { label: "📚 Belajar", bg: "bg-sky-soft text-stage-950" },
+  kegiatan: { label: "🎯 Kegiatan", bg: "bg-sunny-soft text-stage-950" },
+  lainnya: { label: "✨ Lainnya", bg: "bg-pink-soft text-stage-950" },
 };
 
 const MONTH_NAMES = [
@@ -280,9 +280,9 @@ export function CalendarWorkspace({
   return (
     <div className="space-y-6">
       <AnimatedContent distance={14}>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950 bg-white p-6 shadow-[5px_5px_0px_#090514]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-mint px-3 py-1 font-mono text-[11px] font-black text-stage-950">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-mint px-3 py-1 font-mono text-[11px] font-black text-stage-950">
               <CalendarHeart className="h-3.5 w-3.5" />
               KALENDER & GENTLE REMINDERS
             </span>
@@ -293,7 +293,7 @@ export function CalendarWorkspace({
               Atur rutinitas dan tugasmu pelan-pelan. Kalau ada yang terlewat, nggak apa-apa—masih bisa dilanjut kapan kamu siap!
             </p>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
             <Sparkles className="h-3.5 w-3.5" />
             +10 Sparks tugas selesai / hari
           </span>
@@ -306,7 +306,7 @@ export function CalendarWorkspace({
             initial={{ opacity: 0, y: -10, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -10 }}
-            className="rounded-2xl border-2 border-stage-950 bg-sunny px-5 py-3.5 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_#090514]"
+            className="rounded-2xl border-2 border-stage-950/75 bg-sunny px-5 py-3.5 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
           >
             {celebrationMsg}
           </motion.div>
@@ -336,7 +336,7 @@ export function CalendarWorkspace({
         {/* Left: Monthly Calendar or Add Form */}
         <div className="space-y-6 lg:col-span-5">
           {tab === "calendar" && (
-            <div className="rounded-[2rem] border-2 border-stage-950 bg-white p-5 shadow-[5px_5px_0px_#090514]">
+            <div className="rounded-[2rem] border-2 border-stage-950/75 bg-white p-5 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
               <div className="mb-4 flex items-center justify-between">
                 <h2 className="font-display text-lg font-black text-stage-950">
                   {MONTH_NAMES[viewMonth]} {viewYear}
@@ -346,7 +346,7 @@ export function CalendarWorkspace({
                     type="button"
                     onClick={() => changeMonth(-1)}
                     aria-label="Bulan sebelumnya"
-                    className="cursor-pointer rounded-xl border-2 border-stage-950 bg-white p-1.5 hover:bg-sunny"
+                    className="cursor-pointer rounded-xl border-2 border-stage-950/75 bg-white p-1.5 hover:bg-sunny"
                   >
                     <ChevronLeft className="h-4 w-4" />
                   </button>
@@ -354,7 +354,7 @@ export function CalendarWorkspace({
                     type="button"
                     onClick={() => changeMonth(1)}
                     aria-label="Bulan berikutnya"
-                    className="cursor-pointer rounded-xl border-2 border-stage-950 bg-white p-1.5 hover:bg-sunny"
+                    className="cursor-pointer rounded-xl border-2 border-stage-950/75 bg-white p-1.5 hover:bg-sunny"
                   >
                     <ChevronRight className="h-4 w-4" />
                   </button>
@@ -386,10 +386,10 @@ export function CalendarWorkspace({
                       className={cn(
                         "relative flex h-11 cursor-pointer flex-col items-center justify-center rounded-xl border-2 text-xs font-black transition-all",
                         isSelected
-                          ? "border-stage-950 bg-blue-600 text-white shadow-[2px_2px_0px_#090514]"
+                          ? "border-stage-950/75 bg-blue-600 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                           : isToday
-                            ? "border-stage-950 bg-sunny text-stage-950"
-                            : "border-transparent bg-slate-50 text-stage-950 hover:border-stage-950"
+                            ? "border-stage-950/75 bg-sunny text-stage-950"
+                            : "border-transparent bg-slate-50 text-stage-950 hover:border-stage-950/75"
                       )}
                     >
                       <span>{cell.day}</span>
@@ -411,7 +411,7 @@ export function CalendarWorkspace({
           {/* Create Reminder Form */}
           <form
             onSubmit={handleCreate}
-            className="rounded-[2rem] border-2 border-stage-950 bg-white p-5 shadow-[5px_5px_0px_#090514]"
+            className="rounded-[2rem] border-2 border-stage-950/75 bg-white p-5 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]"
           >
             <h2 className="font-display text-lg font-black text-stage-950">
               + Tambah Pengingat Lembut
@@ -425,7 +425,7 @@ export function CalendarWorkspace({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Misal: Minum air & istirahat mata..."
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2.5 text-sm font-bold focus:border-blue-600 focus:outline-none"
               />
               <input
                 type="text"
@@ -433,7 +433,7 @@ export function CalendarWorkspace({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Catatan singkat (opsional)"
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-2.5 text-xs font-bold focus:border-blue-600 focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2.5 text-xs font-bold focus:border-blue-600 focus:outline-none"
               />
 
               <div className="grid grid-cols-2 gap-2.5">
@@ -441,13 +441,13 @@ export function CalendarWorkspace({
                   type="date"
                   value={dueDate}
                   onChange={(e) => setDueDate(e.target.value)}
-                  className="rounded-2xl border-2 border-stage-950 bg-white px-3 py-2 text-xs font-black"
+                  className="rounded-2xl border-2 border-stage-950/75 bg-white px-3 py-2 text-xs font-black"
                 />
                 <input
                   type="time"
                   value={dueTime}
                   onChange={(e) => setDueTime(e.target.value)}
-                  className="rounded-2xl border-2 border-stage-950 bg-white px-3 py-2 text-xs font-black"
+                  className="rounded-2xl border-2 border-stage-950/75 bg-white px-3 py-2 text-xs font-black"
                 />
               </div>
 
@@ -460,9 +460,9 @@ export function CalendarWorkspace({
                     type="button"
                     onClick={() => setCategory(cat)}
                     className={cn(
-                      "cursor-pointer rounded-xl border-2 border-stage-950 px-2.5 py-1 text-[11px] font-black",
+                      "cursor-pointer rounded-xl border-2 border-stage-950/75 px-2.5 py-1 text-[11px] font-black",
                       category === cat
-                        ? `${CATEGORY_META[cat].bg} shadow-[2px_2px_0px_#090514]`
+                        ? `${CATEGORY_META[cat].bg} shadow-[4px_4px_0px_rgba(30,32,48,0.15)]`
                         : "bg-white text-stage-950"
                     )}
                   >
@@ -474,7 +474,7 @@ export function CalendarWorkspace({
               <button
                 type="submit"
                 disabled={saving || !title.trim()}
-                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-stage-950 bg-blue-600 px-4 py-3 text-xs font-black text-white shadow-[3px_3px_0px_#090514] transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                className="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-2xl border-2 border-stage-950/75 bg-blue-600 px-4 py-3 text-xs font-black text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-all hover:-translate-y-0.5 disabled:opacity-50"
               >
                 <Plus className="h-4 w-4" />
                 <span>{saving ? "Menyimpan..." : "Simpan Pengingat"}</span>
@@ -485,7 +485,7 @@ export function CalendarWorkspace({
 
         {/* Right: To-Do & Reminders List */}
         <div className="lg:col-span-7">
-          <div className="rounded-[2rem] border-2 border-stage-950 bg-white p-5 sm:p-6 shadow-[5px_5px_0px_#090514]">
+          <div className="rounded-[2rem] border-2 border-stage-950/75 bg-white p-5 sm:p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
             <h2 className="font-display text-xl font-black text-stage-950">
               {tab === "calendar"
                 ? `Agenda Tanggal ${selectedDateKey}`
@@ -519,9 +519,9 @@ export function CalendarWorkspace({
                     >
                       <div
                         className={cn(
-                          "rounded-2xl border-2 border-stage-950 p-4 transition-colors",
+                          "rounded-2xl border-2 border-stage-950/75 p-4 transition-colors",
                           item.isDone
-                            ? "bg-mint/35"
+                            ? "bg-mint-soft"
                             : "bg-white"
                         )}
                       >
@@ -535,14 +535,14 @@ export function CalendarWorkspace({
                               <div className="flex flex-wrap items-center gap-1.5">
                                 <span
                                   className={cn(
-                                    "rounded-lg border border-stage-950 px-2 py-0.5 text-[10px] font-black",
+                                    "rounded-lg border border-stage-950/75 px-2 py-0.5 text-[10px] font-black",
                                     catMeta.bg
                                   )}
                                 >
                                   {catMeta.label}
                                 </span>
                                 {isPastDue && (
-                                  <span className="rounded-lg border border-stage-950 bg-peach px-2 py-0.5 text-[10px] font-black text-stage-950">
+                                  <span className="rounded-lg border border-stage-950/75 bg-peach-soft px-2 py-0.5 text-[10px] font-black text-stage-950">
                                     Masih bisa dilanjut pelan-pelan 💛
                                   </span>
                                 )}
@@ -584,7 +584,7 @@ export function CalendarWorkspace({
                                 void handleSendEmailReminder(item.id)
                               }
                               title="Kirim pengingat ke emailku"
-                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950 bg-sky text-stage-950 hover:bg-blue-600 hover:text-white disabled:opacity-50"
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950/75 bg-sky text-stage-950 hover:bg-blue-600 hover:text-white disabled:opacity-50"
                             >
                               <Mail className="h-4 w-4" />
                             </button>
@@ -592,7 +592,7 @@ export function CalendarWorkspace({
                               type="button"
                               onClick={() => void handleToggleArchive(item)}
                               title={item.isArchived ? "Pulihkan" : "Arsipkan"}
-                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950 bg-white hover:bg-peach"
+                              className="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950/75 bg-white hover:bg-peach"
                             >
                               {item.isArchived ? (
                                 <ArchiveRestore className="h-4 w-4" />
@@ -626,7 +626,7 @@ export function CalendarWorkspace({
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border-2 border-stage-950 bg-stage-950 px-4 py-2.5 text-xs font-bold text-white shadow-[5px_5px_0px_#2563eb]"
+            className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border-2 border-stage-950/75 bg-stage-950 px-4 py-2.5 text-xs font-bold text-white shadow-[4px_4px_0px_rgba(37,99,235,0.25)]"
           >
             <span>
               {undoTarget.wasArchived

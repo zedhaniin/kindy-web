@@ -179,10 +179,10 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
   return (
     <div className="space-y-6">
       <AnimatedContent distance={14}>
-        <div className="rounded-[2rem] border-2 border-stage-950 bg-white p-6 shadow-[5px_5px_0px_#090514]">
+        <div className="rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sky px-3 py-1 font-mono text-[11px] font-black text-stage-950">
+              <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sky px-3 py-1 font-mono text-[11px] font-black text-stage-950">
                 <Lightbulb className="h-3.5 w-3.5" />
                 IDEA DUMP & NOTES
               </span>
@@ -193,7 +193,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                 Catat ide random, to-do spontan, atau pikiran yang numpuk—nanti bisa langsung dipindah ke Diary atau Kalender.
               </p>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1.5 font-mono text-xs font-black">
               <Sparkles className="h-3.5 w-3.5" />
               +5 Sparks / hari
             </span>
@@ -206,7 +206,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder="Lagi kepikiran apa nih? Tulis cepat aja di sini..."
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white p-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white p-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
             />
 
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -218,9 +218,9 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                       type="button"
                       onClick={() => setCategory(cat)}
                       className={cn(
-                        "cursor-pointer rounded-xl border-2 border-stage-950 px-3 py-1.5 text-xs font-black transition-all",
+                        "cursor-pointer rounded-xl border-2 border-stage-950/75 px-3 py-1.5 text-xs font-black transition-all",
                         category === cat
-                          ? "bg-blue-600 text-white shadow-[2px_2px_0px_#090514]"
+                          ? "bg-blue-600 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                           : "bg-white text-stage-950 hover:bg-slate-50"
                       )}
                     >
@@ -239,10 +239,10 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                       aria-label={swatch.label}
                       onClick={() => setColor(swatch.value)}
                       className={cn(
-                        "h-7 w-7 cursor-pointer rounded-full border-2 border-stage-950 transition-transform",
+                        "h-7 w-7 cursor-pointer rounded-full border-2 border-stage-950/75 transition-transform",
                         swatch.bg,
                         color === swatch.value
-                          ? "scale-115 shadow-[2px_2px_0px_#090514]"
+                          ? "scale-115 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                           : "opacity-75 hover:opacity-100"
                       )}
                     />
@@ -252,7 +252,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                 <button
                   type="submit"
                   disabled={saving || !content.trim()}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-2 border-stage-950 bg-red-500 px-5 py-2.5 text-xs font-black text-white shadow-[3px_3px_0px_#090514] transition-all hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090514] disabled:opacity-50"
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border-2 border-stage-950/75 bg-red-500 px-5 py-2.5 text-xs font-black text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] disabled:opacity-50"
                 >
                   <Plus className="h-4 w-4" />
                   <span>{saving ? "Menyimpan..." : "Simpan Cepat"}</span>
@@ -267,7 +267,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border-2 border-stage-950 bg-sunny px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_#090514]"
+          className="rounded-2xl border-2 border-stage-950/75 bg-sunny px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
         >
           {toastMsg}
         </motion.div>
@@ -315,18 +315,18 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
             >
               <div
                 className={cn(
-                  "rounded-2xl border-2 border-stage-950 p-5 shadow-[4px_4px_0px_#090514]",
+                  "rounded-2xl border-2 border-stage-950/75 p-5 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]",
                   surface.bg,
                   surface.text
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded-lg border-2 border-stage-950 bg-white px-2.5 py-0.5 text-[11px] font-black text-stage-950">
+                    <span className="rounded-lg border-2 border-stage-950/75 bg-white px-2.5 py-0.5 text-[11px] font-black text-stage-950">
                       {CATEGORY_LABELS[item.category]}
                     </span>
                     {item.isPinned && (
-                      <span className="rounded-lg border-2 border-stage-950 bg-stage-950 px-2 py-0.5 font-mono text-[10px] font-black text-sunny">
+                      <span className="rounded-lg border-2 border-stage-950/75 bg-stage-950 px-2 py-0.5 font-mono text-[10px] font-black text-sunny">
                         PINNED
                       </span>
                     )}
@@ -338,7 +338,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                       onClick={() => void handleTogglePin(item)}
                       title={item.isPinned ? "Lepas pin" : "Pin ke atas"}
                       className={cn(
-                        "cursor-pointer rounded-xl border-2 border-stage-950 p-1.5 transition-transform active:scale-95",
+                        "cursor-pointer rounded-xl border-2 border-stage-950/75 p-1.5 transition-transform active:scale-95",
                         item.isPinned
                           ? "bg-stage-950 text-sunny"
                           : "bg-white text-stage-950"
@@ -350,7 +350,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                       type="button"
                       onClick={() => void handleToggleArchive(item)}
                       title={item.isArchived ? "Pulihkan" : "Arsipkan"}
-                      className="cursor-pointer rounded-xl border-2 border-stage-950 bg-white p-1.5 text-stage-950 hover:bg-slate-100"
+                      className="cursor-pointer rounded-xl border-2 border-stage-950/75 bg-white p-1.5 text-stage-950 hover:bg-slate-100"
                     >
                       {item.isArchived ? (
                         <ArchiveRestore className="h-3.5 w-3.5" />
@@ -370,7 +370,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                     <button
                       type="button"
                       onClick={() => void handleConvert(item, "diary")}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-pink hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950/75 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-pink hover:text-white"
                     >
                       <BookHeart className="h-3.5 w-3.5" />
                       <span>→ Jadi Diary</span>
@@ -378,7 +378,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                     <button
                       type="button"
                       onClick={() => void handleConvert(item, "reminder")}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-mint"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950/75 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-mint"
                     >
                       <CalendarHeart className="h-3.5 w-3.5" />
                       <span>→ Jadi Pengingat</span>
@@ -389,7 +389,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
                     <button
                       type="button"
                       onClick={() => setShredTarget(item)}
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-red-500 hover:text-white"
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950/75 bg-white px-2.5 py-1.5 text-[11px] font-black text-stage-950 hover:bg-red-500 hover:text-white"
                     >
                       <Scissors className="h-3.5 w-3.5" />
                       <span>Shred</span>
@@ -413,7 +413,7 @@ export function IdeasWorkspace({ initialIdeas }: { initialIdeas: IdeaItem[] }) {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 20 }}
-            className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border-2 border-stage-950 bg-stage-950 px-4 py-2.5 text-xs font-bold text-white shadow-[5px_5px_0px_#2563eb]"
+            className="fixed bottom-24 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border-2 border-stage-950/75 bg-stage-950 px-4 py-2.5 text-xs font-bold text-white shadow-[4px_4px_0px_rgba(37,99,235,0.25)]"
           >
             <span>
               {undoTarget.wasArchived ? "Ide dipulihkan" : "Ide diarsipkan"}

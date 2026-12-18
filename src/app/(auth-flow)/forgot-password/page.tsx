@@ -79,7 +79,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white neo-dots px-4 py-10">
-      <div className="w-full max-w-md rounded-[2rem] border-2 border-stage-950 bg-white p-7 sm:p-9 shadow-[6px_6px_0px_#090514]">
+      <div className="w-full max-w-md rounded-[2rem] border-2 border-stage-950/75 bg-white p-7 sm:p-9 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
         <div className="mb-6 flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <Image
@@ -87,11 +87,11 @@ export default function ForgotPasswordPage() {
               alt="Kindy"
               width={36}
               height={36}
-              className="rounded-xl border-2 border-stage-950"
+              className="rounded-xl border-2 border-stage-950/75"
             />
             <span className="font-display text-xl font-black">Kindy</span>
           </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sky px-3 py-1 font-mono text-[11px] font-black">
+          <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sky px-3 py-1 font-mono text-[11px] font-black">
             <KeyRound className="h-3.5 w-3.5" />
             RESET
           </span>
@@ -107,14 +107,14 @@ export default function ForgotPasswordPage() {
         </p>
 
         {notice && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border-2 border-stage-950 bg-sunny px-4 py-3 text-xs font-bold text-stage-950">
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border-2 border-stage-950/75 bg-sunny px-4 py-3 text-xs font-bold text-stage-950">
             <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{notice}</span>
           </div>
         )}
 
         {error && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+          <div className="mt-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
           </div>
@@ -136,7 +136,7 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="nama@gmail.com"
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
               />
             </div>
 
@@ -187,7 +187,7 @@ export default function ForgotPasswordPage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Minimal 8 karakter"
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
               />
             </div>
 
@@ -206,7 +206,7 @@ export default function ForgotPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Ulangi password baru"
-                className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+                className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 text-sm font-bold text-stage-950 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
               />
             </div>
 

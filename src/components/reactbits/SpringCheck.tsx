@@ -25,14 +25,17 @@ export function SpringCheck({
       aria-checked={checked}
       aria-label={label}
       disabled={disabled}
-      onClick={onToggle}
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
       whileTap={{ scale: 0.85 }}
       animate={checked ? { scale: [1, 1.18, 1] } : { scale: 1 }}
       transition={{ type: "spring", stiffness: 420, damping: 18 }}
       className={cn(
-        "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950 transition-colors disabled:opacity-50",
+        "flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950/75 transition-colors disabled:opacity-50",
         checked
-          ? "bg-mint text-stage-950 shadow-[2px_2px_0px_#090514]"
+          ? "bg-mint text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
           : "bg-white hover:bg-sunny/50",
         className
       )}

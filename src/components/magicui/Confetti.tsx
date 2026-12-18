@@ -3,12 +3,12 @@
 import confetti from "canvas-confetti";
 
 const BRIGHT_CONFETTI_COLORS = [
-  "#FFE600",
+  "#FFE853",
   "#2563EB",
   "#EF4444",
-  "#00E59B",
-  "#FF4D8D",
-  "#00D4FF",
+  "#38EBA7",
+  "#FF5C97",
+  "#3FD9FF",
 ];
 
 export function fireKindyConfetti(intensity: "gentle" | "celebration" = "celebration") {

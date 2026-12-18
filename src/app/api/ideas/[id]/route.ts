@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { ideas, type AccentColor } from "@/db/schema";
+import { folders, ideas, type AccentColor } from "@/db/schema";
 import { getSession } from "@/lib/auth";
 
 export async function PATCH(
@@ -21,6 +21,7 @@ export async function PATCH(
       content: string;
       category: "ide" | "random" | "belajar" | "self_care";
       color: AccentColor;
+      folderId: string | null;
       isPinned: boolean;
       isArchived: boolean;
       archivedAt: Date | null;
@@ -45,6 +46,25 @@ export async function PATCH(
     }
     if (typeof body.color === "string") {
       updates.color = body.color as AccentColor;
+    }
+    if (body.folderId !== undefined) {
+      const folderId = body.folderId ? String(body.folderId) : null;
+      if (folderId) {
+        const [folder] = await db
+          .select({ id: folders.id })
+          .from(folders)
+          .where(
+            and(eq(folders.id, folderId), eq(folders.userId, session.userId))
+          )
+          .limit(1);
+        if (!folder) {
+          return NextResponse.json(
+            { message: "Folder tujuan tidak ditemukan." },
+            { status: 404 }
+          );
+        }
+      }
+      updates.folderId = folderId;
     }
     if (typeof body.isPinned === "boolean") {
       updates.isPinned = body.isPinned;

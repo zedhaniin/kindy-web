@@ -15,39 +15,67 @@
   --color-brand-600: #2563eb;
   --color-brand-700: #1d4ed8;
 
-  /* Ink / Border Dark Color */
-  --color-stage-950: #090514;
+  /* Soft Neo-Brutalist Ink */
+  --color-stage-950: #1e2030;
+  --color-surface-variant: #f3f5fa;
+  --color-warm-paper: #fffdf7;
 
-  /* Super Bright Playful Neo-Brutalist Accents */
-  --color-sunny: #ffe600;
-  --color-mint: #00e59b;
-  --color-pink: #ff4d8d;
-  --color-sky: #00d4ff;
-  --color-peach: #ff7a2f;
+  /* Bright Candy-Pop Playful Accents */
+  --color-sunny: #ffe853;
+  --color-mint: #38eba7;
+  --color-pink: #ff5c97;
+  --color-sky: #3fd9ff;
+  --color-peach: #ff8e53;
   --color-redpop: #ef4444;
+
+  /* Soft Pastel Variants for Card Fills */
+  --color-sunny-soft: #fff9cc;
+  --color-mint-soft: #d7fcee;
+  --color-pink-soft: #ffe0ec;
+  --color-sky-soft: #d8f6ff;
+  --color-peach-soft: #ffe5d6;
+  --color-blue-soft: #dbeafe;
+  --color-red-soft: #fee2e2;
 }
 
-/* Neo-Brutalist Crisp Dot Paper Texture on White */
+/* Soft Neo-Brutalist Crisp Dot Paper Texture */
 .neo-dots {
-  background-image: radial-gradient(rgba(9, 5, 20, 0.13) 1.35px, transparent 1.35px);
+  background-color: #fafbfd;
+  background-image: radial-gradient(rgba(30, 32, 48, 0.085) 1.25px, transparent 1.25px);
   background-size: 22px 22px;
 }
 
 /* Subtle Notebook Lined Paper Texture for Diary */
 .diary-lined {
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(9, 5, 20, 0.08) 32px);
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(30, 32, 48, 0.07) 32px);
   background-size: 100% 32px;
 }
 
-/* Neo-Brutalist Tactile Card Surface */
+/* Soft Neo-Brutalist Tactile Card Surface */
 .neo-card {
-  border: 2px solid #090514;
-  box-shadow: 4px 4px 0px #090514;
+  border: 2px solid rgba(30, 32, 48, 0.78);
+  box-shadow: 4px 5px 0px rgba(30, 32, 48, 0.14);
 }
 
 .neo-card-lg {
-  border: 2.5px solid #090514;
-  box-shadow: 6px 6px 0px #090514;
+  border: 2px solid rgba(30, 32, 48, 0.8);
+  box-shadow: 5px 6px 0px rgba(30, 32, 48, 0.14);
+}
+
+.neo-btn {
+  border: 2px solid rgba(30, 32, 48, 0.82);
+  box-shadow: 3px 4px 0px rgba(30, 32, 48, 0.15);
+  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.neo-btn:hover {
+  transform: translate(-1.5px, -1.5px);
+  box-shadow: 4.5px 5.5px 0px rgba(30, 32, 48, 0.18);
+}
+
+.neo-btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0px rgba(30, 32, 48, 0.14);
 }
 
 button,
@@ -59,7 +87,7 @@ textarea {
 }
 
 body {
-  background-color: #ffffff;
-  color: #090514;
+  background-color: #fafbfd;
+  color: #1e2030;
   font-family: var(--font-sans);
 }

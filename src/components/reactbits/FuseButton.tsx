@@ -32,7 +32,7 @@ export function FuseButton({
       type="button"
       onClick={onUndo}
       className={cn(
-        "relative inline-flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-xl border-2 border-stage-950 bg-sunny px-3.5 py-1.5 text-xs font-black text-stage-950 shadow-[2px_2px_0px_#090514] transition-transform active:scale-95",
+        "relative inline-flex cursor-pointer items-center gap-1.5 overflow-hidden rounded-xl border-2 border-stage-950/75 bg-sunny px-3.5 py-1.5 text-xs font-black text-stage-950 shadow-[2px_3px_0px_rgba(30,32,48,0.15)] transition-transform active:scale-95",
         className
       )}
     >

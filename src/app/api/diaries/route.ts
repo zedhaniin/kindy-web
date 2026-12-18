@@ -1,9 +1,10 @@
 import crypto from "node:crypto";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import {
   diaries,
+  diaryFolders,
   sparkTransactions,
   users,
   type MoodType,
@@ -39,12 +40,33 @@ export async function POST(request: Request) {
     const content = String(body.content ?? "").trim();
     const moodTag = (body.moodTag ?? "calm") as MoodType;
     const paperTheme = (body.paperTheme ?? "clean") as PaperTheme;
+    const folderId = body.folderId ? String(body.folderId) : null;
 
     if (!content) {
       return NextResponse.json(
         { message: "Tulis sedikit cerita atau perasaanmu dulu ya." },
         { status: 400 }
       );
+    }
+
+    if (folderId) {
+      const [folder] = await db
+        .select({ id: diaryFolders.id })
+        .from(diaryFolders)
+        .where(
+          and(
+            eq(diaryFolders.id, folderId),
+            eq(diaryFolders.userId, session.userId)
+          )
+        )
+        .limit(1);
+
+      if (!folder) {
+        return NextResponse.json(
+          { message: "Folder topik tidak ditemukan." },
+          { status: 404 }
+        );
+      }
     }
 
     const title = rawTitle || "Catatan Harian";
@@ -55,6 +77,7 @@ export async function POST(request: Request) {
       await tx.insert(diaries).values({
         id: diaryId,
         userId: session.userId,
+        folderId,
         title: title.slice(0, 180),
         content,
         moodTag,

@@ -32,9 +32,9 @@ export function BellToggle({
       aria-label={enabled ? "Matikan pengingat" : "Aktifkan pengingat"}
       title={enabled ? "Pengingat Aktif" : "Pengingat Nonaktif"}
       className={cn(
-        "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950 transition-colors disabled:opacity-50",
+        "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border-2 border-stage-950/75 transition-colors disabled:opacity-50",
         enabled
-          ? "bg-sunny text-stage-950 shadow-[2px_2px_0px_#090514]"
+          ? "bg-sunny text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
           : "bg-slate-100 text-slate-400 hover:text-stage-950",
         className
       )}

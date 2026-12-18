@@ -72,7 +72,7 @@ export function RegisterForm() {
       </div>
 
       {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -95,7 +95,7 @@ export function RegisterForm() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Contoh: Sheren Olivia"
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_#ef4444] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
             />
           </div>
         </div>
@@ -116,7 +116,7 @@ export function RegisterForm() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@gmail.com"
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_#ef4444] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
             />
           </div>
         </div>
@@ -138,7 +138,7 @@ export function RegisterForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_#ef4444] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
             />
             <button
               type="button"
@@ -172,7 +172,7 @@ export function RegisterForm() {
               value={passwordConfirmation}
               onChange={(e) => setPasswordConfirmation(e.target.value)}
               placeholder="Ulangi password"
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_#ef4444] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
             />
           </div>
         </div>

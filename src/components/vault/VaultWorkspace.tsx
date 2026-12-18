@@ -258,9 +258,9 @@ export function VaultWorkspace({
   return (
     <div className="space-y-6">
       <AnimatedContent distance={14}>
-        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950 bg-white p-6 shadow-[5px_5px_0px_#090514]">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-red-500 px-3 py-1 font-mono text-[11px] font-black text-white">
+            <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-red-500 px-3 py-1 font-mono text-[11px] font-black text-white">
               <FolderHeart className="h-3.5 w-3.5" />
               FOLDER, PDF & SCANS
             </span>
@@ -284,7 +284,7 @@ export function VaultWorkspace({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950 bg-blue-600 px-5 py-3 text-xs sm:text-sm font-black text-white shadow-[4px_4px_0px_#090514] transition-all hover:-translate-y-0.5 hover:shadow-[6px_6px_0px_#090514] disabled:opacity-60"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-blue-600 px-5 py-3 text-xs sm:text-sm font-black text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-all hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] disabled:opacity-60"
             >
               {uploading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -300,7 +300,7 @@ export function VaultWorkspace({
       </AnimatedContent>
 
       {uploadError && (
-        <div className="rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+        <div className="rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
           {uploadError}
         </div>
       )}
@@ -309,7 +309,7 @@ export function VaultWorkspace({
         <motion.div
           initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-2xl border-2 border-stage-950 bg-sunny px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_#090514]"
+          className="rounded-2xl border-2 border-stage-950/75 bg-sunny px-4 py-3 text-xs sm:text-sm font-black text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
         >
           {toastMsg}
         </motion.div>
@@ -319,7 +319,7 @@ export function VaultWorkspace({
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         <form
           onSubmit={handleCreateFolder}
-          className="flex flex-wrap items-center gap-2.5 rounded-3xl border-2 border-stage-950 bg-white p-4 shadow-[4px_4px_0px_#090514] lg:col-span-6"
+          className="flex flex-wrap items-center gap-2.5 rounded-3xl border-2 border-stage-950/75 bg-white p-4 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] lg:col-span-6"
         >
           <input
             type="text"
@@ -328,7 +328,7 @@ export function VaultWorkspace({
             value={folderName}
             onChange={(e) => setFolderName(e.target.value)}
             placeholder="Nama folder baru..."
-            className="min-w-[160px] flex-1 rounded-xl border-2 border-stage-950 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold focus:border-blue-600 focus:outline-none"
+            className="min-w-[160px] flex-1 rounded-xl border-2 border-stage-950/75 bg-white px-3.5 py-2 text-xs sm:text-sm font-bold focus:border-blue-600 focus:outline-none"
           />
           <div className="flex items-center gap-1">
             {FOLDER_COLORS.map((swatch) => (
@@ -338,7 +338,7 @@ export function VaultWorkspace({
                 aria-label={swatch.label}
                 onClick={() => setFolderColor(swatch.value)}
                 className={cn(
-                  "h-6 w-6 cursor-pointer rounded-full border-2 border-stage-950 transition-transform",
+                  "h-6 w-6 cursor-pointer rounded-full border-2 border-stage-950/75 transition-transform",
                   swatch.bg,
                   folderColor === swatch.value ? "scale-120" : "opacity-75"
                 )}
@@ -348,14 +348,14 @@ export function VaultWorkspace({
           <button
             type="submit"
             disabled={creatingFolder || !folderName.trim()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3.5 py-2 text-xs font-black text-stage-950 shadow-[2px_2px_0px_#090514] disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3.5 py-2 text-xs font-black text-stage-950 shadow-[2px_3px_0px_rgba(30,32,48,0.15)] disabled:opacity-50"
           >
             <FolderPlus className="h-4 w-4" />
             <span>Buat Folder</span>
           </button>
         </form>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-3xl border-2 border-stage-950 bg-white p-4 shadow-[4px_4px_0px_#090514] lg:col-span-6">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-3xl border-2 border-stage-950/75 bg-white p-4 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] lg:col-span-6">
           <div className="relative min-w-[180px] flex-1">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
             <input
@@ -363,7 +363,7 @@ export function VaultWorkspace({
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari folder atau file..."
-              className="w-full rounded-xl border-2 border-stage-950 bg-slate-50 py-2 pl-9 pr-3 text-xs sm:text-sm font-bold focus:bg-white focus:outline-none"
+              className="w-full rounded-xl border-2 border-stage-950/75 bg-slate-50 py-2 pl-9 pr-3 text-xs sm:text-sm font-bold focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -386,9 +386,9 @@ export function VaultWorkspace({
           type="button"
           onClick={() => setCurrentFolderId(null)}
           className={cn(
-            "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950 px-3 py-1.5",
+            "inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950/75 px-3 py-1.5",
             currentFolderId === null
-              ? "bg-blue-600 text-white shadow-[2px_2px_0px_#090514]"
+              ? "bg-blue-600 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
               : "bg-white text-stage-950 hover:bg-sunny"
           )}
         >
@@ -403,9 +403,9 @@ export function VaultWorkspace({
               type="button"
               onClick={() => setCurrentFolderId(crumb.id)}
               className={cn(
-                "cursor-pointer rounded-xl border-2 border-stage-950 px-3 py-1.5",
+                "cursor-pointer rounded-xl border-2 border-stage-950/75 px-3 py-1.5",
                 currentFolderId === crumb.id
-                  ? "bg-blue-600 text-white shadow-[2px_2px_0px_#090514]"
+                  ? "bg-blue-600 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
                   : "bg-white text-stage-950 hover:bg-sunny"
               )}
             >
@@ -467,10 +467,10 @@ export function VaultWorkspace({
             {visibleDocuments.map((doc) => (
               <div
                 key={doc.id}
-                className="flex flex-col justify-between rounded-3xl border-2 border-stage-950 bg-white p-4 shadow-[4px_4px_0px_#090514]"
+                className="flex flex-col justify-between rounded-3xl border-2 border-stage-950/75 bg-white p-4 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
               >
                 <div>
-                  <div className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-stage-950 bg-slate-50">
+                  <div className="relative flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border-2 border-stage-950/75 bg-slate-50">
                     {doc.fileType === "image" ? (
                       <Image
                         src={doc.cloudinaryUrl}
@@ -481,10 +481,10 @@ export function VaultWorkspace({
                       />
                     ) : (
                       <div className="flex flex-col items-center gap-2 text-center">
-                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-stage-950 bg-red-500 text-white shadow-[3px_3px_0px_#090514]">
+                        <span className="flex h-14 w-14 items-center justify-center rounded-2xl border-2 border-stage-950/75 bg-red-500 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)]">
                           <FileText className="h-7 w-7" />
                         </span>
-                        <span className="rounded-lg border border-stage-950 bg-white px-2 py-0.5 font-mono text-[10px] font-black">
+                        <span className="rounded-lg border border-stage-950/75 bg-white px-2 py-0.5 font-mono text-[10px] font-black">
                           PDF DOCUMENT
                         </span>
                       </div>
@@ -500,7 +500,7 @@ export function VaultWorkspace({
                         {doc.format.toUpperCase()} • {formatBytes(doc.bytes)}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-lg border border-stage-950 bg-sky px-2 py-0.5 text-[10px] font-black">
+                    <span className="shrink-0 rounded-lg border border-stage-950/75 bg-sky px-2 py-0.5 text-[10px] font-black">
                       {doc.fileType === "pdf" ? (
                         <FileText className="inline h-3 w-3" />
                       ) : (
@@ -514,7 +514,7 @@ export function VaultWorkspace({
                   <button
                     type="button"
                     onClick={() => setPreviewDoc(doc)}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-mint px-3 py-1.5 text-xs font-black text-stage-950 hover:bg-sunny"
+                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-mint px-3 py-1.5 text-xs font-black text-stage-950 hover:bg-sunny"
                   >
                     <Eye className="h-3.5 w-3.5" />
                     <span>Preview</span>
@@ -545,7 +545,7 @@ export function VaultWorkspace({
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.92, opacity: 0 }}
-              className="relative flex h-[85vh] w-full max-w-4xl flex-col rounded-[2rem] border-3 border-stage-950 bg-white p-5 shadow-[8px_8px_0px_#090514]"
+              className="relative flex h-[85vh] w-full max-w-4xl flex-col rounded-[2rem] border-2 border-stage-950/75 bg-white p-5 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]"
             >
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div className="min-w-0">
@@ -563,7 +563,7 @@ export function VaultWorkspace({
                     href={previewDoc.cloudinaryUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-1.5 text-xs font-black text-stage-950"
+                    className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1.5 text-xs font-black text-stage-950"
                   >
                     <ExternalLink className="h-3.5 w-3.5" />
                     <span>Buka Tab Baru</span>
@@ -572,14 +572,14 @@ export function VaultWorkspace({
                     type="button"
                     onClick={() => setPreviewDoc(null)}
                     aria-label="Tutup preview"
-                    className="cursor-pointer rounded-xl border-2 border-stage-950 bg-white p-1.5 hover:bg-red-500 hover:text-white"
+                    className="cursor-pointer rounded-xl border-2 border-stage-950/75 bg-white p-1.5 hover:bg-red-500 hover:text-white"
                   >
                     <X className="h-4 w-4" />
                   </button>
                 </div>
               </div>
 
-              <div className="relative flex-1 overflow-hidden rounded-2xl border-2 border-stage-950 bg-slate-100">
+              <div className="relative flex-1 overflow-hidden rounded-2xl border-2 border-stage-950/75 bg-slate-100">
                 {previewDoc.fileType === "image" ? (
                   <Image
                     src={previewDoc.cloudinaryUrl}

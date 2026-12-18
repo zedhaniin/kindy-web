@@ -3,6 +3,7 @@ import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
 import {
+  folders,
   ideas,
   sparkTransactions,
   users,
@@ -41,12 +42,29 @@ export async function POST(request: Request) {
       | "belajar"
       | "self_care";
     const color = (body.color ?? "sunny") as AccentColor;
+    const folderId = body.folderId ? String(body.folderId) : null;
 
     if (!content) {
       return NextResponse.json(
-        { message: "Isi ide atau catatan cepatmu dulu ya." },
+        { message: "Isi catatan cepatmu dulu ya." },
         { status: 400 }
       );
+    }
+
+    if (folderId) {
+      const [folder] = await db
+        .select({ id: folders.id })
+        .from(folders)
+        .where(
+          and(eq(folders.id, folderId), eq(folders.userId, session.userId))
+        )
+        .limit(1);
+      if (!folder) {
+        return NextResponse.json(
+          { message: "Folder tujuan tidak ditemukan." },
+          { status: 404 }
+        );
+      }
     }
 
     const ideaId = crypto.randomUUID();
@@ -57,6 +75,7 @@ export async function POST(request: Request) {
       await tx.insert(ideas).values({
         id: ideaId,
         userId: session.userId,
+        folderId,
         content,
         category,
         color,
@@ -89,7 +108,7 @@ export async function POST(request: Request) {
           userId: session.userId,
           amount: sparksAwarded,
           source: "idea_dump",
-          description: `Menuangkan ide di Idea Dump (${todayKey})`,
+          description: `Menulis catatan di Notes (${todayKey})`,
         });
       }
 
@@ -106,7 +125,7 @@ export async function POST(request: Request) {
   } catch (err) {
     console.error("Create idea error:", err);
     return NextResponse.json(
-      { message: "Gagal menyimpan ide." },
+      { message: "Gagal menyimpan catatan." },
       { status: 500 }
     );
   }

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kindy — Brand Logo &amp; Mochi Cloud Mascot Showcase</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone: '#FAF8F5',
+            cream: '#FFFDF9',
+            charcoal: '#23211E',
+            stone: '#6E6A63',
+            amber: '#FBBF24',
+            coral: '#FB7185',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-bone text-charcoal font-sans p-8 antialiased">
+  <div class="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-6 items-stretch">
+
+    <!-- 1. APP LOGO CARD -->
+    <section class="md:col-span-5 bg-cream border-2 border-charcoal rounded-3xl p-7 flex flex-col justify-between gap-6">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-stone">01 / APP LOGO</span>
+        <span class="bg-amber/30 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold text-charcoal">SVG READY</span>
+      </div>
+
+      <!-- Isolated Logomark + Wordmark Showcase -->
+      <div class="bg-bone border-2 border-charcoal rounded-2xl p-8 flex flex-col items-center justify-center gap-6 flex-1">
+        <!-- Logomark: Rounded Squircle in Sunny Amber (#FBBF24) featuring Mochi Cloud face (#FFFDF9) -->
+        <svg viewBox="0 0 120 120" class="w-28 h-28" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="kindy app icon logomark">
+          <rect x="6" y="6" width="108" height="108" rx="30" fill="#FBBF24" stroke="#23211E" stroke-width="3.5"/>
+          <!-- Mochi Cloud Head / Face Silhouette (#FFFDF9) — clean without arms, legs, or outer sparkles -->
+          <path d="M35 88C24 88 18 79 20 69C14 64 15 52 24 47C25 35 37 27 49 29C56 20 72 20 79 29C91 27 103 35 104 47C113 52 114 64 108 69C110 79 104 88 93 88H35Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3.2" stroke-linejoin="round"/>
+          <!-- Curved Happy Eyes (^ ^) -->
+          <path d="M40 58C42.5 52 49.5 52 52 58" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M68 58C70.5 52 77.5 52 80 58" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+          <!-- Rosy Soft Coral Cheeks (#FB7185) -->
+          <ellipse cx="37" cy="66" rx="5.5" ry="3.2" fill="#FB7185"/>
+          <ellipse cx="83" cy="66" rx="5.5" ry="3.2" fill="#FB7185"/>
+          <!-- Minimalist Smile -->
+          <path d="M54 66C57 71 63 71 66 66" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+        </svg>
+
+        <!-- Wordmark: Lowercase rounded geometric "kindy" with coral 4-point sparkle star dot on "i" -->
+        <svg viewBox="0 0 220 72" class="w-48 h-16" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="kindy wordmark">
+          <!-- Four-point sparkle star in Soft Coral (#FB7185) above "i" -->
+          <path d="M68 4L71.2 12.8L80 16L71.2 19.2L68 28L64.8 19.2L56 16L64.8 12.8L68 4Z" fill="#FB7185"/>
+          <!-- Rounded lowercase "k ı n d y" -->
+          <text x="16" y="58" fill="#23211E" font-family="'Plus Jakarta Sans', sans-serif" font-weight="800" font-size="52" letter-spacing="-1.5">kındy</text>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <h2 class="text-base font-extrabold text-charcoal">Unified App Logo</h2>
+        <p class="text-xs font-medium text-stone">Ikon squircle Sunny Amber dengan wajah Mochi Cloud (^ ^) dan wordmark lowercase beraksen bintang coral.</p>
+      </div>
+    </section>
+
+    <!-- 2. MAIN MASCOT CHARACTER CARD ("MOCHI CLOUD") -->
+    <section class="md:col-span-7 bg-cream border-2 border-charcoal rounded-3xl p-7 flex flex-col justify-between gap-6">
+      <div class="flex items-center justify-between">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-stone">02 / MAIN MASCOT • MOCHI CLOUD</span>
+        <span class="bg-coral/20 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold text-charcoal">FLAT 2D VECTOR</span>
+      </div>
+
+      <!-- Clean Isolated Background for Easy SVG Export -->
+      <div class="bg-bone border-2 border-charcoal rounded-2xl p-6 flex items-center justify-center flex-1">
+        <svg viewBox="0 0 320 260" class="w-80 h-64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mochi Cloud Mascot waving gently">
+          <!-- Floating Yellow Sparkles (#FBBF24) -->
+          <path d="M56 58L60 68L70 72L60 76L56 86L52 76L42 72L52 68L56 58Z" fill="#FBBF24" stroke="#23211E" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M264 46L267 54L275 57L267 60L264 68L261 60L253 57L261 54L264 46Z" fill="#FBBF24" stroke="#23211E" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="248" cy="112" r="5" fill="#FBBF24" stroke="#23211E" stroke-width="2"/>
+          <circle cx="72" cy="126" r="4" fill="#FBBF24" stroke="#23211E" stroke-width="2"/>
+
+          <!-- Stubby Legs -->
+          <rect x="122" y="196" width="22" height="28" rx="11" fill="#FFFDF9" stroke="#23211E" stroke-width="4"/>
+          <rect x="176" y="196" width="22" height="28" rx="11" fill="#FFFDF9" stroke="#23211E" stroke-width="4"/>
+
+          <!-- Left Stubby Arm (Resting Comfortably) -->
+          <path d="M74 146C58 148 52 162 60 172C67 180 80 174 86 164" fill="#FFFDF9" stroke="#23211E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <!-- Right Stubby Arm (Waving Gently) -->
+          <path d="M244 134C260 116 274 106 266 96C258 86 244 96 234 114" fill="#FFFDF9" stroke="#23211E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <!-- Gentle Wave Motion Lines -->
+          <path d="M276 88C281 92 283 98 282 104" stroke="#23211E" stroke-width="2.5" stroke-linecap="round"/>
+
+          <!-- Chubby Squishy Cloud Body (#FFFDF9) with Soft Charcoal Outlines (#23211E) -->
+          <path d="M96 202C70 202 54 182 58 158C44 148 44 122 62 110C62 84 86 64 114 68C128 46 168 42 188 64C214 58 242 74 244 102C264 112 268 142 252 160C258 184 240 202 214 202H96Z" fill="#FFFDF9" stroke="#23211E" stroke-width="4" stroke-linejoin="round"/>
+
+          <!-- Big Dot Eyes -->
+          <circle cx="132" cy="134" r="7.5" fill="#23211E"/>
+          <circle cx="188" cy="134" r="7.5" fill="#23211E"/>
+          <circle cx="134.5" cy="131" r="2.2" fill="#FFFDF9"/>
+          <circle cx="190.5" cy="131" r="2.2" fill="#FFFDF9"/>
+
+          <!-- Rosy Cheeks (#FB7185) -->
+          <ellipse cx="110" cy="148" rx="10" ry="6" fill="#FB7185"/>
+          <ellipse cx="210" cy="148" rx="10" ry="6" fill="#FB7185"/>
+
+          <!-- Friendly Comforting Smile -->
+          <path d="M149 147C154 155 166 155 171 147" stroke="#23211E" stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <h2 class="text-base font-extrabold text-charcoal">Mochi Cloud — Maskot Utama</h2>
+        <p class="text-xs font-medium text-stone">Awan mungil empuk (#FFFDF9) dengan tangan dan kaki pendek, melambai ramah ditemani kilau kuning ceria—siap diekspor ke SVG.</p>
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

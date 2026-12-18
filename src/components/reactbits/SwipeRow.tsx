@@ -32,7 +32,7 @@ export function SwipeRow({
       <div
         aria-hidden="true"
         className={cn(
-          "absolute inset-0 flex items-center justify-end rounded-2xl border-2 border-stage-950 px-5 font-mono text-xs font-black",
+          "absolute inset-0 flex items-center justify-end rounded-2xl border-2 border-stage-950/75 px-5 font-mono text-xs font-black",
           isArchived
             ? "bg-mint text-stage-950"
             : "bg-peach text-stage-950"

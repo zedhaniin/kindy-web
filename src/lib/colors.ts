@@ -67,13 +67,15 @@ export const MOOD_OPTIONS: Array<{
   emoji: string;
   label: string;
   bg: string;
+  dotHex: string;
   reply: string;
 }> = [
   {
     value: "happy",
     emoji: "😄",
-    label: "Ceria",
+    label: "Senang",
     bg: "bg-sunny",
+    dotHex: "#FFE853",
     reply: "Seneng banget denger harimu cerah! Jangan lupa nikmatin momen baiknya ya ✨",
   },
   {
@@ -81,34 +83,39 @@ export const MOOD_OPTIONS: Array<{
     emoji: "🌿",
     label: "Tenang",
     bg: "bg-mint",
+    dotHex: "#38EBA7",
     reply: "Hati yang tenang itu hadiah manis. Pelan-pelan aja jalanin hari ini ya.",
-  },
-  {
-    value: "grateful",
-    emoji: "💛",
-    label: "Bersyukur",
-    bg: "bg-sky",
-    reply: "Keren banget udah bisa melihat hal-hal baik sekecil apa pun hari ini!",
   },
   {
     value: "tired",
     emoji: "🫧",
-    label: "Capek",
+    label: "Lelah",
     bg: "bg-peach",
-    reply: "Nggak apa-apa banget kalau energimu lagi tipis. Istirahat dulu ya, kamu udah usaha keras.",
+    dotHex: "#FF8E53",
+    reply: "Nggak apa-apa banget kalau energimu lagi tipis. Seduh minuman hangat & istirahat dulu ya.",
+  },
+  {
+    value: "sad",
+    emoji: "🌧️",
+    label: "Sedih",
+    bg: "bg-sky",
+    dotHex: "#3FD9FF",
+    reply: "Peluk virtual buat kamu 🫂 Nggak perlu dipaksa senyum. Mochi & Kindy di sini nemenin kamu.",
   },
   {
     value: "anxious",
     emoji: "🌊",
     label: "Cemas",
     bg: "bg-blue-600 text-white",
-    reply: "Tarik napas pelan-pelan... Kamu aman di sini. Kalau kepala penuh, coba tulis di Diary atau Idea Dump yuk.",
+    dotHex: "#2563EB",
+    reply: "Tarik napas pelan-pelan... Kamu aman di sini. Coba tulis isi kepalamu di Diary yuk.",
   },
   {
-    value: "sad",
-    emoji: "🌧️",
-    label: "Sedih",
+    value: "angry",
+    emoji: "💢",
+    label: "Kesal",
     bg: "bg-pink text-white",
-    reply: "Peluk virtual buat kamu 🫂 Nggak perlu dipaksa senyum. Kindy di sini nemenin kamu pelan-pelan.",
+    dotHex: "#FF5C97",
+    reply: "Wajar banget ngerasa kesal! Kamu boleh banget luapin di Diary atau pakai Mode Shred Beban.",
   },
 ];

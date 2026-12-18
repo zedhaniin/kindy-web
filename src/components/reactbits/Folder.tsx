@@ -40,7 +40,7 @@ export function Folder({
         {/* Top Folder Tab */}
         <div
           className={cn(
-            "absolute left-0 top-0 h-6 w-24 rounded-t-2xl border-2 border-b-0 border-stage-950",
+            "absolute left-0 top-0 h-6 w-24 rounded-t-2xl border-2 border-b-0 border-stage-950/75",
             surface.bg
           )}
         />
@@ -48,7 +48,7 @@ export function Folder({
         {/* Folder Back Plate */}
         <div
           className={cn(
-            "relative h-full w-full rounded-b-3xl rounded-tr-3xl border-2 border-stage-950 shadow-[4px_4px_0px_#090514]",
+            "relative h-full w-full rounded-b-3xl rounded-tr-3xl border-2 border-stage-950/75 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]",
             surface.bg
           )}
         >
@@ -60,7 +60,7 @@ export function Folder({
                 : { y: -4, rotate: -2, x: 0 }
             }
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
-            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950 bg-sky"
+            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950/75 bg-sky"
           />
           <motion.div
             animate={
@@ -69,12 +69,12 @@ export function Folder({
                 : { y: -6, rotate: 2, x: 0 }
             }
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
-            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950 bg-sunny"
+            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950/75 bg-sunny"
           />
           <motion.div
             animate={hovered ? { y: -22, scale: 1.02 } : { y: -8, scale: 1 }}
             transition={{ type: "spring", stiffness: 320, damping: 20 }}
-            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950 bg-white"
+            className="absolute inset-x-4 top-2 h-14 rounded-xl border-2 border-stage-950/75 bg-white"
           />
 
           {/* Front Flap */}
@@ -87,13 +87,13 @@ export function Folder({
             style={{ transformOrigin: "bottom" }}
             transition={{ type: "spring", stiffness: 300, damping: 22 }}
             className={cn(
-              "absolute inset-x-0 bottom-0 top-5 flex flex-col justify-between rounded-2xl border-t-2 border-stage-950 p-4",
+              "absolute inset-x-0 bottom-0 top-5 flex flex-col justify-between rounded-2xl border-t-2 border-stage-950/75 p-4",
               surface.bg,
               surface.text
             )}
           >
             <div className="flex items-center justify-between gap-2">
-              <span className="rounded-lg border border-stage-950 bg-white px-2 py-0.5 font-mono text-[10px] font-black text-stage-950">
+              <span className="rounded-lg border border-stage-950/75 bg-white px-2 py-0.5 font-mono text-[10px] font-black text-stage-950">
                 {itemCount} item
               </span>
             </div>

@@ -27,22 +27,22 @@ const VARIANT_CLASSES: Record<
   }
 > = {
   primary: {
-    base: "bg-blue-600 text-white border-stage-950 hover:shadow-[5px_5px_0px_#090514]",
+    base: "bg-blue-600 text-white border-stage-950/75 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.18)]",
     fill: "bg-white",
     hoverText: "text-stage-950",
   },
   red: {
-    base: "bg-red-500 text-white border-stage-950 hover:shadow-[5px_5px_0px_#090514]",
+    base: "bg-red-500 text-white border-stage-950/75 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.18)]",
     fill: "bg-white",
     hoverText: "text-stage-950",
   },
   white: {
-    base: "bg-white text-stage-950 border-stage-950 hover:shadow-[5px_5px_0px_#2563eb]",
+    base: "bg-white text-stage-950 border-stage-950/75 hover:shadow-[4px_4px_0px_rgba(37,99,235,0.25)]",
     fill: "bg-stage-950",
     hoverText: "text-white",
   },
   dark: {
-    base: "bg-stage-950 text-white border-stage-950 hover:shadow-[5px_5px_0px_#2563eb]",
+    base: "bg-stage-950 text-white border-stage-950/75 hover:shadow-[4px_4px_0px_rgba(37,99,235,0.25)]",
     fill: "bg-blue-600",
     hoverText: "text-white",
   },

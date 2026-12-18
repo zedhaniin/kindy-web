@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>kindy — 6 Moods &amp; Mochi Cloud Virtual Pet</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            bone: '#FAF8F5',
+            cream: '#FFFDF9',
+            charcoal: '#23211E',
+            stone: '#6E6A63',
+            amber: '#FBBF24',
+            coral: '#FB7185',
+            mint: '#34D399',
+            sky: '#60A5FA',
+            peach: '#FF8E53',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-bone text-charcoal font-sans p-8 antialiased">
+  <div class="max-w-5xl mx-auto flex flex-col gap-6">
+
+    <!-- 1. VIRTUAL PET CARD: MOCHI CLOUD PET STATES -->
+    <section class="bg-cream border-2 border-charcoal rounded-3xl p-6 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-stone">01 / VIRTUAL PET • MOCHI CLOUD STATES</span>
+        <span class="bg-mint/25 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold text-charcoal">3 POSE UTAMA</span>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <!-- Pet State 1: Happy & Full (Cozy Scarf) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-5 flex flex-col items-center text-center gap-3">
+          <span class="bg-amber/30 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Kenyang &amp; Senang</span>
+          <svg viewBox="0 0 180 150" class="w-40 h-32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mochi Cloud Happy Pet">
+            <path d="M36 32L39 40L47 43L39 46L36 54L33 46L25 43L33 40L36 32Z" fill="#FBBF24" stroke="#23211E" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M148 28L150.5 34.5L157 37L150.5 39.5L148 46L145.5 39.5L139 37L145.5 34.5L148 28Z" fill="#FBBF24" stroke="#23211E" stroke-width="2" stroke-linejoin="round"/>
+            <!-- Stubby Legs -->
+            <rect x="64" y="114" width="16" height="20" rx="8" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5"/>
+            <rect x="100" y="114" width="16" height="20" rx="8" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5"/>
+            <!-- Cloud Body -->
+            <path d="M50 118C34 118 24 106 27 91C18 85 18 68 30 61C31 44 46 31 64 34C74 20 100 18 113 32C130 28 148 39 149 57C162 64 164 83 154 95C157 109 145 118 128 118H50Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Cozy Coral Scarf -->
+            <path d="M55 101C70 107 110 107 125 101C128 105 127 112 122 114C108 119 72 119 58 114C53 112 52 105 55 101Z" fill="#FB7185" stroke="#23211E" stroke-width="2.5"/>
+            <!-- Happy Eyes (^ ^) & Cheeks -->
+            <path d="M62 74C64.5 67 73.5 67 76 74" stroke="#23211E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M104 74C106.5 67 115.5 67 118 74" stroke="#23211E" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="56" cy="83" rx="7" ry="4" fill="#FB7185"/>
+            <ellipse cx="124" cy="83" rx="7" ry="4" fill="#FB7185"/>
+            <path d="M82 82C86 89 94 89 98 82" stroke="#23211E" stroke-width="3.5" stroke-linecap="round"/>
+          </svg>
+          <p class="text-xs font-bold text-charcoal">"Makasih udah kasih makan! 💛"</p>
+        </article>
+
+        <!-- Pet State 2: Hungry / Needs Snack -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-5 flex flex-col items-center text-center gap-3">
+          <span class="bg-coral/20 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Minta Camilan</span>
+          <svg viewBox="0 0 180 150" class="w-40 h-32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mochi Cloud Hungry Pet">
+            <!-- Stubby Legs -->
+            <rect x="64" y="114" width="16" height="20" rx="8" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5"/>
+            <rect x="100" y="114" width="16" height="20" rx="8" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5"/>
+            <!-- Cloud Body -->
+            <path d="M50 118C34 118 24 106 27 91C18 85 18 68 30 61C31 44 46 31 64 34C74 20 100 18 113 32C130 28 148 39 149 57C162 64 164 83 154 95C157 109 145 118 128 118H50Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Big Sparkly Pleading Eyes -->
+            <circle cx="71" cy="74" r="7" fill="#23211E"/>
+            <circle cx="109" cy="74" r="7" fill="#23211E"/>
+            <circle cx="73.5" cy="71" r="2.5" fill="#FFFDF9"/>
+            <circle cx="111.5" cy="71" r="2.5" fill="#FFFDF9"/>
+            <ellipse cx="56" cy="85" rx="7" ry="4" fill="#FB7185"/>
+            <ellipse cx="124" cy="85" rx="7" ry="4" fill="#FB7185"/>
+            <!-- Little "o" Mouth -->
+            <ellipse cx="90" cy="87" rx="5" ry="4" fill="#FB7185" stroke="#23211E" stroke-width="2.5"/>
+            <!-- Cute Cookie / Snack Icon Floating -->
+            <circle cx="152" cy="40" r="11" fill="#FBBF24" stroke="#23211E" stroke-width="2.5"/>
+            <circle cx="149" cy="37" r="1.8" fill="#23211E"/>
+            <circle cx="156" cy="41" r="1.8" fill="#23211E"/>
+            <circle cx="150" cy="44" r="1.5" fill="#23211E"/>
+          </svg>
+          <p class="text-xs font-bold text-charcoal">"Boleh minta camilan? (-30 Pts)"</p>
+        </article>
+
+        <!-- Pet State 3: Cozy Sleep / Recharge -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-5 flex flex-col items-center text-center gap-3">
+          <span class="bg-sky/25 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Istirahat / Zzz</span>
+          <svg viewBox="0 0 180 150" class="w-40 h-32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mochi Cloud Sleepy Pet">
+            <!-- Zzz -->
+            <path d="M132 30H144L132 42H144" stroke="#23211E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M148 18H157L148 27H157" stroke="#23211E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Squished Cozy Cloud Body -->
+            <path d="M46 122C30 122 20 111 23 96C15 89 17 72 30 66C32 50 48 39 66 43C76 30 102 29 114 42C131 39 148 50 148 67C161 73 163 92 153 103C155 115 144 122 128 122H46Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5" stroke-linejoin="round"/>
+            <!-- Closed Peaceful Eyes (U U) -->
+            <path d="M62 79C65 85 73 85 76 79" stroke="#23211E" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M104 79C107 85 115 85 118 79" stroke="#23211E" stroke-width="3.5" stroke-linecap="round"/>
+            <ellipse cx="56" cy="89" rx="7" ry="4" fill="#FB7185" opacity="0.75"/>
+            <ellipse cx="124" cy="89" rx="7" ry="4" fill="#FB7185" opacity="0.75"/>
+            <circle cx="90" cy="91" r="3.5" fill="#23211E"/>
+          </svg>
+          <p class="text-xs font-bold text-charcoal">"Pelan-pelan aja, istirahat yuk..."</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 2. 6 MOOD CHARACTERS (COHESIVE MOCHI-STYLE, NO PURPLE) -->
+    <section class="bg-cream border-2 border-charcoal rounded-3xl p-6 flex flex-col gap-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="font-mono text-xs font-bold uppercase tracking-wider text-stone">02 / 6 MOOD BUDDIES • EKSPRESI EMOSI</span>
+        <span class="bg-amber/30 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[11px] font-bold text-charcoal">TANPA WARNA UNGU</span>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+
+        <!-- 1. Happy (Sunny Amber #FBBF24) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Happy">
+            <circle cx="50" cy="52" r="34" fill="#FBBF24" stroke="#23211E" stroke-width="3.5"/>
+            <path d="M33 49C35 43 42 43 44 49" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M56 49C58 43 65 43 67 49" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="31" cy="57" rx="5" ry="3" fill="#FB7185"/>
+            <ellipse cx="69" cy="57" rx="5" ry="3" fill="#FB7185"/>
+            <path d="M40 59C43 67 57 67 60 59Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3" stroke-linejoin="round"/>
+          </svg>
+          <span class="bg-amber/35 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Happy</span>
+          <p class="text-[11px] font-semibold text-stone">Lagi ceria &amp; semangat</p>
+        </article>
+
+        <!-- 2. Calm (Sage Mint #34D399) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Calm">
+            <path d="M50 18C50 11 58 7 63 10C61 16 55 19 50 18Z" fill="#34D399" stroke="#23211E" stroke-width="2.5" stroke-linejoin="round"/>
+            <rect x="16" y="20" width="68" height="64" rx="30" fill="#34D399" stroke="#23211E" stroke-width="3.5"/>
+            <path d="M33 50C36 46 42 46 45 50" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M55 50C58 46 64 46 67 50" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M43 61C47 65 53 65 57 61" stroke="#23211E" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="bg-mint/35 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Calm</span>
+          <p class="text-[11px] font-semibold text-stone">Tenang &amp; napas lega</p>
+        </article>
+
+        <!-- 3. Tired (Warm Peach #FF8E53) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Tired">
+            <rect x="14" y="26" width="72" height="56" rx="24" fill="#FF8E53" stroke="#23211E" stroke-width="3.5"/>
+            <path d="M32 51C35 55 41 55 44 51" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M56 51C59 55 65 55 68 51" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <ellipse cx="50" cy="63" rx="4.5" ry="3.5" fill="#FFFDF9" stroke="#23211E" stroke-width="2.5"/>
+            <path d="M74 16H82L74 24H82" stroke="#23211E" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="bg-peach/35 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Tired</span>
+          <p class="text-[11px] font-semibold text-stone">Butuh istirahat sebentar</p>
+        </article>
+
+        <!-- 4. Sad (Soft Sky #60A5FA) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Sad">
+            <path d="M50 14C63 28 79 42 79 60C79 76 66 86 50 86C34 86 21 76 21 60C21 42 37 28 50 14Z" fill="#60A5FA" stroke="#23211E" stroke-width="3.5"/>
+            <circle cx="39" cy="54" r="4.5" fill="#23211E"/>
+            <circle cx="61" cy="54" r="4.5" fill="#23211E"/>
+            <path d="M33 63C33 63 30 68 33 70C36 72 36 68 33 63Z" fill="#FFFDF9" stroke="#23211E" stroke-width="2"/>
+            <path d="M44 68C47 64 53 64 56 68" stroke="#23211E" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="bg-sky/35 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Sad</span>
+          <p class="text-[11px] font-semibold text-stone">Sendu, peluk jauh dulu</p>
+        </article>
+
+        <!-- 5. Anxious (Warm Cream + Sky Swirl) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Anxious">
+            <path d="M26 74C18 74 14 66 17 58C13 52 16 42 25 40C28 28 40 20 52 22C63 20 74 28 76 40C84 43 87 54 81 62C83 70 76 74 68 74H26Z" fill="#FFFDF9" stroke="#23211E" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="39" cy="50" r="6" fill="#60A5FA" stroke="#23211E" stroke-width="2.5"/>
+            <circle cx="61" cy="50" r="6" fill="#60A5FA" stroke="#23211E" stroke-width="2.5"/>
+            <circle cx="39" cy="50" r="2.2" fill="#23211E"/>
+            <circle cx="61" cy="50" r="2.2" fill="#23211E"/>
+            <path d="M41 64C44 61 47 65 50 62C53 59 56 63 59 60" stroke="#23211E" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>
+          <span class="bg-cream border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Anxious</span>
+          <p class="text-[11px] font-semibold text-stone">Cemas &amp; pikiran ramai</p>
+        </article>
+
+        <!-- 6. Angry (Soft Coral #FB7185) -->
+        <article class="bg-bone border-2 border-charcoal rounded-2xl p-4 flex flex-col items-center text-center gap-2.5">
+          <svg viewBox="0 0 100 100" class="w-20 h-20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="Mood Angry">
+            <path d="M30 24L37 31C42 28 58 28 63 31L70 24L74 36C79 43 81 53 79 64C76 78 64 85 50 85C36 85 24 78 21 64C19 53 21 43 26 36L30 24Z" fill="#FB7185" stroke="#23211E" stroke-width="3.5" stroke-linejoin="round"/>
+            <path d="M33 43L44 48" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M67 43L56 48" stroke="#23211E" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="40" cy="54" r="4" fill="#23211E"/>
+            <circle cx="60" cy="54" r="4" fill="#23211E"/>
+            <path d="M43 68C46 64 54 64 57 68" stroke="#23211E" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <span class="bg-coral/35 border border-charcoal px-2.5 py-0.5 rounded-full font-mono text-[10px] font-bold uppercase">Angry</span>
+          <p class="text-[11px] font-semibold text-stone">Kesal &amp; butuh keluarin</p>
+        </article>
+
+      </div>
+    </section>
+
+  </div>
+</body>
+</html>

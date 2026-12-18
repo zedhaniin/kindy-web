@@ -1,0 +1,67 @@
+aku mau redesign web ini pake stitch nih,
+buatin semua environment yang dibutuhinn @import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-jakarta), sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
+  --font-handwriting: var(--font-caveat), cursive;
+
+  /* Brand Electric Blue Palette */
+  --color-brand-50: #eff6ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+
+  /* Soft Neo-Brutalist Ink (Deep Slate Indigo instead of harsh pitch black) */
+  --color-stage-950: #1e2030;
+
+  /* Bright Candy-Pop Playful Accents */
+  --color-sunny: #ffe853;
+  --color-mint: #38eba7;
+  --color-pink: #ff5c97;
+  --color-sky: #3fd9ff;
+  --color-peach: #ff8e53;
+  --color-redpop: #f04444;
+}
+
+/* Soft Neo-Brutalist Crisp Dot Paper Texture */
+.neo-dots {
+  background-color: #fafbfd;
+  background-image: radial-gradient(rgba(30, 32, 48, 0.085) 1.25px, transparent 1.25px);
+  background-size: 22px 22px;
+}
+
+/* Subtle Notebook Lined Paper Texture for Diary */
+.diary-lined {
+  background-image: linear-gradient(to bottom, transparent 31px, rgba(30, 32, 48, 0.07) 32px);
+  background-size: 100% 32px;
+}
+
+/* Soft Neo-Brutalist Tactile Card Surface */
+.neo-card {
+  border: 2px solid rgba(30, 32, 48, 0.78);
+  box-shadow: 4px 4px 0px rgba(30, 32, 48, 0.16);
+}
+
+.neo-card-lg {
+  border: 2px solid rgba(30, 32, 48, 0.8);
+  box-shadow: 5px 6px 0px rgba(30, 32, 48, 0.15);
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  touch-action: manipulation;
+}
+
+body {
+  background-color: #fafbfd;
+  color: #1e2030;
+  font-family: var(--font-sans);
+}

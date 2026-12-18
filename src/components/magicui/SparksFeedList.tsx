@@ -42,12 +42,12 @@ export function SparksFeedList({
               stiffness: 300,
               damping: 24,
             }}
-            className="flex items-center justify-between gap-3 rounded-2xl border-2 border-stage-950 bg-white px-3.5 py-2.5 shadow-[3px_3px_0px_#090514]"
+            className="flex items-center justify-between gap-3 rounded-2xl border-2 border-stage-950/75 bg-white px-3.5 py-2.5 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
           >
             <div className="flex min-w-0 items-center gap-2.5">
               <span
                 className={cn(
-                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-stage-950",
+                  "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-2 border-stage-950/75",
                   isPositive ? "bg-sunny text-stage-950" : "bg-pink text-white"
                 )}
               >
@@ -59,7 +59,7 @@ export function SparksFeedList({
             </div>
             <span
               className={cn(
-                "shrink-0 rounded-lg border-2 border-stage-950 px-2 py-0.5 font-mono text-[11px] font-black",
+                "shrink-0 rounded-lg border-2 border-stage-950/75 px-2 py-0.5 font-mono text-[11px] font-black",
                 isPositive
                   ? "bg-mint text-stage-950"
                   : "bg-red-500 text-white"

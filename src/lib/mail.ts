@@ -65,17 +65,17 @@ export async function sendOtpEmail(params: {
   });
 
   const html = `
-    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#ffffff; padding:32px; color:#090514;">
-      <div style="max-width:480px; margin:0 auto; border:3px solid #090514; border-radius:24px; padding:28px; box-shadow:6px 6px 0px #090514; background:#ffffff;">
-        <div style="display:inline-block; background:#FFE600; border:2px solid #090514; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
+    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#fafbfd; padding:32px; color:#1e2030;">
+      <div style="max-width:480px; margin:0 auto; border:2px solid #1e2030; border-radius:24px; padding:28px; box-shadow:5px 6px 0px rgba(30,32,48,0.14); background:#ffffff;">
+        <div style="display:inline-block; background:#FFE853; border:2px solid #1e2030; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
           KINDY • TEMAN ONLINEMU
         </div>
         <h1 style="margin:0 0 10px; font-size:22px; font-weight:900;">${copy.heading}</h1>
         <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#334155;">
           Hai ${params.name}, ${copy.intro}
         </p>
-        <div style="margin:20px 0; padding:18px; text-align:center; background:#EFF6FF; border:2.5px solid #090514; border-radius:18px; box-shadow:4px 4px 0px #2563EB;">
-          <span style="font-family:monospace; font-size:32px; font-weight:900; letter-spacing:10px; color:#090514;">
+        <div style="margin:20px 0; padding:18px; text-align:center; background:#EFF6FF; border:2px solid #1e2030; border-radius:18px; box-shadow:4px 4px 0px rgba(37,99,235,0.25);">
+          <span style="font-family:monospace; font-size:32px; font-weight:900; letter-spacing:10px; color:#1e2030;">
             ${params.code}
           </span>
         </div>
@@ -122,17 +122,17 @@ export async function sendGentleReminderEmail(params: {
   });
 
   const html = `
-    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#ffffff; padding:32px; color:#090514;">
-      <div style="max-width:480px; margin:0 auto; border:3px solid #090514; border-radius:24px; padding:28px; box-shadow:6px 6px 0px #090514; background:#ffffff;">
-        <div style="display:inline-block; background:#00E59B; border:2px solid #090514; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
+    <div style="font-family: 'Plus Jakarta Sans', Arial, sans-serif; background:#fafbfd; padding:32px; color:#1e2030;">
+      <div style="max-width:480px; margin:0 auto; border:2px solid #1e2030; border-radius:24px; padding:28px; box-shadow:5px 6px 0px rgba(30,32,48,0.14); background:#ffffff;">
+        <div style="display:inline-block; background:#38EBA7; border:2px solid #1e2030; border-radius:12px; padding:6px 12px; font-weight:800; font-size:12px; margin-bottom:16px;">
           KINDY • PENGINGAT LEMBUT
         </div>
         <h1 style="margin:0 0 8px; font-size:22px; font-weight:900;">Hai ${params.name}, pengingat kecil buatmu 🌱</h1>
         <p style="margin:0 0 16px; font-size:14px; line-height:1.6; color:#334155;">
           Pelan-pelan aja ya! Ini jadwal yang sempat kamu titipin ke Kindy:
         </p>
-        <div style="margin:16px 0; padding:18px; background:#FFE600; border:2.5px solid #090514; border-radius:18px; box-shadow:4px 4px 0px #090514;">
-          <div style="font-size:18px; font-weight:900; color:#090514;">${params.title}</div>
+        <div style="margin:16px 0; padding:18px; background:#FFE853; border:2px solid #1e2030; border-radius:18px; box-shadow:4px 4px 0px rgba(30,32,48,0.15);">
+          <div style="font-size:18px; font-weight:900; color:#1e2030;">${params.title}</div>
           ${params.description ? `<p style="margin:8px 0 0; font-size:13px; font-weight:600;">${params.description}</p>` : ""}
           <div style="margin-top:10px; font-family:monospace; font-size:12px; font-weight:800;">🕒 ${params.dueLabel}</div>
         </div>

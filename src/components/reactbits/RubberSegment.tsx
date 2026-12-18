@@ -30,7 +30,7 @@ export function RubberSegment<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-2xl border-2 border-stage-950 bg-white p-1 shadow-[3px_3px_0px_#090514]",
+        "inline-flex flex-wrap items-center gap-1 rounded-2xl border-2 border-stage-950/75 bg-white p-1 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]",
         className
       )}
     >
@@ -58,7 +58,7 @@ export function RubberSegment<T extends string>({
                   mass: 0.8,
                 }}
                 className={cn(
-                  "absolute inset-0 rounded-xl border-2 border-stage-950 shadow-[2px_2px_0px_#090514]",
+                  "absolute inset-0 rounded-xl border-2 border-stage-950/75 shadow-[2px_3px_0px_rgba(30,32,48,0.15)]",
                   activeBg
                 )}
               />

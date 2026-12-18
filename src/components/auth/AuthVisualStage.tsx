@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftRight } from "lucide-react";
+import { MochiMascotWaving } from "@/components/mascot/MochiAssets";
 
 export function AuthVisualStage({
   isRegister = false,
@@ -17,7 +18,7 @@ export function AuthVisualStage({
           href="/"
           className="group inline-flex items-center gap-3.5 transition-transform duration-200 hover:-translate-y-0.5"
         >
-          <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-1 transition-all group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0px_#090514]">
+          <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-1 transition-all group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[3px_4px_0px_rgba(30,32,48,0.18)]">
             <Image
               src="/images/kindy-logo.svg"
               alt="Kindy Logo"
@@ -33,15 +34,17 @@ export function AuthVisualStage({
       </div>
 
       {/* Center: Title + Switch Route Button */}
-      <div className="my-auto flex flex-col items-start py-10">
+      <div className="my-auto flex flex-col items-start py-6">
+        <MochiMascotWaving className="mb-3 h-28 w-36 drop-shadow-sm" />
+
         <h2 className="font-display text-3xl xl:text-4xl font-black leading-tight tracking-tight text-white">
           {isRegister ? "Gabung Kindy" : "Selamat Datang Kembali"}
         </h2>
 
-        <div className="mt-7">
+        <div className="mt-6">
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-stage-950 bg-white px-6 py-3.5 text-sm font-black text-stage-950 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-stage-950 hover:text-white hover:shadow-[5px_5px_0px_#090514] active:translate-x-0 active:translate-y-0 active:shadow-none"
+            className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-stage-950/75 bg-white px-6 py-3.5 text-sm font-black text-stage-950 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-stage-950 hover:text-white hover:shadow-[4px_4px_0px_rgba(30,32,48,0.18)] active:translate-x-0 active:translate-y-0 active:shadow-none"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
             <span>{isRegister ? "Login" : "Daftar Sekarang"}</span>
@@ -49,8 +52,7 @@ export function AuthVisualStage({
         </div>
       </div>
 
-      {/* Spacer for clean vertical centering */}
-      <div className="h-6" aria-hidden="true" />
+      <div className="h-4" aria-hidden="true" />
     </div>
   );
 }

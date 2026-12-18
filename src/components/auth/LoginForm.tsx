@@ -62,7 +62,7 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
       </div>
 
       {error && (
-        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_#991b1b]">
+        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -85,7 +85,7 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="contoh@email.com"
-            className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+            className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
           />
         </div>
 
@@ -105,7 +105,7 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-2xl border-2 border-stage-950 bg-white px-4 py-3 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[3px_3px_0px_#090514] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_#2563eb] focus:outline-none"
+              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
             />
             <button
               type="button"
@@ -128,7 +128,7 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded border-2 border-stage-950 accent-blue-600"
+              className="h-4 w-4 rounded border-2 border-stage-950/75 accent-blue-600"
             />
             <span className="text-xs font-bold text-slate-700">
               Ingat saya

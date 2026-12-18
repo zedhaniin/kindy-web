@@ -1,11 +1,12 @@
 import { redirect } from "next/navigation";
-import { desc, eq } from "drizzle-orm";
+import { asc, desc, eq } from "drizzle-orm";
 import {
   DiaryWorkspace,
+  type DiaryFolderItem,
   type DiaryItem,
 } from "@/components/diary/DiaryWorkspace";
 import { db } from "@/db";
-import { diaries } from "@/db/schema";
+import { diaries, diaryFolders } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function DiaryPage() {
@@ -14,14 +15,22 @@ export default async function DiaryPage() {
     redirect("/login");
   }
 
-  const rows = await db
-    .select()
-    .from(diaries)
-    .where(eq(diaries.userId, user.id))
-    .orderBy(desc(diaries.createdAt));
+  const [diaryRows, folderRows] = await Promise.all([
+    db
+      .select()
+      .from(diaries)
+      .where(eq(diaries.userId, user.id))
+      .orderBy(desc(diaries.createdAt)),
+    db
+      .select()
+      .from(diaryFolders)
+      .where(eq(diaryFolders.userId, user.id))
+      .orderBy(asc(diaryFolders.name)),
+  ]);
 
-  const initialDiaries: DiaryItem[] = rows.map((row) => ({
+  const initialDiaries: DiaryItem[] = diaryRows.map((row) => ({
     id: row.id,
+    folderId: row.folderId,
     title: row.title,
     content: row.content,
     moodTag: row.moodTag,
@@ -31,5 +40,16 @@ export default async function DiaryPage() {
     updatedAt: row.updatedAt.toISOString(),
   }));
 
-  return <DiaryWorkspace initialDiaries={initialDiaries} />;
+  const initialFolders: DiaryFolderItem[] = folderRows.map((f) => ({
+    id: f.id,
+    name: f.name,
+    color: f.color,
+  }));
+
+  return (
+    <DiaryWorkspace
+      initialDiaries={initialDiaries}
+      initialFolders={initialFolders}
+    />
+  );
 }

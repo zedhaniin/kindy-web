@@ -14,11 +14,10 @@ import {
 import {
   BookHeart,
   CalendarHeart,
-  FolderHeart,
+  Droplets,
+  FileText,
   HelpCircle,
   Home,
-  Layers,
-  Lightbulb,
   LogOut,
   MoreHorizontal,
   Sparkles,
@@ -69,25 +68,18 @@ const NAV_ITEMS: DockNavItem[] = [
     mobilePrimary: true,
   },
   {
-    href: "/ideas",
-    label: "Idea Dump",
-    icon: Lightbulb,
+    href: "/notes",
+    label: "Notes & PDF",
+    icon: FileText,
     activeBg: "bg-sky",
     activeText: "text-stage-950",
   },
   {
-    href: "/flashcards",
-    label: "Flashcard",
-    icon: Layers,
+    href: "/wellness",
+    label: "Wellness",
+    icon: Droplets,
     activeBg: "bg-peach",
     activeText: "text-stage-950",
-  },
-  {
-    href: "/vault",
-    label: "Folder & PDF",
-    icon: FolderHeart,
-    activeBg: "bg-red-500",
-    activeText: "text-white",
   },
 ];
 
@@ -108,7 +100,7 @@ function DesktopDockIcon({
     return val - bounds.x - bounds.width / 2;
   });
 
-  const sizeSync = useTransform(distance, [-130, 0, 130], [46, 62, 46]);
+  const sizeSync = useTransform(distance, [-110, 0, 110], [42, 54, 42]);
   const size = useSpring(sizeSync, { mass: 0.1, stiffness: 180, damping: 14 });
   const Icon = item.icon;
 
@@ -126,7 +118,7 @@ function DesktopDockIcon({
             animate={{ opacity: 1, y: -8, scale: 1 }}
             exit={{ opacity: 0, y: 4, scale: 0.92 }}
             transition={{ duration: 0.15 }}
-            className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-xl border-2 border-stage-950 bg-stage-950 px-2.5 py-1 font-mono text-[11px] font-bold text-white shadow-[2px_2px_0px_#2563eb]"
+            className="pointer-events-none absolute -top-9 whitespace-nowrap rounded-xl border-2 border-stage-950/75 bg-stage-950 px-2.5 py-1 font-mono text-[11px] font-bold text-white shadow-[4px_4px_0px_rgba(37,99,235,0.25)]"
           >
             {item.label}
           </motion.span>
@@ -138,9 +130,9 @@ function DesktopDockIcon({
         style={{ width: size, height: size }}
         whileTap={{ scale: 0.92 }}
         className={cn(
-          "flex items-center justify-center rounded-2xl border-2 border-stage-950 transition-colors",
+          "flex items-center justify-center rounded-2xl border-2 border-stage-950/75 transition-colors",
           isActive
-            ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} shadow-[3px_3px_0px_#090514]`
+            ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} shadow-[4px_4px_0px_rgba(30,32,48,0.15)]`
             : "bg-white text-stage-950 hover:bg-slate-100"
         )}
       >
@@ -175,12 +167,12 @@ export function Dock() {
       {/* Desktop Floating Neo-Brutalist Dock */}
       <nav
         aria-label="Navigasi Utama Kindy"
-        className="pointer-events-none fixed inset-x-0 bottom-4 z-40 hidden sm:flex justify-center px-4"
+        className="pointer-events-none fixed inset-x-0 bottom-3 z-40 hidden sm:flex justify-center px-4"
       >
         <motion.div
           onMouseMove={(e) => mouseX.set(e.pageX)}
           onMouseLeave={() => mouseX.set(Infinity)}
-          className="pointer-events-auto flex h-[74px] items-end gap-3 rounded-[1.75rem] border-2 border-stage-950 bg-white/95 px-4 pb-2.5 backdrop-blur-md shadow-[6px_6px_0px_#090514]"
+          className="pointer-events-auto flex h-[64px] items-end gap-2.5 rounded-[1.5rem] border-2 border-stage-950/75 bg-white/95 px-3.5 pb-2 backdrop-blur-md shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
         >
           {NAV_ITEMS.map((item) => (
             <DesktopDockIcon
@@ -205,7 +197,7 @@ export function Dock() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 14, scale: 0.96 }}
               transition={{ duration: 0.2 }}
-              className="mx-auto mb-3 max-w-md rounded-3xl border-2 border-stage-950 bg-white p-4 shadow-[6px_6px_0px_#090514]"
+              className="mx-auto mb-3 max-w-md rounded-3xl border-2 border-stage-950/75 bg-white p-4 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]"
             >
               <div className="mb-3 flex items-center justify-between">
                 <span className="font-mono text-[11px] font-black uppercase tracking-wider text-slate-500">
@@ -215,7 +207,7 @@ export function Dock() {
                   type="button"
                   onClick={() => setMobileMenuOpen(false)}
                   aria-label="Tutup menu"
-                  className="rounded-lg border-2 border-stage-950 bg-slate-100 p-1"
+                  className="rounded-lg border-2 border-stage-950/75 bg-slate-100 p-1"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -230,9 +222,9 @@ export function Dock() {
                       href={item.href}
                       onClick={() => setMobileMenuOpen(false)}
                       className={cn(
-                        "flex flex-col items-center gap-1.5 rounded-2xl border-2 border-stage-950 p-3 text-center text-[11px] font-black transition-transform active:scale-95",
+                        "flex flex-col items-center gap-1.5 rounded-2xl border-2 border-stage-950/75 p-3 text-center text-[11px] font-black transition-transform active:scale-95",
                         active
-                          ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} shadow-[3px_3px_0px_#090514]`
+                          ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} shadow-[4px_4px_0px_rgba(30,32,48,0.15)]`
                           : "bg-slate-50 text-stage-950"
                       )}
                     >
@@ -246,7 +238,7 @@ export function Dock() {
                 <Link
                   href="/onboarding?tour=1"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-2 text-xs font-black"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-2 text-xs font-black"
                 >
                   <HelpCircle className="h-4 w-4" />
                   <span>Panduan</span>
@@ -254,7 +246,7 @@ export function Dock() {
                 <button
                   type="button"
                   onClick={handleLogout}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950 bg-red-500 px-3 py-2 text-xs font-black text-white"
+                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-red-500 px-3 py-2 text-xs font-black text-white"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>Keluar</span>
@@ -266,7 +258,7 @@ export function Dock() {
 
         <nav
           aria-label="Navigasi Mobile Kindy"
-          className="mx-auto flex max-w-md items-center justify-around rounded-3xl border-2 border-stage-950 bg-white/95 px-2 py-2 backdrop-blur-md shadow-[5px_5px_0px_#090514]"
+          className="mx-auto flex max-w-md items-center justify-around rounded-3xl border-2 border-stage-950/75 bg-white/95 px-2 py-2 backdrop-blur-md shadow-[5px_6px_0px_rgba(30,32,48,0.14)]"
         >
           {mobilePrimaryItems.map((item) => {
             const Icon = item.icon;
@@ -281,7 +273,7 @@ export function Dock() {
                 className={cn(
                   "flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[10px] font-black transition-all",
                   active
-                    ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} border-2 border-stage-950 shadow-[2px_2px_0px_#090514]`
+                    ? `${item.activeBg} ${item.activeText ?? "text-stage-950"} border-2 border-stage-950/75 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]`
                     : "text-stage-950"
                 )}
               >
@@ -297,7 +289,7 @@ export function Dock() {
             className={cn(
               "flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[10px] font-black transition-all",
               mobileMenuOpen
-                ? "border-2 border-stage-950 bg-stage-950 text-white"
+                ? "border-2 border-stage-950/75 bg-stage-950 text-white"
                 : "text-stage-950"
             )}
           >

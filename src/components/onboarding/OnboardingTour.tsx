@@ -27,7 +27,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
       label: "Kenalan",
       content: (
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950 bg-sunny px-3 py-1 font-mono text-xs font-black">
+          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1 font-mono text-xs font-black">
             STEP 1 • SELAMAT DATANG
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-black text-stage-950">
@@ -37,10 +37,10 @@ export function OnboardingTour({ userName }: { userName: string }) {
             Kindy hadir sebagai teman online yang ceria dan bebas tekanan. Nggak ada target produktivitas yang bikin stres—di sini kamu boleh cerita apa adanya, istirahat, dan jalan pelan-pelan.
           </p>
           <div className="grid grid-cols-2 gap-3 pt-2">
-            <div className="rounded-2xl border-2 border-stage-950 bg-mint p-3.5 text-xs font-extrabold">
+            <div className="rounded-2xl border-2 border-stage-950/75 bg-mint p-3.5 text-xs font-extrabold">
               100% Privat & Aman per Akun
             </div>
-            <div className="rounded-2xl border-2 border-stage-950 bg-pink p-3.5 text-xs font-extrabold text-white">
+            <div className="rounded-2xl border-2 border-stage-950/75 bg-pink p-3.5 text-xs font-extrabold text-white">
               Tanpa Menghakimi & No Pressure
             </div>
           </div>
@@ -52,7 +52,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
       label: "Private Diary",
       content: (
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950 bg-pink px-3 py-1 font-mono text-xs font-black text-white">
+          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-pink px-3 py-1 font-mono text-xs font-black text-white">
             <BookHeart className="h-3.5 w-3.5" />
             STEP 2 • PRIVATE DIARY & IDEA DUMP
           </div>
@@ -70,7 +70,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
       label: "Daily Cards & Gacha",
       content: (
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950 bg-blue-600 px-3 py-1 font-mono text-xs font-black text-white">
+          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-blue-600 px-3 py-1 font-mono text-xs font-black text-white">
             <Sparkles className="h-3.5 w-3.5" />
             STEP 3 • DAILY CARDS & GACHA
           </div>
@@ -88,7 +88,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
       label: "Companion",
       content: (
         <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950 bg-sky px-3 py-1 font-mono text-xs font-black">
+          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sky px-3 py-1 font-mono text-xs font-black">
             <CalendarHeart className="h-3.5 w-3.5" />
             <FolderHeart className="h-3.5 w-3.5" />
             STEP 4 • TEMAN SEHARI-HARI
@@ -97,9 +97,9 @@ export function OnboardingTour({ userName }: { userName: string }) {
             Semua Urusan Harian Dalam Satu Ruang
           </h2>
           <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-700">
-            Dari Kalender & Gentle Reminders, Flashcard belajar yang seru, sampai Folder untuk menyimpan PDF & foto scan catatanmu—semuanya tersusun rapi lewat dock navigasi di bawah.
+            Dari Kalender &amp; Gentle Reminders, Notes + Folder PDF &amp; Scan, merawat Mochi Pet lewat streak harian, sampai Wellness Tracker (hidrasi, makan, dan gerak ringan)—semuanya tersusun rapi di dock navigasi bawah.
           </p>
-          <div className="rounded-2xl border-2 border-stage-950 bg-sunny p-4 text-xs font-black text-stage-950">
+          <div className="rounded-2xl border-2 border-stage-950/75 bg-sunny p-4 text-xs font-black text-stage-950">
             ✨ Hadiah Selamat Datang: +15 Kindness Sparks menunggumu setelah selesai tur ini!
           </div>
         </div>
@@ -115,7 +115,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
           alt="Kindy"
           width={42}
           height={42}
-          className="rounded-2xl border-2 border-stage-950 shadow-[3px_3px_0px_#090514]"
+          className="rounded-2xl border-2 border-stage-950/75 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
         />
         <span className="font-display text-2xl font-black tracking-tight">
           Tur Singkat Kindy

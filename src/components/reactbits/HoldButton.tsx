@@ -81,8 +81,8 @@ export function HoldButton({
       }}
       onKeyUp={stopHold}
       className={cn(
-        "relative inline-flex select-none cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-stage-950 bg-white px-3.5 py-2 text-xs font-black text-red-600 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
-        holding && "shadow-[3px_3px_0px_#090514]",
+        "relative inline-flex select-none cursor-pointer items-center justify-center gap-2 overflow-hidden rounded-xl border-2 border-stage-950/75 bg-white px-3.5 py-2 text-xs font-black text-red-600 transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-50",
+        holding && "shadow-[4px_4px_0px_rgba(30,32,48,0.15)]",
         className
       )}
     >

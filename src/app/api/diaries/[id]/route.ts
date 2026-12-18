@@ -1,7 +1,12 @@
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { db } from "@/db";
-import { diaries, type MoodType, type PaperTheme } from "@/db/schema";
+import {
+  diaries,
+  diaryFolders,
+  type MoodType,
+  type PaperTheme,
+} from "@/db/schema";
 import { getSession } from "@/lib/auth";
 
 export async function PATCH(
@@ -22,6 +27,7 @@ export async function PATCH(
       content: string;
       moodTag: MoodType;
       paperTheme: PaperTheme;
+      folderId: string | null;
       isArchived: boolean;
       archivedAt: Date | null;
     }> = {};
@@ -44,6 +50,28 @@ export async function PATCH(
     }
     if (typeof body.paperTheme === "string") {
       updates.paperTheme = body.paperTheme as PaperTheme;
+    }
+    if (body.folderId !== undefined) {
+      const folderId = body.folderId ? String(body.folderId) : null;
+      if (folderId) {
+        const [folder] = await db
+          .select({ id: diaryFolders.id })
+          .from(diaryFolders)
+          .where(
+            and(
+              eq(diaryFolders.id, folderId),
+              eq(diaryFolders.userId, session.userId)
+            )
+          )
+          .limit(1);
+        if (!folder) {
+          return NextResponse.json(
+            { message: "Folder topik tidak ditemukan." },
+            { status: 404 }
+          );
+        }
+      }
+      updates.folderId = folderId;
     }
     if (typeof body.isArchived === "boolean") {
       updates.isArchived = body.isArchived;

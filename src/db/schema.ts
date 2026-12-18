@@ -13,9 +13,9 @@ export type MoodType =
   | "happy"
   | "calm"
   | "tired"
-  | "anxious"
   | "sad"
-  | "grateful";
+  | "anxious"
+  | "angry";
 
 export type PaperTheme = "clean" | "lined" | "handwriting";
 
@@ -33,6 +33,8 @@ export type SparkSource =
   | "reminder_done"
   | "flashcard_session"
   | "idea_dump"
+  | "wellness"
+  | "pet_feed"
   | "gacha_pull"
   | "gacha_duplicate_bonus";
 
@@ -49,6 +51,11 @@ export const users = mysqlTable(
       .notNull()
       .default("purple"),
     sparksBalance: int("sparks_balance").notNull().default(0),
+    currentStreak: int("current_streak").notNull().default(0),
+    longestStreak: int("longest_streak").notNull().default(0),
+    petName: varchar("pet_name", { length: 48 }).notNull().default("Mochi"),
+    petXp: int("pet_xp").notNull().default(0),
+    petLastFedAt: timestamp("pet_last_fed_at"),
     lastDailyLoginDate: varchar("last_daily_login_date", { length: 10 }),
     lastDiaryRewardDate: varchar("last_diary_reward_date", { length: 10 }),
     hasCompletedOnboarding: boolean("has_completed_onboarding")
@@ -99,6 +106,23 @@ export const moodCheckins = mysqlTable(
   ]
 );
 
+export const diaryFolders = mysqlTable(
+  "diary_folders",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    name: varchar("name", { length: 80 }).notNull(),
+    color: varchar("color", { length: 24 })
+      .$type<AccentColor>()
+      .notNull()
+      .default("pink"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (table) => [index("diary_folders_user_idx").on(table.userId)]
+);
+
 export const diaries = mysqlTable(
   "diaries",
   {
@@ -106,6 +130,10 @@ export const diaries = mysqlTable(
     userId: varchar("user_id", { length: 36 })
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    folderId: varchar("folder_id", { length: 36 }).references(
+      () => diaryFolders.id,
+      { onDelete: "set null" }
+    ),
     title: varchar("title", { length: 180 }).notNull(),
     content: text("content").notNull(),
     moodTag: varchar("mood_tag", { length: 24 }).$type<MoodType>().notNull().default("calm"),
@@ -130,6 +158,10 @@ export const ideas = mysqlTable(
     userId: varchar("user_id", { length: 36 })
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    folderId: varchar("folder_id", { length: 36 }).references(
+      () => folders.id,
+      { onDelete: "set null" }
+    ),
     content: text("content").notNull(),
     category: varchar("category", { length: 32 })
       .$type<"ide" | "random" | "belajar" | "self_care">()
@@ -314,4 +346,24 @@ export const documents = mysqlTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (table) => [index("documents_user_folder_idx").on(table.userId, table.folderId)]
+);
+
+export const wellnessLogs = mysqlTable(
+  "wellness_logs",
+  {
+    id: varchar("id", { length: 36 }).primaryKey(),
+    userId: varchar("user_id", { length: 36 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    logDate: varchar("log_date", { length: 10 }).notNull(),
+    waterMl: int("water_ml").notNull().default(0),
+    waterGoalMl: int("water_goal_ml").notNull().default(2000),
+    mealsJson: text("meals_json").notNull(),
+    workoutsJson: text("workouts_json").notNull(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow().onUpdateNow(),
+  },
+  (table) => [
+    uniqueIndex("wellness_user_date_uq").on(table.userId, table.logDate),
+  ]
 );

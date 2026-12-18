@@ -48,7 +48,7 @@ export function Stepper({
   }
 
   return (
-    <div className="w-full rounded-[2rem] border-2 border-stage-950 bg-white p-6 sm:p-8 shadow-[6px_6px_0px_#090514]">
+    <div className="w-full rounded-[2rem] border-2 border-stage-950/75 bg-white p-6 sm:p-8 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
       {/* Step Indicators */}
       <div className="mb-8 flex items-center justify-between gap-2">
         {steps.map((step, index) => {
@@ -67,11 +67,11 @@ export function Stepper({
                 disabled={index > currentStep}
                 aria-label={step.label}
                 className={cn(
-                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-stage-950 font-mono text-sm font-black transition-all",
+                  "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-stage-950/75 font-mono text-sm font-black transition-all",
                   isCompleted
-                    ? "bg-mint text-stage-950 shadow-[2px_2px_0px_#090514] cursor-pointer"
+                    ? "bg-mint text-stage-950 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] cursor-pointer"
                     : isActive
-                      ? "bg-blue-600 text-white shadow-[3px_3px_0px_#090514] scale-105"
+                      ? "bg-blue-600 text-white shadow-[4px_4px_0px_rgba(30,32,48,0.15)] scale-105"
                       : "bg-slate-100 text-slate-400 cursor-not-allowed"
                 )}
               >
@@ -79,7 +79,7 @@ export function Stepper({
               </button>
 
               {index < steps.length - 1 && (
-                <div className="mx-2 h-1.5 flex-1 overflow-hidden rounded-full border border-stage-950 bg-slate-100">
+                <div className="mx-2 h-1.5 flex-1 overflow-hidden rounded-full border border-stage-950/75 bg-slate-100">
                   <motion.div
                     initial={false}
                     animate={{ width: index < currentStep ? "100%" : "0%" }}
@@ -115,10 +115,10 @@ export function Stepper({
           onClick={goBack}
           disabled={currentStep === 0 || completing}
           className={cn(
-            "inline-flex items-center gap-2 rounded-2xl border-2 border-stage-950 bg-white px-5 py-3 text-sm font-extrabold text-stage-950 transition-all",
+            "inline-flex items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-white px-5 py-3 text-sm font-extrabold text-stage-950 transition-all",
             currentStep === 0
               ? "pointer-events-none opacity-0"
-              : "cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-[4px_4px_0px_#090514] active:translate-0 active:shadow-none"
+              : "cursor-pointer hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-slate-50 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] active:translate-0 active:shadow-none"
           )}
         >
           <ArrowLeft className="h-4 w-4" />
@@ -130,7 +130,7 @@ export function Stepper({
           onClick={goNext}
           disabled={completing}
           className={cn(
-            "inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950 px-6 py-3 text-sm font-black transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[5px_5px_0px_#090514] active:translate-0 active:shadow-none disabled:opacity-60",
+            "inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950/75 px-6 py-3 text-sm font-black transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] active:translate-0 active:shadow-none disabled:opacity-60",
             isLastStep
               ? "bg-sunny text-stage-950"
               : "bg-blue-600 text-white"

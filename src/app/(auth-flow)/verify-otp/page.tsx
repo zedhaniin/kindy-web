@@ -1,10 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { AlertCircle, ArrowLeft, CheckCircle2, Loader2, MailCheck, RefreshCw } from "lucide-react";
+import { KindyLogo } from "@/components/brand/KindyLogo";
 import { CodeSlots } from "@/components/reactbits/CodeSlots";
 import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
 
@@ -87,15 +87,8 @@ function VerifyOtpContent() {
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white neo-dots px-4 py-10">
       <div className="w-full max-w-md rounded-[2rem] border-2 border-stage-950/75 bg-white p-7 sm:p-9 shadow-[5px_6px_0px_rgba(30,32,48,0.14)]">
         <div className="mb-6 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center gap-2.5">
-            <Image
-              src="/images/kindy-logo.svg"
-              alt="Kindy"
-              width={36}
-              height={36}
-              className="rounded-xl border-2 border-stage-950/75"
-            />
-            <span className="font-display text-xl font-black">Kindy</span>
+          <Link href="/" className="inline-flex items-center">
+            <KindyLogo size="sm" />
           </Link>
           <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-mint px-3 py-1 font-mono text-[11px] font-black">
             <MailCheck className="h-3.5 w-3.5" />

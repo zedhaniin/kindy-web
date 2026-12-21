@@ -1,11 +1,11 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import { AuthVisualStage } from "@/components/auth/AuthVisualStage";
+import { KindyLogo } from "@/components/brand/KindyLogo";
 
 export function AuthSplitShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -15,23 +15,12 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
     <div className="flex min-h-screen w-full flex-col items-center justify-center bg-white neo-dots px-4 py-8 sm:px-6 lg:px-8 font-sans text-stage-950 antialiased">
       {/* Mobile Header */}
       <div className="mb-6 flex w-full max-w-5xl items-center justify-between lg:hidden">
-        <Link href="/" className="group flex items-center gap-3">
-          <div className="relative flex h-10 w-10 items-center justify-center overflow-hidden rounded-xl border-2 border-stage-950/75 bg-white p-0.5 transition-all group-hover:-translate-y-0.5 group-hover:shadow-[3px_3px_0px_rgba(30,32,48,0.16)]">
-            <Image
-              src="/images/kindy-logo.svg"
-              alt="Kindy"
-              width={36}
-              height={36}
-              className="h-full w-full rounded-lg object-cover"
-            />
-          </div>
-          <span className="font-display text-xl font-black tracking-tight text-stage-950">
-            Kindy
-          </span>
+        <Link href="/" className="group inline-flex items-center transition-transform group-hover:-translate-y-0.5">
+          <KindyLogo size="sm" />
         </Link>
       </div>
 
-      {/* Centered Split-Card Container with Sliding Curved Purple Curtain */}
+      {/* Centered Split-Card Container with Sliding Curved Curtain */}
       <div className="relative flex min-h-[580px] w-full max-w-5xl overflow-hidden rounded-[2.25rem] border-2 border-stage-950/75 bg-white transition-shadow duration-200 hover:shadow-[6px_6px_0px_rgba(30,32,48,0.15)]">
         {/* Sliding Form Column (Desktop: starts right on Login, slides left on Register) */}
         <div

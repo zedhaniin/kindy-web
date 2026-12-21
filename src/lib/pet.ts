@@ -8,10 +8,10 @@ export function getPetProgress(xp: number) {
   const currentLevelXp = safeXp % XP_PER_LEVEL;
   const percent = Math.round((currentLevelXp / XP_PER_LEVEL) * 100);
 
-  let stageLabel = "Bayi Awan";
+  let stageLabel = "Sahabat Mini";
   if (level >= 10) stageLabel = "Sahabat Bintang";
-  else if (level >= 6) stageLabel = "Mochi Bersyal";
-  else if (level >= 3) stageLabel = "Mochi Ceria";
+  else if (level >= 6) stageLabel = "Sahabat Hangat";
+  else if (level >= 3) stageLabel = "Teman Ceria";
 
   return {
     level,

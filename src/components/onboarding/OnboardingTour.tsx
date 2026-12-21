@@ -1,19 +1,34 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { BookHeart, CalendarHeart, FolderHeart, Sparkles } from "lucide-react";
+import { updateUserPet } from "@/app/actions/pet";
+import { KindyLogo } from "@/components/brand/KindyLogo";
+import { PetPickerGrid } from "@/components/pets/PetPickerGrid";
 import { Stepper, type StepperItem } from "@/components/reactbits/Stepper";
+import { PET_ROSTER, type PetType } from "@/lib/kindy-theme";
 
-export function OnboardingTour({ userName }: { userName: string }) {
+export function OnboardingTour({
+  userName,
+  initialPetType = "axolotl",
+}: {
+  userName: string;
+  initialPetType?: PetType;
+}) {
   const router = useRouter();
+  const [selectedPet, setSelectedPet] = useState<PetType>(initialPetType);
   const [completing, setCompleting] = useState(false);
 
   async function handleFinish() {
     setCompleting(true);
     try {
-      await fetch("/api/auth/onboarding", { method: "POST" });
+      await updateUserPet(selectedPet);
+      await fetch("/api/auth/onboarding", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ petType: selectedPet }),
+      });
       router.push("/dashboard");
       router.refresh();
     } catch {
@@ -48,37 +63,46 @@ export function OnboardingTour({ userName }: { userName: string }) {
       ),
     },
     {
+      id: "pet",
+      label: "Pilih Wujud",
+      content: (
+        <div className="space-y-4">
+          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1 font-mono text-xs font-black">
+            STEP 2 • PILIH WUJUD KINDY-MU
+          </div>
+          <h2 className="font-display text-2xl sm:text-3xl font-black text-stage-950">
+            Pilih Sahabat Harianmu:{" "}
+            <span className="text-blue-600">
+              {PET_ROSTER[selectedPet].name}
+            </span>
+          </h2>
+          <p className="text-xs sm:text-sm font-semibold leading-relaxed text-slate-700">
+            Kamu bisa memilih antara <strong>Axolotl</strong>,{" "}
+            <strong>Playful Froggy</strong>, atau{" "}
+            <strong>Chubby Seal</strong>. Nanti wujud ini muncul di Mood Check-In dan Streak Pet-mu—dan selalu bisa diganti kapan saja di Dashboard!
+          </p>
+          <PetPickerGrid
+            selectedPet={selectedPet}
+            onSelectPet={setSelectedPet}
+            compact
+          />
+        </div>
+      ),
+    },
+    {
       id: "diary",
       label: "Private Diary",
       content: (
         <div className="space-y-4">
           <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-pink px-3 py-1 font-mono text-xs font-black text-white">
             <BookHeart className="h-3.5 w-3.5" />
-            STEP 2 • PRIVATE DIARY & IDEA DUMP
+            STEP 3 • PRIVATE DIARY & NOTES
           </div>
           <h2 className="font-display text-2xl sm:text-3xl font-black text-stage-950">
             Luapkan Isi Hati Tanpa Takut
           </h2>
           <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-700">
-            Susah cerita ke orang lain karena trust issue? Tulis dulu semuanya di Private Diary atau Idea Dump. Cuma kamu yang bisa membacanya—bahkan bisa kamu arsipkan atau hancurkan secara visual lewat Shredder saat bebanmu sudah terasa lega.
-          </p>
-        </div>
-      ),
-    },
-    {
-      id: "cards",
-      label: "Daily Cards & Gacha",
-      content: (
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-blue-600 px-3 py-1 font-mono text-xs font-black text-white">
-            <Sparkles className="h-3.5 w-3.5" />
-            STEP 3 • DAILY CARDS & GACHA
-          </div>
-          <h2 className="font-display text-2xl sm:text-3xl font-black text-stage-950">
-            Kartu Penyemangat & Kindness Sparks
-          </h2>
-          <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-700">
-            Setiap hari kamu langsung disambut 1 kartu penyemangat acak gratis! Menulis diary, menyelesaikan reminder, atau belajar flashcard juga bakal ngasih poin Sparks buat main Gacha dan mengoleksi kartu langka.
+            Susah cerita ke orang lain karena trust issue? Tulis dulu semuanya di Private Diary (bebas AI, dengan folder topik) atau Notes. Kamu bahkan bisa menghancurkan bebanmu secara visual lewat Shredder saat sudah terasa lega.
           </p>
         </div>
       ),
@@ -89,6 +113,7 @@ export function OnboardingTour({ userName }: { userName: string }) {
       content: (
         <div className="space-y-4">
           <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sky px-3 py-1 font-mono text-xs font-black">
+            <Sparkles className="h-3.5 w-3.5" />
             <CalendarHeart className="h-3.5 w-3.5" />
             <FolderHeart className="h-3.5 w-3.5" />
             STEP 4 • TEMAN SEHARI-HARI
@@ -97,10 +122,10 @@ export function OnboardingTour({ userName }: { userName: string }) {
             Semua Urusan Harian Dalam Satu Ruang
           </h2>
           <p className="text-sm sm:text-base font-medium leading-relaxed text-slate-700">
-            Dari Kalender &amp; Gentle Reminders, Notes + Folder PDF &amp; Scan, merawat Mochi Pet lewat streak harian, sampai Wellness Tracker (hidrasi, makan, dan gerak ringan)—semuanya tersusun rapi di dock navigasi bawah.
+            Dari Kartu Penyemangat &amp; Card Carousel Gacha, Kalender &amp; Gentle Reminders, Notes + Folder PDF &amp; Scan, merawat Streak Pet pilihanmu, sampai Wellness Tracker—semuanya tersusun rapi di dock navigasi bawah.
           </p>
           <div className="rounded-2xl border-2 border-stage-950/75 bg-sunny p-4 text-xs font-black text-stage-950">
-            ✨ Hadiah Selamat Datang: +15 Kindness Sparks menunggumu setelah selesai tur ini!
+            ✨ Hadiah Selamat Datang: +15 Kindness Sparks &amp; {PET_ROSTER[selectedPet].name} menunggumu!
           </div>
         </div>
       ),
@@ -108,17 +133,11 @@ export function OnboardingTour({ userName }: { userName: string }) {
   ];
 
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-2xl flex-col items-center justify-center px-4 py-10">
+    <div className="mx-auto flex min-h-screen w-full max-w-3xl flex-col items-center justify-center px-4 py-10">
       <div className="mb-6 flex items-center gap-3">
-        <Image
-          src="/images/kindy-logo.svg"
-          alt="Kindy"
-          width={42}
-          height={42}
-          className="rounded-2xl border-2 border-stage-950/75 shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
-        />
-        <span className="font-display text-2xl font-black tracking-tight">
-          Tur Singkat Kindy
+        <KindyLogo size="md" />
+        <span className="rounded-xl border-2 border-stage-950/75 bg-white px-3 py-1 font-mono text-xs font-black">
+          Tur Singkat
         </span>
       </div>
 

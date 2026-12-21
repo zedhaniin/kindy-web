@@ -60,11 +60,13 @@ export default async function DashboardPage() {
     <div className="space-y-6">
       <AnimatedContent distance={18}>
         <BentoGrid>
-          {/* Tile 1: Greeting, 6 Mochi Emotions, Weekly Strip & Mood Jar (2 cols) */}
-          <BentoCard className="md:col-span-2 bg-white">
+          {/* Row 1 Left: User Mood Check-In (7 cols on xl, full width on md) */}
+          <BentoCard className="md:col-span-2 xl:col-span-7 bg-white">
             <MoodCheckinCard
               userName={user.name}
               greeting={data.greeting}
+              petType={data.petType}
+              currentStreak={data.currentStreak}
               initialMood={data.todayMood?.mood ?? null}
               initialNote={data.todayMood?.note ?? null}
               weeklyStrip={data.weeklyMoodStrip}
@@ -72,10 +74,11 @@ export default async function DashboardPage() {
             />
           </BentoCard>
 
-          {/* Tile 2: Mochi Virtual Pet & Gentle Streak */}
-          <BentoCard className="bg-white">
+          {/* Row 1 Right: Kindy Streak Pet with independent Pet Mood (5 cols on xl, full width on md) */}
+          <BentoCard className="md:col-span-2 xl:col-span-5 bg-white">
             <MochiPetCard
               initialPetName={data.petName}
+              initialPetType={data.petType}
               initialPetXp={data.petXp}
               initialVisualState={data.petVisualState}
               currentStreak={data.currentStreak}
@@ -84,8 +87,8 @@ export default async function DashboardPage() {
             />
           </BentoCard>
 
-          {/* Tile 3: Daily Encouragement Card (Tilted Layered Stack) */}
-          <BentoCard className="bg-white">
+          {/* Row 2 Card 1: Daily Encouragement Card (4 cols on xl) */}
+          <BentoCard className="xl:col-span-4 bg-white">
             <DailyCardWidget
               card={data.dailyClaim?.card ?? null}
               isNewToday={data.dailyClaim?.isNewToday ?? false}
@@ -95,8 +98,8 @@ export default async function DashboardPage() {
             />
           </BentoCard>
 
-          {/* Tile 4: Quick Safe Space Shortcuts (2x2) */}
-          <BentoCard className="bg-white">
+          {/* Row 2 Card 2: Quick Safe Space Shortcuts (4 cols on xl) */}
+          <BentoCard className="xl:col-span-4 bg-white">
             <div>
               <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-blue-600 px-3 py-1 font-mono text-[11px] font-black text-white">
                 RUANG CEPAT
@@ -129,8 +132,8 @@ export default async function DashboardPage() {
             </div>
           </BentoCard>
 
-          {/* Tile 5: Dompet Sparks + Magic UI SparksFeedList */}
-          <BentoCard className="bg-white">
+          {/* Row 2 Card 3: Dompet Sparks + Magic UI SparksFeedList (4 cols on xl) */}
+          <BentoCard className="md:col-span-2 xl:col-span-4 bg-white">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1 font-mono text-[11px] font-black text-stage-950">
@@ -161,8 +164,8 @@ export default async function DashboardPage() {
             </div>
           </BentoCard>
 
-          {/* Tile 6: Gentle Schedule Preview (Full width on md+) */}
-          <BentoCard className="md:col-span-3 bg-white">
+          {/* Row 3: Gentle Schedule Preview (Full width) */}
+          <BentoCard className="md:col-span-2 xl:col-span-12 bg-white">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-1.5 rounded-xl border-2 border-stage-950/75 bg-mint px-3 py-1 font-mono text-[11px] font-black text-stage-950">
                 <CalendarHeart className="h-3.5 w-3.5" />

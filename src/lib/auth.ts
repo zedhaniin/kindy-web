@@ -104,6 +104,7 @@ export async function getCurrentUser() {
       currentStreak: users.currentStreak,
       longestStreak: users.longestStreak,
       petName: users.petName,
+      petType: users.petType,
       petXp: users.petXp,
       petLastFedAt: users.petLastFedAt,
       lastDailyLoginDate: users.lastDailyLoginDate,

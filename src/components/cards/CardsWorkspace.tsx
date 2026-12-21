@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { motion } from "motion/react";
@@ -18,11 +17,14 @@ import {
   SparksFeedList,
   type SparkFeedItem,
 } from "@/components/magicui/SparksFeedList";
-import { MochiMascotWaving } from "@/components/mascot/MochiAssets";
+import { KindyIcon } from "@/components/brand/KindyIcon";
+import { KindyLogo } from "@/components/brand/KindyLogo";
+import { KindyPet } from "@/components/pets/KindyPet";
 import { AnimatedContent } from "@/components/reactbits/AnimatedContent";
 import { RubberSegment } from "@/components/reactbits/RubberSegment";
 import type { AccentColor, CardRarity } from "@/db/schema";
 import { ACCENT_SURFACE, RARITY_META } from "@/lib/colors";
+import type { PetType } from "@/lib/kindy-theme";
 import { cn } from "@/lib/utils";
 
 export interface EncouragementCardDto {
@@ -74,11 +76,13 @@ const BACK_THEMES = [
 
 export function CardsWorkspace({
   initialBalance,
+  petType = "axolotl",
   allCards,
   initialUnlocks,
   initialHistory,
 }: {
   initialBalance: number;
+  petType?: PetType;
   allCards: EncouragementCardDto[];
   initialUnlocks: UserCardUnlockDto[];
   initialHistory: SparkFeedItem[];
@@ -430,17 +434,8 @@ export function CardsWorkspace({
                             <span className="rounded-lg border border-stage-950/75 bg-white px-2.5 py-0.5 font-mono text-[10px] font-black text-stage-950">
                               KARTU TERPILIH
                             </span>
-                            <div className="flex flex-col items-center gap-2">
-                              <Image
-                                src="/images/kindy-logo.svg"
-                                alt="Kindy"
-                                width={64}
-                                height={64}
-                                className="rounded-2xl border-2 border-stage-950/75 bg-white p-1"
-                              />
-                              <span className="font-display text-xl font-black">
-                                kındy
-                              </span>
+                            <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3">
+                              <KindyLogo size="sm" iconSize={36} />
                             </div>
                             <span className="inline-flex items-center gap-1 rounded-xl border-2 border-stage-950/75 bg-sunny px-3 py-1 text-[11px] font-black text-stage-950">
                               <Hand className="h-3.5 w-3.5" />
@@ -508,16 +503,10 @@ export function CardsWorkspace({
                       <span className="font-mono text-[10px] font-black opacity-80">
                         KINDY CARD
                       </span>
-                      <div className="flex flex-col items-center gap-2">
-                        <Image
-                          src="/images/kindy-logo.svg"
-                          alt="Kindy"
-                          width={56}
-                          height={56}
-                          className="rounded-2xl border-2 border-stage-950/75 bg-white p-1"
-                        />
-                        <span className="font-display text-lg font-black">
-                          kındy
+                      <div className="flex flex-col items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-white px-3.5 py-2.5">
+                        <KindyIcon size={46} />
+                        <span className="font-display text-base font-black text-[#23211E]">
+                          kindy
                         </span>
                       </div>
                       <span className="rounded-lg border border-stage-950/40 bg-white/80 px-2.5 py-0.5 font-mono text-[9px] font-black text-stage-950">
@@ -543,7 +532,16 @@ export function CardsWorkspace({
                 className="mt-5 flex flex-wrap items-center justify-between gap-4 rounded-3xl border-2 border-stage-950/75 bg-warm-paper p-5"
               >
                 <div className="flex items-center gap-3">
-                  <MochiMascotWaving className="hidden h-14 w-16 sm:block" />
+                  <div className="hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl border-2 border-stage-950/75 bg-[#FAD2E1]">
+                    <KindyPet
+                      pet={petType}
+                      mood="happy"
+                      accessory="clip"
+                      variant="full"
+                      size={58}
+                      className="mascot-breathe"
+                    />
+                  </div>
                   <div>
                     <span
                       className={cn(

@@ -1,7 +1,7 @@
-import Image from "next/image";
 import Link from "next/link";
 import { HelpCircle, Sparkles } from "lucide-react";
 import { LogoutButton } from "@/components/auth/LogoutButton";
+import { KindyLogo } from "@/components/brand/KindyLogo";
 
 export function AppTopBar({
   userName,
@@ -13,22 +13,11 @@ export function AppTopBar({
   return (
     <header className="sticky top-3 z-30 mx-auto w-full max-w-6xl px-4">
       <div className="flex items-center justify-between gap-3 rounded-2xl border-2 border-stage-950/75 bg-white/95 px-4 py-2.5 backdrop-blur-md shadow-[4px_4px_0px_rgba(30,32,48,0.15)]">
-        <Link href="/dashboard" className="flex items-center gap-2.5">
-          <Image
-            src="/images/kindy-logo.svg"
-            alt="Kindy"
-            width={36}
-            height={36}
-            className="rounded-xl border-2 border-stage-950/75"
-          />
-          <div className="leading-tight">
-            <span className="block font-display text-lg font-black tracking-tight text-stage-950">
-              Kindy
-            </span>
-            <span className="hidden sm:block font-mono text-[10px] font-bold text-slate-500">
-              Ruang Aman {userName}
-            </span>
-          </div>
+        <Link href="/dashboard" className="flex items-center gap-3">
+          <KindyLogo size="sm" />
+          <span className="hidden md:inline-block rounded-lg border border-stage-950/20 bg-surface-variant px-2.5 py-0.5 font-mono text-[10px] font-bold text-slate-600">
+            Ruang Aman {userName}
+          </span>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-2.5">

@@ -19,7 +19,7 @@ import {
   X,
 } from "lucide-react";
 import { fireKindyConfetti } from "@/components/magicui/Confetti";
-import { MochiEmotionSticker } from "@/components/mascot/MochiAssets";
+import { KindyPet } from "@/components/pets/KindyPet";
 import { AnimatedContent } from "@/components/reactbits/AnimatedContent";
 import { FuseButton } from "@/components/reactbits/FuseButton";
 import { HoldButton } from "@/components/reactbits/HoldButton";
@@ -29,6 +29,7 @@ import { ShredderModal } from "@/components/reactbits/Shredder";
 import { SwipeRow } from "@/components/reactbits/SwipeRow";
 import type { AccentColor, MoodType, PaperTheme } from "@/db/schema";
 import { ACCENT_SURFACE, MOOD_OPTIONS } from "@/lib/colors";
+import type { PetType } from "@/lib/kindy-theme";
 import { cn } from "@/lib/utils";
 
 export interface DiaryFolderItem {
@@ -86,9 +87,11 @@ function formatMonthLabel(monthKey: string): string {
 }
 
 export function DiaryWorkspace({
+  petType = "axolotl",
   initialDiaries,
   initialFolders,
 }: {
+  petType?: PetType;
   initialDiaries: DiaryItem[];
   initialFolders: DiaryFolderItem[];
 }) {
@@ -516,7 +519,7 @@ export function DiaryWorkspace({
                   </div>
                 </div>
 
-                {/* Mochi Mood Tag & Paper Theme Selectors */}
+                {/* Kindy Mood Tag & Paper Theme Selectors */}
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {MOOD_OPTIONS.map((m) => (
@@ -527,13 +530,15 @@ export function DiaryWorkspace({
                         className={cn(
                           "inline-flex cursor-pointer items-center gap-1 rounded-xl border-2 border-stage-950/75 px-2.5 py-1 text-[11px] font-black transition-all",
                           moodTag === m.value
-                            ? `${m.bg} shadow-[2px_2px_0px_rgba(30,32,48,0.15)]`
+                            ? "bg-[#FBBF24] text-[#23211E] shadow-[2px_2px_0px_rgba(30,32,48,0.15)]"
                             : "bg-white text-stage-950 hover:bg-surface-variant"
                         )}
                       >
-                        <MochiEmotionSticker
+                        <KindyPet
+                          pet={petType}
                           mood={m.value}
-                          className="h-5 w-5"
+                          variant="crop"
+                          size={20}
                         />
                         <span>{m.label}</span>
                       </button>
@@ -812,9 +817,11 @@ export function DiaryWorkspace({
                           <div className="min-w-0">
                             <div className="flex flex-wrap items-center gap-1.5">
                               <span className="inline-flex items-center gap-1 rounded-lg border border-stage-950/60 bg-white px-2 py-0.5 text-[10px] font-black">
-                                <MochiEmotionSticker
+                                <KindyPet
+                                  pet={petType}
                                   mood={item.moodTag}
-                                  className="h-4 w-4"
+                                  variant="crop"
+                                  size={18}
                                 />
                                 <span>{moodMeta?.label ?? item.moodTag}</span>
                               </span>

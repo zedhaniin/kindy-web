@@ -1,14 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   BookHeart,
   CalendarHeart,
-  CloudSun,
   Droplets,
   FileText,
+  HeartHandshake,
   Sparkles,
 } from "lucide-react";
-import { MochiMascotWaving } from "@/components/mascot/MochiAssets";
+import { KindyLogo } from "@/components/brand/KindyLogo";
+import { KindyPet } from "@/components/pets/KindyPet";
 import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
 import { getSession } from "@/lib/auth";
 
@@ -29,10 +29,10 @@ export default async function HomePage() {
       icon: Sparkles,
     },
     {
-      title: "Mochi Pet & Streak",
-      desc: "Pelihara Mochi Cloud yang ikut tumbuh dari streak harian dan camilan hangatmu.",
+      title: "Streak Pet Personal",
+      desc: "Pilih wujud Kindy-mu (Axolotl, Playful Froggy, atau Chubby Seal) yang tumbuh dari streak harianmu.",
       bg: "bg-blue-600 text-white",
-      icon: CloudSun,
+      icon: HeartHandshake,
     },
     {
       title: "Kalender & Reminders",
@@ -57,17 +57,8 @@ export default async function HomePage() {
   return (
     <div className="min-h-screen w-full px-4 py-8 sm:px-8">
       <header className="mx-auto flex max-w-5xl items-center justify-between rounded-2xl border-2 border-stage-950/75 bg-white px-5 py-3.5 shadow-[4px_4px_0px_rgba(30,32,48,0.14)]">
-        <Link href="/" className="flex items-center gap-3">
-          <Image
-            src="/images/kindy-logo.svg"
-            alt="Kindy"
-            width={38}
-            height={38}
-            className="rounded-xl border-2 border-stage-950/75"
-          />
-          <span className="font-display text-2xl font-black tracking-tight">
-            kindy
-          </span>
+        <Link href="/" className="flex items-center">
+          <KindyLogo size="sm" />
         </Link>
 
         <div className="flex items-center gap-2.5">
@@ -102,13 +93,13 @@ export default async function HomePage() {
         <section className="grid grid-cols-1 items-center gap-8 rounded-[2.25rem] border-2 border-stage-950/75 bg-white p-7 sm:p-12 shadow-[5px_6px_0px_rgba(30,32,48,0.14)] lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sunny px-3.5 py-1.5 font-mono text-xs font-black">
-              ✨ NO PRESSURE • MOCHI CLOUD COMPANION
+              ✨ NO PRESSURE • DAILY STREAK COMPANION
             </div>
             <h1 className="mt-5 font-display text-4xl sm:text-5xl font-black leading-[1.08] tracking-tight text-stage-950">
               Teman online yang hangat buat nemenin harimu pelan-pelan.
             </h1>
             <p className="mt-4 max-w-xl text-base sm:text-lg font-medium leading-relaxed text-slate-700">
-              Tempat aman buat belajar meluapkan perasaan, merawat Mochi Cloud pet milikmu, dan tetap melangkah maju tanpa tekanan.
+              Tempat aman buat belajar meluapkan perasaan, merawat sahabat Kindy pilihanmu, dan tetap melangkah maju tanpa tekanan.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -128,10 +119,53 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-sunny-soft p-6 lg:col-span-5">
-            <MochiMascotWaving className="h-52 w-64" />
-            <span className="mt-2 rounded-full border-2 border-stage-950/75 bg-white px-3.5 py-1 font-mono text-[11px] font-black text-stage-950">
-              Hai! Aku Mochi, teman barumu ☁️
+          <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-[#EFECE6] p-5 lg:col-span-5">
+            <div className="grid w-full grid-cols-3 gap-2">
+              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#FAD2E1] p-2">
+                <div className="mascot-breathe">
+                  <KindyPet
+                    pet="axolotl"
+                    mood="happy"
+                    accessory="clip"
+                    variant="full"
+                    size={96}
+                  />
+                </div>
+                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
+                  Axolotl
+                </span>
+              </div>
+              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#D8F3DC] p-2">
+                <div className="mascot-breathe">
+                  <KindyPet
+                    pet="froggy"
+                    mood="calm"
+                    accessory="scarf"
+                    variant="full"
+                    size={96}
+                  />
+                </div>
+                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
+                  Froggy
+                </span>
+              </div>
+              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#DCE9F5] p-2">
+                <div className="mascot-breathe">
+                  <KindyPet
+                    pet="seal"
+                    mood="happy"
+                    accessory="citrus"
+                    variant="full"
+                    size={96}
+                  />
+                </div>
+                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
+                  Seal
+                </span>
+              </div>
+            </div>
+            <span className="mt-3 rounded-full border-2 border-stage-950/75 bg-white px-3.5 py-1 font-mono text-[11px] font-black text-stage-950">
+              Pilih wujud sahabat Kindy favoritmu! ✨
             </span>
           </div>
         </section>

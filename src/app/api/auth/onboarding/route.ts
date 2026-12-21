@@ -4,12 +4,29 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { sparkTransactions, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { isPetType, type PetType } from "@/lib/kindy-theme";
 
-export async function POST() {
+export async function POST(request: Request) {
   try {
     const session = await getSession();
     if (!session) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
+
+    let chosenPetType: PetType | undefined;
+    try {
+      const body = (await request.json()) as { petType?: unknown };
+      if (body.petType !== undefined) {
+        if (!isPetType(body.petType)) {
+          return NextResponse.json(
+            { message: "Wujud pet harus axolotl, froggy, atau seal." },
+            { status: 400 }
+          );
+        }
+        chosenPetType = body.petType;
+      }
+    } catch {
+      // Empty JSON body is fine; keeps default petType
     }
 
     const bonusSparks = 15;
@@ -31,6 +48,7 @@ export async function POST() {
           .update(users)
           .set({
             hasCompletedOnboarding: true,
+            ...(chosenPetType ? { petType: chosenPetType } : {}),
             sparksBalance: sql`${users.sparksBalance} + ${bonusSparks}`,
           })
           .where(eq(users.id, user.id));
@@ -42,6 +60,11 @@ export async function POST() {
           source: "daily_login",
           description: "Hadiah selamat datang di Kindy ✨",
         });
+      } else if (chosenPetType) {
+        await tx
+          .update(users)
+          .set({ petType: chosenPetType })
+          .where(eq(users.id, user.id));
       }
     });
 

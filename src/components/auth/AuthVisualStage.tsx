@@ -1,9 +1,9 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeftRight } from "lucide-react";
-import { MochiMascotWaving } from "@/components/mascot/MochiAssets";
+import { KindyLogo } from "@/components/brand/KindyLogo";
+import { KindyPet } from "@/components/pets/KindyPet";
 
 export function AuthVisualStage({
   isRegister = false,
@@ -12,30 +12,29 @@ export function AuthVisualStage({
 }) {
   return (
     <div className="flex h-full w-full flex-col justify-between p-10 lg:p-12 text-white">
-      {/* Top: Simplified Logo + Name */}
+      {/* Top: Official KindyLogo Lockup on crisp card pill */}
       <div className="flex items-center">
         <Link
           href="/"
-          className="group inline-flex items-center gap-3.5 transition-transform duration-200 hover:-translate-y-0.5"
+          className="inline-flex items-center rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2 shadow-[3px_4px_0px_rgba(30,32,48,0.18)] transition-transform duration-200 hover:-translate-y-0.5"
         >
-          <div className="relative flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl border-2 border-white bg-white p-1 transition-all group-hover:-translate-x-0.5 group-hover:-translate-y-0.5 group-hover:shadow-[3px_4px_0px_rgba(30,32,48,0.18)]">
-            <Image
-              src="/images/kindy-logo.svg"
-              alt="Kindy Logo"
-              width={40}
-              height={40}
-              className="h-full w-full rounded-xl object-cover"
-            />
-          </div>
-          <span className="font-display text-2xl font-black tracking-tight text-white">
-            Kindy
-          </span>
+          <KindyLogo size="sm" />
         </Link>
       </div>
 
-      {/* Center: Title + Switch Route Button */}
+      {/* Center: KindyPet Mascot + Title + Switch Route Button */}
       <div className="my-auto flex flex-col items-start py-6">
-        <MochiMascotWaving className="mb-3 h-28 w-36 drop-shadow-sm" />
+        <div className="mb-4 inline-flex items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-[#FFFDF9] px-5 py-2 shadow-[4px_4px_0px_rgba(30,32,48,0.18)]">
+          <div className="mascot-breathe">
+            <KindyPet
+              pet={isRegister ? "froggy" : "axolotl"}
+              mood="happy"
+              accessory={isRegister ? "scarf" : "clip"}
+              variant="full"
+              size={128}
+            />
+          </div>
+        </div>
 
         <h2 className="font-display text-3xl xl:text-4xl font-black leading-tight tracking-tight text-white">
           {isRegister ? "Gabung Kindy" : "Selamat Datang Kembali"}

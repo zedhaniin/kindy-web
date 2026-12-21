@@ -7,6 +7,7 @@ import {
   getJakartaHour,
 } from "@/lib/cards";
 import { getPetVisualState } from "@/lib/pet";
+import { normalizePetType } from "@/lib/kindy-theme";
 
 export function getJakartaGreeting(): string {
   const hour = getJakartaHour();
@@ -31,6 +32,7 @@ export async function getDashboardData(userId: string) {
           currentStreak: users.currentStreak,
           longestStreak: users.longestStreak,
           petName: users.petName,
+          petType: users.petType,
           petXp: users.petXp,
           petLastFedAt: users.petLastFedAt,
         })
@@ -109,6 +111,7 @@ export async function getDashboardData(userId: string) {
     currentStreak: userRow?.currentStreak ?? 1,
     longestStreak: userRow?.longestStreak ?? 1,
     petName: userRow?.petName ?? "Mochi",
+    petType: normalizePetType(userRow?.petType),
     petXp: userRow?.petXp ?? 0,
     petVisualState,
     todayMood,

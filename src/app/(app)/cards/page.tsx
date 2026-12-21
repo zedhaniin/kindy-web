@@ -14,6 +14,7 @@ import {
   users,
 } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizePetType } from "@/lib/kindy-theme";
 
 export default async function CardsPage() {
   const user = await getCurrentUser();
@@ -65,6 +66,7 @@ export default async function CardsPage() {
   return (
     <CardsWorkspace
       initialBalance={freshUser[0]?.sparksBalance ?? user.sparksBalance}
+      petType={normalizePetType(user.petType)}
       allCards={allCards}
       initialUnlocks={initialUnlocks}
       initialHistory={initialHistory}

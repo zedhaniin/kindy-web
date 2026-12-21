@@ -100,7 +100,7 @@ export const MOOD_OPTIONS: Array<{
     label: "Sedih",
     bg: "bg-sky",
     dotHex: "#3FD9FF",
-    reply: "Peluk virtual buat kamu 🫂 Nggak perlu dipaksa senyum. Mochi & Kindy di sini nemenin kamu.",
+    reply: "Peluk virtual buat kamu 🫂 Nggak perlu dipaksa senyum. Kindy di sini nemenin kamu.",
   },
   {
     value: "anxious",

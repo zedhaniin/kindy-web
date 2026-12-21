@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/db";
 import { sparkTransactions, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { isPetType } from "@/lib/kindy-theme";
 import { getPetProgress, PET_FEED_COST, PET_FEED_XP } from "@/lib/pet";
 
 const TREAT_LABELS: Record<"milk" | "croissant" | "scarf", string> = {
@@ -20,21 +21,43 @@ export async function PATCH(request: Request) {
     }
 
     const body = await request.json();
-    const petName = String(body.petName ?? "").trim().slice(0, 48);
+    const updates: { petName?: string; petType?: "axolotl" | "froggy" | "seal" } =
+      {};
 
-    if (!petName) {
+    if (body.petName !== undefined) {
+      const petName = String(body.petName ?? "").trim().slice(0, 48);
+      if (!petName) {
+        return NextResponse.json(
+          { message: "Nama pet tidak boleh kosong ya." },
+          { status: 400 }
+        );
+      }
+      updates.petName = petName;
+    }
+
+    if (body.petType !== undefined) {
+      if (!isPetType(body.petType)) {
+        return NextResponse.json(
+          { message: "Wujud pet harus axolotl, froggy, atau seal." },
+          { status: 400 }
+        );
+      }
+      updates.petType = body.petType;
+    }
+
+    if (!updates.petName && !updates.petType) {
       return NextResponse.json(
-        { message: "Nama pet tidak boleh kosong ya." },
+        { message: "Tidak ada perubahan pet yang dikirim." },
         { status: 400 }
       );
     }
 
     await db
       .update(users)
-      .set({ petName })
+      .set(updates)
       .where(eq(users.id, session.userId));
 
-    return NextResponse.json({ petName });
+    return NextResponse.json(updates);
   } catch (err) {
     console.error("Rename pet error:", err);
     return NextResponse.json(
@@ -56,7 +79,7 @@ export async function POST(request: Request) {
 
     if (action === "pat") {
       return NextResponse.json({
-        message: "Mochi seneng banget kamu elus! Pelan-pelan aja hari ini ya 💛",
+        message: "Teman Kindy-mu seneng banget kamu elus! Pelan-pelan aja hari ini ya 💛",
       });
     }
 

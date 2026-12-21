@@ -8,6 +8,7 @@ import {
   uniqueIndex,
   varchar,
 } from "drizzle-orm/mysql-core";
+import type { PetType } from "@/lib/kindy-theme";
 
 export type MoodType =
   | "happy"
@@ -54,6 +55,10 @@ export const users = mysqlTable(
     currentStreak: int("current_streak").notNull().default(0),
     longestStreak: int("longest_streak").notNull().default(0),
     petName: varchar("pet_name", { length: 48 }).notNull().default("Mochi"),
+    petType: varchar("pet_type", { length: 16 })
+      .$type<PetType>()
+      .notNull()
+      .default("axolotl"),
     petXp: int("pet_xp").notNull().default(0),
     petLastFedAt: timestamp("pet_last_fed_at"),
     lastDailyLoginDate: varchar("last_daily_login_date", { length: 10 }),

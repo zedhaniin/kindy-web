@@ -1,0 +1,6 @@
+{
+  "name": "kindy — Mascot Exploration Blueprint",
+  "description": "Interactive Soft Neumorphism mascot exploration blueprint comparing four companion concepts across six live moods, streak accessories, and icon sizes for kindy.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

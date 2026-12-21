@@ -8,6 +8,7 @@ import {
 import { db } from "@/db";
 import { diaries, diaryFolders } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizePetType } from "@/lib/kindy-theme";
 
 export default async function DiaryPage() {
   const user = await getCurrentUser();
@@ -48,6 +49,7 @@ export default async function DiaryPage() {
 
   return (
     <DiaryWorkspace
+      petType={normalizePetType(user.petType)}
       initialDiaries={initialDiaries}
       initialFolders={initialFolders}
     />

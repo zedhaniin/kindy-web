@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
 import { getCurrentUser } from "@/lib/auth";
+import { normalizePetType } from "@/lib/kindy-theme";
 
 export default async function OnboardingPage({
   searchParams,
@@ -9,7 +10,7 @@ export default async function OnboardingPage({
 }) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect("/login");
+    redirect("/api/auth/logout");
   }
 
   const { tour } = await searchParams;
@@ -17,5 +18,10 @@ export default async function OnboardingPage({
     redirect("/dashboard");
   }
 
-  return <OnboardingTour userName={user.name} />;
+  return (
+    <OnboardingTour
+      userName={user.name}
+      initialPetType={normalizePetType(user.petType)}
+    />
+  );
 }

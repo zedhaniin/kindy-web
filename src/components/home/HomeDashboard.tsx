@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   Bell,
   Calendar as CalendarIcon,
+  Check,
   CloudRain,
   Droplets,
   Eye,
@@ -125,12 +126,19 @@ export function HomeDashboard(props: HomeDashboardProps) {
     "week"
   );
   const [hideWallet, setHideWallet] = useState(props.user.hideWalletAmounts);
+  const [waterCount, setWaterCount] = useState(props.waterTodayCount);
+  const [homeTasks, setHomeTasks] = useState(props.todayTasks);
+  const [celebratingPose, setCelebratingPose] = useState(false);
 
   const moodMeta = todayMood ? MOOD_MAP[todayMood] : null;
   const isNegativeToday = Boolean(moodMeta?.isNegative);
 
   // Phase 2 behavior on /home: negative moods soothe with comfort.webp & soothing ambient glow
-  const petPose: MascotPose = isNegativeToday ? "comfort" : "wave";
+  const petPose: MascotPose = celebratingPose
+    ? "celebrate"
+    : isNegativeToday
+      ? "comfort"
+      : "wave";
   const stageGlow = moodMeta ? moodMeta.glowVar : "var(--brand-pastel)";
 
   const visibleCalendarDays =
@@ -186,6 +194,46 @@ export function HomeDashboard(props: HomeDashboardProps) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hideWalletAmounts: next }),
     }).catch(() => {});
+  }
+
+  async function handleQuickAddWater() {
+    setWaterCount((c) => c + 1);
+    const res = await fetch("/api/wellness", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "step", type: "water", delta: 1 }),
+    });
+    const data = await res.json();
+    if (res.ok && typeof data.value === "number") {
+      setWaterCount(data.value);
+      if (data.affirmation?.message) {
+        setAffirmation(data.affirmation);
+        setCelebratingPose(true);
+      }
+      router.refresh();
+    }
+  }
+
+  async function handleQuickCompleteTask(taskId: string) {
+    setHomeTasks((prev) =>
+      prev.map((t) => (t.id === taskId ? { ...t, status: "done" } : t))
+    );
+    const res = await fetch(`/api/tasks/${taskId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status: "done" }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      if (data.affirmation?.message) {
+        setAffirmation(data.affirmation);
+        if (data.allDoneToday) setCelebratingPose(true);
+      }
+      if (data.streak?.currentStreak !== undefined) {
+        setStreak(data.streak.currentStreak);
+      }
+      router.refresh();
+    }
   }
 
   const initialLetter =
@@ -352,7 +400,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                   Hidrasi Hari Ini
                 </p>
                 <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-text-primary">
-                  {props.waterTodayCount} / {props.waterTarget} gelas
+                  {waterCount} / {props.waterTarget} gelas
                 </p>
               </div>
             </div>
@@ -547,20 +595,45 @@ export function HomeDashboard(props: HomeDashboardProps) {
                 Semua →
               </Link>
             </div>
-            {props.todayTasks.length === 0 ? (
+            {homeTasks.length === 0 ? (
               <p className="mt-3 text-xs leading-relaxed text-text-secondary">
-                Belum ada tugas aktif. Tambah langkah kecilmu di halaman Task nanti saat Fase 2 siap!
+                Belum ada tugas aktif. Tambah langkah kecilmu di halaman Task!
               </p>
             ) : (
               <ul className="mt-3 space-y-2">
-                {props.todayTasks.map((task) => (
-                  <li
-                    key={task.id}
-                    className="flex items-center justify-between rounded-xl border border-[var(--border-soft)] bg-bg-base px-3 py-2 text-xs font-medium text-text-primary"
-                  >
-                    <span className="truncate">{task.title}</span>
-                  </li>
-                ))}
+                {homeTasks.map((task) => {
+                  const done = task.status === "done";
+                  return (
+                    <li
+                      key={task.id}
+                      className="flex items-center gap-2.5 rounded-xl border border-[var(--border-soft)] bg-bg-base px-3 py-2 text-xs font-medium text-text-primary"
+                    >
+                      <button
+                        type="button"
+                        onClick={() =>
+                          !done && void handleQuickCompleteTask(task.id)
+                        }
+                        aria-label={`Selesaikan ${task.title}`}
+                        className={cn(
+                          "flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded border",
+                          done
+                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
+                            : "border-[var(--border-ui)] bg-bg-surface"
+                        )}
+                      >
+                        {done && <Check className="h-3 w-3" />}
+                      </button>
+                      <span
+                        className={cn(
+                          "truncate",
+                          done && "line-through opacity-60"
+                        )}
+                      >
+                        {task.title}
+                      </span>
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </div>
@@ -593,20 +666,24 @@ export function HomeDashboard(props: HomeDashboardProps) {
         {/* Card 3: Wellness */}
         <div className="bento-card flex flex-col justify-between rounded-3xl p-5">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary">
-              <Droplets className="h-4 w-4 text-[var(--brand-primary)]" />
-              Wellness
-            </span>
             <Link
               href="/wellness"
-              className="bento-interactive rounded-xl px-3 py-1 text-xs font-semibold text-text-primary"
+              className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary hover:underline"
+            >
+              <Droplets className="h-4 w-4 text-[var(--brand-primary)]" />
+              Wellness
+            </Link>
+            <button
+              type="button"
+              onClick={() => void handleQuickAddWater()}
+              className="bento-interactive cursor-pointer rounded-xl px-3 py-1 text-xs font-semibold text-text-primary"
             >
               +1 gelas
-            </Link>
+            </button>
           </div>
           <div className="mt-4">
             <p className="font-mono text-2xl font-bold tabular-nums text-text-primary">
-              {props.waterTodayCount} / {props.waterTarget} gelas
+              {waterCount} / {props.waterTarget} gelas
             </p>
             <p className="mt-1 text-xs text-text-secondary">
               Target minum harian yang bisa kamu sesuaikan kapan saja.

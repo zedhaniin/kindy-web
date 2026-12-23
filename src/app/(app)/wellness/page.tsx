@@ -1,11 +1,24 @@
-import { PhaseStubCard } from "@/components/layout/PhaseStubCard";
+import { redirect } from "next/navigation";
+import { WellnessWorkspace } from "@/components/wellness/WellnessWorkspace";
+import { getCurrentUser } from "@/lib/auth";
+import { getWellnessStateForUser } from "@/lib/wellness";
 
-export default function WellnessStubPage() {
+export default async function WellnessPage() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/api/auth/logout");
+  }
+
+  const state = await getWellnessStateForUser(
+    user.id,
+    user.timezone,
+    user.dailyWaterTarget
+  );
+
   return (
-    <PhaseStubCard
-      phaseLabel="FASE 2"
-      title="Wellness"
-      description="Penghitung air minum harian, habit makan/tidur/olahraga, plus pengingat lembut di lonceng notifikasi."
+    <WellnessWorkspace
+      todayLocal={state.todayLocal}
+      initialHabits={state.habits}
     />
   );
 }

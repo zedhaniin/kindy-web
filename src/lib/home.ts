@@ -2,8 +2,6 @@ import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   focusSessions,
-  habitLogs,
-  habits,
   moodLogs,
   notifications,
   tasks,
@@ -14,6 +12,7 @@ import {
 import { pickAffirmation } from "@/lib/affirmations";
 import { MOOD_MAP } from "@/lib/moods";
 import { getLocalDateKey, getLocalGreeting, shiftLocalDateKey } from "@/lib/timezone";
+import { getWellnessStateForUser } from "@/lib/wellness";
 
 export interface HomeCalendarDay {
   dateKey: string;
@@ -51,11 +50,17 @@ export async function getHomeData(userId: string) {
   const monthStart = `${todayLocal.slice(0, 7)}-01`;
   const thirtyDaysAgo = shiftLocalDateKey(todayLocal, -29);
 
+  // Auto-seed default habits & generate due habit notifications seamlessly
+  const wellnessState = await getWellnessStateForUser(
+    userId,
+    tz,
+    user.dailyWaterTarget
+  );
+
   const [
     recentMoods,
     todayTasks,
     focusRows,
-    waterHabits,
     walletRows,
     notifRows,
   ] = await Promise.all([
@@ -96,20 +101,6 @@ export async function getHomeData(userId: string) {
       ),
     db
       .select({
-        habitId: habits.id,
-        targetValue: habits.targetValue,
-      })
-      .from(habits)
-      .where(
-        and(
-          eq(habits.userId, userId),
-          eq(habits.type, "water"),
-          eq(habits.isActive, true)
-        )
-      )
-      .limit(1),
-    db
-      .select({
         type: walletTransactions.type,
         amountIdr: walletTransactions.amountIdr,
         localDate: walletTransactions.localDate,
@@ -124,22 +115,9 @@ export async function getHomeData(userId: string) {
       .limit(10),
   ]);
 
-  let waterTodayCount = 0;
-  const waterTarget = waterHabits[0]?.targetValue ?? user.dailyWaterTarget;
-  if (waterHabits[0]) {
-    const [wLog] = await db
-      .select({ value: habitLogs.value })
-      .from(habitLogs)
-      .where(
-        and(
-          eq(habitLogs.userId, userId),
-          eq(habitLogs.habitId, waterHabits[0].habitId),
-          eq(habitLogs.localDate, todayLocal)
-        )
-      )
-      .limit(1);
-    waterTodayCount = wLog?.value ?? 0;
-  }
+  const waterHabit = wellnessState.habits.find((h) => h.type === "water");
+  const waterTodayCount = waterHabit?.todayValue ?? 0;
+  const waterTarget = waterHabit?.targetValue ?? user.dailyWaterTarget;
 
   // Latest mood per date
   const latestMoodByDate = new Map<string, MoodType>();

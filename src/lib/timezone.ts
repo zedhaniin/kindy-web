@@ -73,3 +73,16 @@ export function getDiffInDays(fromDateKey: string, toDateKey: string): number {
   const toMs = Date.UTC(ty, tm - 1, td);
   return Math.round((toMs - fromMs) / 86400000);
 }
+
+export function getLocalHm(
+  timezone = "Asia/Jakarta",
+  date = new Date()
+): string {
+  const safeTz = sanitizeTimezone(timezone);
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: safeTz,
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(date);
+}

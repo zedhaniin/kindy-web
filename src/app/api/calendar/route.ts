@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { calendarEvents, moodLogs, tasks, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { syncCalendarEventToGoogle } from "@/lib/gcal-sync";
 import { getLocalDateKey } from "@/lib/timezone";
 
 const createEventSchema = z.object({
@@ -133,6 +134,8 @@ export async function POST(request: Request) {
       isAllDay,
       reminderMinutesBefore: reminderMinutesBefore ?? null,
     });
+
+    await syncCalendarEventToGoogle(session.userId, id);
 
     const [created] = await db
       .select()

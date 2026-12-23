@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { habitLogs, habits, notifications, type HabitType } from "@/db/schema";
-import { getLocalDateKey, sanitizeTimezone } from "@/lib/timezone";
+import { getLocalDateKey, getLocalHm } from "@/lib/timezone";
 
 export interface HabitWithTodayDto {
   id: string;
@@ -13,16 +13,6 @@ export interface HabitWithTodayDto {
   reminderTime: string | null;
   todayValue: number;
   completed: boolean;
-}
-
-function getLocalHm(timezone: string): string {
-  const safeTz = sanitizeTimezone(timezone);
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: safeTz,
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: false,
-  }).format(new Date());
 }
 
 export async function getWellnessStateForUser(

@@ -4,6 +4,10 @@ import { z } from "zod";
 import { db } from "@/db";
 import { calendarEvents } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import {
+  deleteCalendarEventFromGoogle,
+  syncCalendarEventToGoogle,
+} from "@/lib/gcal-sync";
 
 const updateEventSchema = z.object({
   title: z.string().trim().min(1).max(160).optional(),
@@ -101,6 +105,8 @@ export async function PATCH(
         )
       );
 
+    await syncCalendarEventToGoogle(session.userId, id);
+
     const [updated] = await db
       .select()
       .from(calendarEvents)
@@ -134,7 +140,10 @@ export async function DELETE(
 
     const { id } = await context.params;
     const [existing] = await db
-      .select({ id: calendarEvents.id })
+      .select({
+        id: calendarEvents.id,
+        googleEventId: calendarEvents.googleEventId,
+      })
       .from(calendarEvents)
       .where(
         and(
@@ -150,6 +159,11 @@ export async function DELETE(
         { status: 404 }
       );
     }
+
+    await deleteCalendarEventFromGoogle(
+      session.userId,
+      existing.googleEventId
+    );
 
     await db
       .delete(calendarEvents)

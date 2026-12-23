@@ -1,11 +1,20 @@
-import { PhaseStubCard } from "@/components/layout/PhaseStubCard";
+import { redirect } from "next/navigation";
+import { WalletWorkspace } from "@/components/wallet/WalletWorkspace";
+import { getCurrentUser } from "@/lib/auth";
+import { getWalletStateForUser } from "@/lib/wallet";
 
-export default function WalletStubPage() {
+export default async function WalletPage() {
+  const user = await getCurrentUser();
+  if (!user) {
+    redirect("/api/auth/logout");
+  }
+
+  const initialState = await getWalletStateForUser(user.id, user.timezone);
+
   return (
-    <PhaseStubCard
-      phaseLabel="FASE 3"
-      title="Wallet"
-      description="Catatan pemasukan, pengeluaran, transfer antar kantong tabungan, dan privacy eye toggle."
+    <WalletWorkspace
+      initialState={initialState}
+      initialHideAmounts={user.hideWalletAmounts}
     />
   );
 }

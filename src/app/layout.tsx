@@ -1,48 +1,52 @@
 import type { Metadata } from "next";
-import {
-  Bricolage_Grotesque,
-  Caveat,
-  JetBrains_Mono,
-  Plus_Jakarta_Sans,
-} from "next/font/google";
+import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { ThemeProvider } from "@/components/theme/ThemeProvider";
 import "./globals.css";
-
-const bricolageGrotesque = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-});
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
 });
 
 const jetbrainsMono = JetBrains_Mono({
   variable: "--font-jetbrains-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
-const caveat = Caveat({
-  variable: "--font-caveat",
-  subsets: ["latin"],
-  weight: ["500", "600", "700"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
-  title: "Kindy — Teman Online Ceria & Ruang Amanmu",
+  title: "Kindy — Ruang Tenang & Teman Harianmu",
   description:
-    "Ruang aman yang ceria, interaktif, dan bebas tekanan untuk menumpahkan isi hati, mengoleksi kartu penyemangat, dan menemani keseharianmu.",
+    "Satu ruang digital yang tenang untuk mengenali perasaan, mengatur jadwal/tugas, menjaga fokus, mencatat, membangun kebiasaan sehat, dan mengelola uang tanpa tekanan.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+const THEME_INIT_SCRIPT = `
+(function() {
+  try {
+    var pref = localStorage.getItem('kindy_theme_pref') || 'light';
+    var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    if (isDark) document.documentElement.classList.add('dark');
+  } catch (e) {}
+})();
+`;
+
+export default function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>) {
   return (
     <html
       lang="id"
-      className={`${bricolageGrotesque.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable} ${caveat.variable} h-full antialiased`}
+      suppressHydrationWarning
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-stage-950 neo-dots">
-        {children}
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+      </head>
+      <body className="min-h-full flex flex-col bg-bg-base text-text-primary">
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

@@ -1,192 +1,150 @@
 import Link from "next/link";
 import {
-  BookHeart,
-  CalendarHeart,
+  Calendar,
   Droplets,
-  FileText,
-  HeartHandshake,
-  Sparkles,
+  NotebookPen,
+  Smile,
+  SquareCheck,
+  Timer,
+  Wallet,
 } from "lucide-react";
-import { KindyLogo } from "@/components/brand/KindyLogo";
-import { KindyPet } from "@/components/pets/KindyPet";
-import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
+import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
+import { Mascot } from "@/components/mascot/Mascot";
 import { getSession } from "@/lib/auth";
 
-export default async function HomePage() {
+export default async function LandingPage() {
   const session = await getSession();
 
   const features = [
     {
-      title: "Private Diary & Topik",
-      desc: "Ruang aman bebas AI dengan folder topik buatanmu sendiri dan Mode Shred Beban.",
-      bg: "bg-pink text-white",
-      icon: BookHeart,
+      title: "Mood Check-In 7 Emosi",
+      desc: "Validasi perasaanmu dalam 1–2 tap bersama Kindy tanpa menghakimi atau memberi diagnosis klinis.",
+      icon: Smile,
+      bgVar: "var(--mood-happy-bg)",
     },
     {
-      title: "Card Carousel Gacha",
-      desc: "Kartu penyemangat acak tiap login harian + putar carousel dan klik untuk flip reveal.",
-      bg: "bg-sunny text-stage-950",
-      icon: Sparkles,
+      title: "Task & Calendar Terpadu",
+      desc: "Atur tugas, prioritas, jadwal harian, dan sinkron ke kalender tanpa tekanan sosial.",
+      icon: Calendar,
+      bgVar: "var(--brand-pastel)",
     },
     {
-      title: "Streak Pet Personal",
-      desc: "Pilih wujud Kindy-mu (Axolotl, Playful Froggy, atau Chubby Seal) yang tumbuh dari streak harianmu.",
-      bg: "bg-blue-600 text-white",
-      icon: HeartHandshake,
+      title: "Focus Timer",
+      desc: "Timer fokus tenang yang tetap akurat walau kamu berpindah tab atau minimize browser.",
+      icon: Timer,
+      bgVar: "var(--mood-energized-bg)",
     },
     {
-      title: "Kalender & Reminders",
-      desc: "Pengingat harian bernada lembut yang nggak pernah menghakimi kalau terlewat.",
-      bg: "bg-mint text-stage-950",
-      icon: CalendarHeart,
+      title: "Notes & Prompt Ringan",
+      desc: "Ruang tulis privat dengan folder kustom, prompt 1 kalimat, dan tombol sembunyikan cuplikan.",
+      icon: NotebookPen,
+      bgVar: "var(--mood-calm-bg)",
     },
     {
-      title: "Notes & PDF Vault",
-      desc: "Catatan cepat warna-warni terhubung langsung dengan folder dokumen PDF & scan.",
-      bg: "bg-sky text-stage-950",
-      icon: FileText,
-    },
-    {
-      title: "Wellness & Slosh Gauge",
-      desc: "Botol minum interaktif Slosh Gauge, pengingat makan, dan workout ringan santai.",
-      bg: "bg-peach text-stage-950",
+      title: "Wellness & Air Minum",
+      desc: "Catat minum air, makan, tidur, dan olahraga pelan-pelan dengan pengingat lembut.",
       icon: Droplets,
+      bgVar: "var(--mood-sad-bg)",
+    },
+    {
+      title: "Wallet Pribadi",
+      desc: "Pantau pemasukan, pengeluaran, dan kantong tabungan lengkap dengan privacy eye toggle.",
+      icon: Wallet,
+      bgVar: "var(--accent-butter)",
     },
   ];
 
   return (
-    <div className="min-h-screen w-full px-4 py-8 sm:px-8">
-      <header className="mx-auto flex max-w-5xl items-center justify-between rounded-2xl border-2 border-stage-950/75 bg-white px-5 py-3.5 shadow-[4px_4px_0px_rgba(30,32,48,0.14)]">
-        <Link href="/" className="flex items-center">
-          <KindyLogo size="sm" />
+    <div className="min-h-screen w-full bg-bg-base px-4 py-6 text-text-primary sm:px-8 sm:py-8">
+      <header className="bento-card mx-auto flex max-w-5xl items-center justify-between rounded-2xl px-5 py-3">
+        <Link href="/" className="inline-flex items-center">
+          <KindyBrandMark size="sm" />
         </Link>
 
         <div className="flex items-center gap-2.5">
           {session ? (
-            <InteractiveHoverButton
-              href="/dashboard"
-              variant="primary"
-              className="px-4 py-2.5 text-xs"
+            <Link
+              href="/home"
+              className="rounded-xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
             >
-              <span>Buka Dashboard</span>
-            </InteractiveHoverButton>
+              Buka Home
+            </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="rounded-xl border-2 border-stage-950/75 bg-blue-600 px-4 py-2.5 text-xs font-black text-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_3px_0px_rgba(30,32,48,0.15)]"
+                className="bento-interactive rounded-xl px-4 py-2 text-xs font-semibold text-text-primary"
               >
                 Masuk
               </Link>
               <Link
                 href="/register"
-                className="rounded-xl border-2 border-stage-950/75 bg-red-500 px-4 py-2.5 text-xs font-black text-white transition-all hover:-translate-y-0.5 hover:shadow-[2px_3px_0px_rgba(30,32,48,0.15)]"
+                className="rounded-xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
               >
-                Gabung Gratis
+                Daftar Akun
               </Link>
             </>
           )}
         </div>
       </header>
 
-      <main className="mx-auto mt-10 max-w-5xl">
-        <section className="grid grid-cols-1 items-center gap-8 rounded-[2.25rem] border-2 border-stage-950/75 bg-white p-7 sm:p-12 shadow-[5px_6px_0px_rgba(30,32,48,0.14)] lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 rounded-xl border-2 border-stage-950/75 bg-sunny px-3.5 py-1.5 font-mono text-xs font-black">
-              ✨ NO PRESSURE • DAILY STREAK COMPANION
-            </div>
-            <h1 className="mt-5 font-display text-4xl sm:text-5xl font-black leading-[1.08] tracking-tight text-stage-950">
-              Teman online yang hangat buat nemenin harimu pelan-pelan.
+      <main className="mx-auto mt-8 max-w-5xl space-y-8">
+        <section className="bento-card grid grid-cols-1 items-center gap-8 rounded-[28px] p-7 sm:p-11 lg:grid-cols-12">
+          <div className="space-y-4 lg:col-span-7">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3.5 py-1 text-xs font-semibold text-text-primary">
+              <SquareCheck className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+              100% Privat &amp; Tanpa Tekanan
+            </span>
+
+            <h1 className="text-3xl font-bold leading-tight tracking-tight text-text-primary sm:text-5xl">
+              Satu ruang tenang buat nemenin keseharianmu.
             </h1>
-            <p className="mt-4 max-w-xl text-base sm:text-lg font-medium leading-relaxed text-slate-700">
-              Tempat aman buat belajar meluapkan perasaan, merawat sahabat Kindy pilihanmu, dan tetap melangkah maju tanpa tekanan.
+
+            <p className="max-w-xl text-sm leading-relaxed text-text-secondary sm:text-base">
+              Kenali perasaanmu, atur tugas dan fokus belajar, tulis catatan dengan aman, bangun kebiasaan sehat, serta kelola uang jajanmu tanpa leaderboard atau tekanan sosial.
             </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <InteractiveHoverButton
-                href={session ? "/dashboard" : "/register"}
-                variant="primary"
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <Link
+                href={session ? "/home" : "/register"}
+                className="rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-6 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
               >
-                <span>
-                  {session ? "Masuk ke Ruang Amanmu" : "Mulai Cerita Sekarang"}
-                </span>
-              </InteractiveHoverButton>
+                {session ? "Masuk ke Home" : "Mulai Sekarang"}
+              </Link>
               {!session && (
-                <InteractiveHoverButton href="/login" variant="white">
-                  <span>Sudah Punya Akun</span>
-                </InteractiveHoverButton>
+                <Link
+                  href="/login"
+                  className="bento-interactive rounded-2xl px-6 py-3.5 text-sm font-semibold text-text-primary"
+                >
+                  Sudah punya akun? Masuk
+                </Link>
               )}
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-[#EFECE6] p-5 lg:col-span-5">
-            <div className="grid w-full grid-cols-3 gap-2">
-              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#FAD2E1] p-2">
-                <div className="mascot-breathe">
-                  <KindyPet
-                    pet="axolotl"
-                    mood="happy"
-                    accessory="clip"
-                    variant="full"
-                    size={96}
-                  />
-                </div>
-                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
-                  Axolotl
-                </span>
-              </div>
-              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#D8F3DC] p-2">
-                <div className="mascot-breathe">
-                  <KindyPet
-                    pet="froggy"
-                    mood="calm"
-                    accessory="scarf"
-                    variant="full"
-                    size={96}
-                  />
-                </div>
-                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
-                  Froggy
-                </span>
-              </div>
-              <div className="flex flex-col items-center rounded-2xl border-2 border-stage-950/75 bg-[#DCE9F5] p-2">
-                <div className="mascot-breathe">
-                  <KindyPet
-                    pet="seal"
-                    mood="happy"
-                    accessory="citrus"
-                    variant="full"
-                    size={96}
-                  />
-                </div>
-                <span className="mt-1 font-mono text-[10px] font-black text-[#23211E]">
-                  Seal
-                </span>
-              </div>
-            </div>
-            <span className="mt-3 rounded-full border-2 border-stage-950/75 bg-white px-3.5 py-1 font-mono text-[11px] font-black text-stage-950">
-              Pilih wujud sahabat Kindy favoritmu! ✨
+          <div className="flex flex-col items-center justify-center rounded-3xl border border-[var(--border-soft)] bg-[var(--brand-pastel)]/55 p-6 lg:col-span-5">
+            <Mascot pose="hero" size={210} float priority />
+            <span className="mt-2 rounded-full border border-[var(--border-soft)] bg-bg-surface px-4 py-1 text-xs font-medium text-text-primary">
+              Hai, aku Kindy! Pelan-pelan bareng yuk.
             </span>
           </div>
         </section>
 
-        <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {features.map((item) => {
             const Icon = item.icon;
             return (
-              <div
-                key={item.title}
-                className="rounded-3xl border-2 border-stage-950/75 bg-white p-5 shadow-[4px_4px_0px_rgba(30,32,48,0.15)] transition-transform hover:-translate-y-1"
-              >
-                <div
-                  className={`inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-stage-950/75 ${item.bg}`}
+              <div key={item.title} className="bento-card rounded-3xl p-5">
+                <span
+                  style={{ backgroundColor: item.bgVar }}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-soft)] text-text-primary"
                 >
                   <Icon className="h-5 w-5" />
-                </div>
-                <h2 className="mt-4 font-display text-xl font-black text-stage-950">
+                </span>
+                <h2 className="mt-3.5 text-base font-bold text-text-primary">
                   {item.title}
                 </h2>
-                <p className="mt-1.5 text-sm font-medium text-slate-600">
+                <p className="mt-1.5 text-xs leading-relaxed text-text-secondary sm:text-sm">
                   {item.desc}
                 </p>
               </div>

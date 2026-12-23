@@ -3,24 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "motion/react";
-import {
-  AlertCircle,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-  User,
-} from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
+import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
 
-export function RegisterForm() {
+export function RegisterForm({
+  googleEnabled = false,
+}: {
+  googleEnabled?: boolean;
+}) {
   const router = useRouter();
-  const [name, setName] = useState("");
+  const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,27 +23,42 @@ export function RegisterForm() {
     e.preventDefault();
     setError(null);
 
-    if (password !== passwordConfirmation) {
-      setError("Konfirmasi password tidak cocok.");
+    if (password !== confirmPassword) {
+      setError("Konfirmasi password belum cocok nih.");
       return;
     }
 
     setLoading(true);
     try {
+      const detectedTz =
+        typeof Intl !== "undefined"
+          ? Intl.DateTimeFormat().resolvedOptions().timeZone
+          : "Asia/Jakarta";
+
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, passwordConfirmation }),
+        body: JSON.stringify({
+          fullName,
+          email,
+          password,
+          confirmPassword,
+          timezone: detectedTz,
+        }),
       });
       const data = await res.json();
 
       if (!res.ok) {
-        setError(data.message || "Pendaftaran gagal.");
+        setError(data.message || "Pendaftaran gagal. Coba cek data lagi ya.");
         setLoading(false);
         return;
       }
 
-      router.push(data.redirectTo || "/verify-otp");
+      const qs = new URLSearchParams({
+        email: data.email || email,
+        ...(data.devMode ? { dev: "1" } : {}),
+      });
+      router.push(`/verify-otp?${qs.toString()}`);
     } catch {
       setError("Gagal terhubung ke server.");
       setLoading(false);
@@ -57,94 +66,88 @@ export function RegisterForm() {
   }
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 14 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35 }}
-    >
-      <div className="mb-6">
-        <h1 className="font-display text-3xl font-black tracking-tight text-stage-950">
-          Membuat Akun
+    <div>
+      <div className="mb-5">
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          Daftar Akun
         </h1>
-        <p className="mt-1.5 text-sm font-semibold text-slate-600">
-          Buat akun baru untuk mengakses seluruh fitur Kindy.
+        <p className="mt-1.5 text-sm text-text-secondary">
+          Bikin akunmu dan mulai langkah kecil yang tenang.
         </p>
       </div>
 
       {error && (
-        <div className="mb-5 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
+        <div
+          role="alert"
+          className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <div>
           <label
-            htmlFor="name"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="reg-name"
+            className="mb-1 block text-xs font-semibold text-text-secondary"
           >
             Nama Lengkap
           </label>
-          <div className="relative">
-            <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
-            <input
-              id="name"
-              type="text"
-              required
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Contoh: Sheren Olivia"
-              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
-            />
-          </div>
+          <input
+            id="reg-name"
+            type="text"
+            required
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            placeholder="Contoh: Sheren Olivia"
+            className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+          />
         </div>
 
         <div>
           <label
-            htmlFor="email"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="reg-email"
+            className="mb-1 block text-xs font-semibold text-text-secondary"
           >
-            Email Aktif
+            Email
           </label>
-          <div className="relative">
-            <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
-            <input
-              id="email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@gmail.com"
-              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
-            />
-          </div>
+          <input
+            id="reg-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+          />
         </div>
 
         <div>
           <label
-            htmlFor="password"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="reg-password"
+            className="mb-1 block text-xs font-semibold text-text-secondary"
           >
-            Password (Min. 8 Karakter)
+            Password (min. 8 karakter)
           </label>
           <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
             <input
-              id="password"
+              id="reg-password"
               type={showPassword ? "text" : "password"}
               required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
+              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 pr-11 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label="Tampilkan password"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-red-50 hover:text-stage-950"
+              aria-label={
+                showPassword ? "Sembunyikan password" : "Tampilkan password"
+              }
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -157,54 +160,58 @@ export function RegisterForm() {
 
         <div>
           <label
-            htmlFor="passwordConfirmation"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="reg-confirm"
+            className="mb-1 block text-xs font-semibold text-text-secondary"
           >
             Konfirmasi Password
           </label>
-          <div className="relative">
-            <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-stage-950" />
-            <input
-              id="passwordConfirmation"
-              type={showPassword ? "text" : "password"}
-              required
-              minLength={8}
-              value={passwordConfirmation}
-              onChange={(e) => setPasswordConfirmation(e.target.value)}
-              placeholder="Ulangi password"
-              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white py-3 pl-10 pr-4 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-red-500 focus:shadow-[4px_4px_0px_rgba(239,68,68,0.25)] focus:outline-none"
-            />
-          </div>
+          <input
+            id="reg-confirm"
+            type={showPassword ? "text" : "password"}
+            required
+            minLength={8}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="Ketik ulang password"
+            className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+          />
         </div>
 
-        <InteractiveHoverButton
+        <button
           type="submit"
           disabled={loading}
-          variant="red"
-          className="mt-2 w-full"
-          showArrow={!loading}
-          showDot={false}
+          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
         >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Memproses...</span>
-            </>
-          ) : (
-            <span>Daftar Sekarang</span>
-          )}
-        </InteractiveHoverButton>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>{loading ? "Mengirim OTP..." : "Daftar Akun"}</span>
+        </button>
       </form>
 
-      <p className="mt-7 text-center text-xs font-bold text-slate-600">
+      {googleEnabled && (
+        <>
+          <div className="my-4 flex items-center gap-3 text-xs text-text-secondary">
+            <span className="h-px flex-1 bg-[var(--border-soft)]" />
+            <span>atau</span>
+            <span className="h-px flex-1 bg-[var(--border-soft)]" />
+          </div>
+          <a
+            href="/api/auth/google"
+            className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-2.5 text-sm font-semibold text-text-primary"
+          >
+            <span>Lanjut dengan Google</span>
+          </a>
+        </>
+      )}
+
+      <p className="mt-4 text-center text-xs text-text-secondary">
         Sudah punya akun?{" "}
         <Link
           href="/login"
-          className="font-black text-blue-600 underline underline-offset-2 hover:text-blue-700"
+          className="font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Masuk di sini
+          Masuk
         </Link>
       </p>
-    </motion.div>
+    </div>
   );
 }

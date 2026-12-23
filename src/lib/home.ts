@@ -1,0 +1,262 @@
+import { and, desc, eq, gte, sql } from "drizzle-orm";
+import { db } from "@/db";
+import {
+  focusSessions,
+  habitLogs,
+  habits,
+  moodLogs,
+  notifications,
+  tasks,
+  users,
+  walletTransactions,
+  type MoodType,
+} from "@/db/schema";
+import { pickAffirmation } from "@/lib/affirmations";
+import { MOOD_MAP } from "@/lib/moods";
+import { getLocalDateKey, getLocalGreeting, shiftLocalDateKey } from "@/lib/timezone";
+
+export interface HomeCalendarDay {
+  dateKey: string;
+  dayNumber: number;
+  weekdayShort: string;
+  isToday: boolean;
+  mood: MoodType | null;
+}
+
+export async function getHomeData(userId: string) {
+  const [user] = await db
+    .select({
+      id: users.id,
+      username: users.username,
+      fullName: users.fullName,
+      avatarUrl: users.avatarUrl,
+      timezone: users.timezone,
+      activePetId: users.activePetId,
+      petNickname: users.petNickname,
+      hasSeenTour: users.hasSeenTour,
+      dailyWaterTarget: users.dailyWaterTarget,
+      hideWalletAmounts: users.hideWalletAmounts,
+      currentStreak: users.currentStreak,
+      longestStreak: users.longestStreak,
+      streakFreezeRemaining: users.streakFreezeRemaining,
+    })
+    .from(users)
+    .where(eq(users.id, userId))
+    .limit(1);
+
+  if (!user) return null;
+
+  const tz = user.timezone || "Asia/Jakarta";
+  const todayLocal = getLocalDateKey(tz);
+  const monthStart = `${todayLocal.slice(0, 7)}-01`;
+  const thirtyDaysAgo = shiftLocalDateKey(todayLocal, -29);
+
+  const [
+    recentMoods,
+    todayTasks,
+    focusRows,
+    waterHabits,
+    walletRows,
+    notifRows,
+  ] = await Promise.all([
+    db
+      .select()
+      .from(moodLogs)
+      .where(
+        and(
+          eq(moodLogs.userId, userId),
+          gte(moodLogs.localDate, thirtyDaysAgo)
+        )
+      )
+      .orderBy(desc(moodLogs.createdAt))
+      .limit(90),
+    db
+      .select({
+        id: tasks.id,
+        title: tasks.title,
+        priority: tasks.priority,
+        status: tasks.status,
+        dueDate: tasks.dueDate,
+      })
+      .from(tasks)
+      .where(and(eq(tasks.userId, userId), eq(tasks.status, "todo")))
+      .orderBy(tasks.dueDate, desc(tasks.createdAt))
+      .limit(3),
+    db
+      .select({
+        durationMinutes: focusSessions.durationMinutes,
+      })
+      .from(focusSessions)
+      .where(
+        and(
+          eq(focusSessions.userId, userId),
+          eq(focusSessions.localDate, todayLocal),
+          eq(focusSessions.status, "completed")
+        )
+      ),
+    db
+      .select({
+        habitId: habits.id,
+        targetValue: habits.targetValue,
+      })
+      .from(habits)
+      .where(
+        and(
+          eq(habits.userId, userId),
+          eq(habits.type, "water"),
+          eq(habits.isActive, true)
+        )
+      )
+      .limit(1),
+    db
+      .select({
+        type: walletTransactions.type,
+        amountIdr: walletTransactions.amountIdr,
+        localDate: walletTransactions.localDate,
+      })
+      .from(walletTransactions)
+      .where(eq(walletTransactions.userId, userId)),
+    db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(10),
+  ]);
+
+  let waterTodayCount = 0;
+  const waterTarget = waterHabits[0]?.targetValue ?? user.dailyWaterTarget;
+  if (waterHabits[0]) {
+    const [wLog] = await db
+      .select({ value: habitLogs.value })
+      .from(habitLogs)
+      .where(
+        and(
+          eq(habitLogs.userId, userId),
+          eq(habitLogs.habitId, waterHabits[0].habitId),
+          eq(habitLogs.localDate, todayLocal)
+        )
+      )
+      .limit(1);
+    waterTodayCount = wLog?.value ?? 0;
+  }
+
+  // Latest mood per date
+  const latestMoodByDate = new Map<string, MoodType>();
+  for (const row of recentMoods) {
+    if (!latestMoodByDate.has(row.localDate)) {
+      latestMoodByDate.set(row.localDate, row.mood);
+    }
+  }
+
+  const todayMood = latestMoodByDate.get(todayLocal) ?? null;
+
+  // Check if 4 consecutive logged days (with latest day today or recent) are negative moods
+  const sortedDates = Array.from(latestMoodByDate.keys()).sort((a, b) =>
+    b.localeCompare(a)
+  );
+  let consecutiveHeavyDays = 0;
+  for (const d of sortedDates) {
+    const m = latestMoodByDate.get(d);
+    if (m && MOOD_MAP[m].isNegative) {
+      consecutiveHeavyDays++;
+    } else {
+      break;
+    }
+  }
+  const showHeavyMoodReminder = consecutiveHeavyDays >= 4;
+
+  // Build 30-day calendar window ending today
+  const calendarDays: HomeCalendarDay[] = Array.from(
+    { length: 28 },
+    (_, idx) => {
+      const dateKey = shiftLocalDateKey(todayLocal, idx - 27);
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d));
+      const weekdayShort = new Intl.DateTimeFormat("id-ID", {
+        timeZone: "UTC",
+        weekday: "short",
+      })
+        .format(dt)
+        .slice(0, 3);
+      return {
+        dateKey,
+        dayNumber: d,
+        weekdayShort,
+        isToday: dateKey === todayLocal,
+        mood: latestMoodByDate.get(dateKey) ?? null,
+      };
+    }
+  );
+
+  const focusMinutesToday = focusRows.reduce(
+    (sum, item) => sum + item.durationMinutes,
+    0
+  );
+
+  // Wallet balance & monthly income/expense (excluding transfer)
+  let totalBalanceIdr = 0;
+  let monthIncomeIdr = 0;
+  let monthExpenseIdr = 0;
+  for (const tx of walletRows) {
+    if (tx.type === "income") {
+      totalBalanceIdr += tx.amountIdr;
+      if (tx.localDate >= monthStart) monthIncomeIdr += tx.amountIdr;
+    } else if (tx.type === "expense") {
+      totalBalanceIdr -= tx.amountIdr;
+      if (tx.localDate >= monthStart) monthExpenseIdr += tx.amountIdr;
+    }
+  }
+
+  const affirmation = todayMood
+    ? await pickAffirmation({ triggerKey: "mood_selected", mood: todayMood })
+    : await pickAffirmation({ triggerKey: "streak_comeback", mood: null });
+
+  const [{ unreadCount }] = await db
+    .select({ unreadCount: sql<number>`count(*)` })
+    .from(notifications)
+    .where(
+      and(eq(notifications.userId, userId), eq(notifications.isRead, false))
+    );
+
+  return {
+    user: {
+      id: user.id,
+      username: user.username,
+      fullName: user.fullName,
+      avatarUrl: user.avatarUrl,
+      timezone: tz,
+      activePetId: user.activePetId,
+      petNickname: user.petNickname,
+      hasSeenTour: user.hasSeenTour,
+      hideWalletAmounts: user.hideWalletAmounts,
+      currentStreak: user.currentStreak,
+      longestStreak: user.longestStreak,
+      streakFreezeRemaining: user.streakFreezeRemaining,
+    },
+    greeting: getLocalGreeting(tz),
+    todayLocal,
+    todayMood,
+    affirmation,
+    showHeavyMoodReminder,
+    calendarDays,
+    focusMinutesToday,
+    waterTodayCount,
+    waterTarget,
+    todayTasks,
+    walletSummary: {
+      totalBalanceIdr,
+      monthIncomeIdr,
+      monthExpenseIdr,
+    },
+    notifications: notifRows.map((n) => ({
+      id: n.id,
+      title: n.title,
+      body: n.body,
+      actionUrl: n.actionUrl,
+      isRead: n.isRead,
+      createdAt: n.createdAt.toISOString(),
+    })),
+    unreadNotificationCount: Number(unreadCount) || 0,
+  };
+}

@@ -1,39 +1,32 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { SESSION_COOKIE_NAME, verifySessionToken } from "@/lib/auth";
+import { SESSION_COOKIE_NAME } from "@/lib/auth";
 
 const PROTECTED_PREFIXES = [
-  "/dashboard",
-  "/diary",
-  "/cards",
+  "/home",
+  "/check-in",
+  "/task",
   "/calendar",
+  "/focus",
   "/notes",
   "/wellness",
-  "/ideas",
-  "/flashcards",
-  "/vault",
+  "/wallet",
+  "/settings",
   "/onboarding",
+  "/dashboard",
 ];
 
-const AUTH_PAGES = ["/login", "/register"];
-
-export async function proxy(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
-  const token = request.cookies.get(SESSION_COOKIE_NAME)?.value;
-  const session = token ? await verifySessionToken(token) : null;
+  const hasCookie = Boolean(request.cookies.get(SESSION_COOKIE_NAME)?.value);
 
   const isProtected = PROTECTED_PREFIXES.some((prefix) =>
     pathname.startsWith(prefix)
   );
-  const isAuthPage = AUTH_PAGES.some((prefix) => pathname.startsWith(prefix));
 
-  if (isProtected && !session) {
+  if (isProtected && !hasCookie) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", pathname);
     return NextResponse.redirect(loginUrl);
-  }
-
-  if (isAuthPage && session) {
-    return NextResponse.redirect(new URL("/dashboard", request.url));
   }
 
   return NextResponse.next();
@@ -41,17 +34,16 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/dashboard/:path*",
-    "/diary/:path*",
-    "/cards/:path*",
+    "/home/:path*",
+    "/check-in/:path*",
+    "/task/:path*",
     "/calendar/:path*",
+    "/focus/:path*",
     "/notes/:path*",
     "/wellness/:path*",
-    "/ideas/:path*",
-    "/flashcards/:path*",
-    "/vault/:path*",
+    "/wallet/:path*",
+    "/settings/:path*",
     "/onboarding/:path*",
-    "/login",
-    "/register",
+    "/dashboard/:path*",
   ],
 };

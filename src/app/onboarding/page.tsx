@@ -1,27 +1,16 @@
 import { redirect } from "next/navigation";
-import { OnboardingTour } from "@/components/onboarding/OnboardingTour";
+import { OnboardingCarousel } from "@/components/onboarding/OnboardingCarousel";
 import { getCurrentUser } from "@/lib/auth";
-import { normalizePetType } from "@/lib/kindy-theme";
 
-export default async function OnboardingPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tour?: string }>;
-}) {
+export default async function OnboardingPage() {
   const user = await getCurrentUser();
   if (!user) {
     redirect("/api/auth/logout");
   }
 
-  const { tour } = await searchParams;
-  if (user.hasCompletedOnboarding && tour !== "1") {
-    redirect("/dashboard");
+  if (user.hasSeenIntro) {
+    redirect("/home");
   }
 
-  return (
-    <OnboardingTour
-      userName={user.name}
-      initialPetType={normalizePetType(user.petType)}
-    />
-  );
+  return <OnboardingCarousel fullName={user.fullName} />;
 }

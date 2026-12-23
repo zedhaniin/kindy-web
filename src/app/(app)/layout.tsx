@@ -1,6 +1,5 @@
 import { redirect } from "next/navigation";
-import { AppTopBar } from "@/components/layout/AppTopBar";
-import { Dock } from "@/components/reactbits/Dock";
+import { AppShell } from "@/components/layout/AppShell";
 import { getCurrentUser } from "@/lib/auth";
 
 export default async function AppLayout({
@@ -12,15 +11,10 @@ export default async function AppLayout({
   if (!user) {
     redirect("/api/auth/logout");
   }
-  if (!user.hasCompletedOnboarding) {
+
+  if (!user.hasSeenIntro) {
     redirect("/onboarding");
   }
 
-  return (
-    <div className="min-h-screen w-full pb-28 sm:pb-32">
-      <AppTopBar userName={user.name} sparksBalance={user.sparksBalance} />
-      <main className="mx-auto mt-6 w-full max-w-6xl px-4">{children}</main>
-      <Dock />
-    </div>
-  );
+  return <AppShell>{children}</AppShell>;
 }

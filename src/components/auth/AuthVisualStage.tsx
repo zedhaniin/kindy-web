@@ -2,8 +2,8 @@
 
 import Link from "next/link";
 import { ArrowLeftRight } from "lucide-react";
-import { KindyLogo } from "@/components/brand/KindyLogo";
-import { KindyPet } from "@/components/pets/KindyPet";
+import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 
 export function AuthVisualStage({
   isRegister = false,
@@ -11,47 +11,47 @@ export function AuthVisualStage({
   isRegister?: boolean;
 }) {
   return (
-    <div className="flex h-full w-full flex-col justify-between p-10 lg:p-12 text-white">
-      {/* Top: Official KindyLogo Lockup on crisp card pill */}
-      <div className="flex items-center">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-10 pt-10 pb-0">
+      {/* Top Brand */}
+      <div className="flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2 shadow-[3px_4px_0px_rgba(30,32,48,0.18)] transition-transform duration-200 hover:-translate-y-0.5"
+          className="inline-flex items-center rounded-2xl border border-[var(--border-soft)] bg-bg-surface px-3.5 py-2 shadow-sm transition-transform hover:-translate-y-0.5"
         >
-          <KindyLogo size="sm" />
+          <KindyBrandMark size="sm" />
         </Link>
       </div>
 
-      {/* Center: KindyPet Mascot + Title + Switch Route Button */}
+      {/* Center Message + Toggle CTA */}
       <div className="my-auto flex flex-col items-start py-6">
-        <div className="mb-4 inline-flex items-center justify-center rounded-3xl border-2 border-stage-950/75 bg-[#FFFDF9] px-5 py-2 shadow-[4px_4px_0px_rgba(30,32,48,0.18)]">
-          <div className="mascot-breathe">
-            <KindyPet
-              pet={isRegister ? "froggy" : "axolotl"}
-              mood="happy"
-              accessory={isRegister ? "scarf" : "clip"}
-              variant="full"
-              size={128}
-            />
-          </div>
-        </div>
-
-        <h2 className="font-display text-3xl xl:text-4xl font-black leading-tight tracking-tight text-white">
-          {isRegister ? "Gabung Kindy" : "Selamat Datang Kembali"}
+        <h2 className="text-3xl font-bold leading-tight tracking-tight">
+          {isRegister ? "Mulai Ruang Tenangmu" : "Selamat Datang Kembali"}
         </h2>
+        <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-90">
+          {isRegister
+            ? "Satu tempat ringan buat ngenalin emosi, atur tugas, fokus belajar, dan rawat keseharianmu pelan-pelan."
+            : "Nggak ada target yang menekan. Cek mood hari ini sebentar, lalu lanjutkan langkah kecilmu."}
+        </p>
 
         <div className="mt-6">
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="inline-flex items-center gap-2.5 rounded-2xl border-2 border-stage-950/75 bg-white px-6 py-3.5 text-sm font-black text-stage-950 transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-stage-950 hover:text-white hover:shadow-[4px_4px_0px_rgba(30,32,48,0.18)] active:translate-x-0 active:translate-y-0 active:shadow-none"
+            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-5 py-3 text-sm font-semibold text-text-primary shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
-            <span>{isRegister ? "Login" : "Daftar Sekarang"}</span>
+            <span>{isRegister ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar Akun"}</span>
           </Link>
         </div>
       </div>
 
-      <div className="h-4" aria-hidden="true" />
+      {/* Bottom Edge Peeking Monster (no flicker SVG) */}
+      <div className="pointer-events-none flex w-full justify-center">
+        <MoodPeekMonster
+          mood={isRegister ? "calm" : null}
+          size={215}
+          className="-mb-1"
+        />
+      </div>
     </div>
   );
 }

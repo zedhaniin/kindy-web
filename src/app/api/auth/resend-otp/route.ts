@@ -1,78 +1,73 @@
-import { and, desc, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/db";
-import { otpCodes, users } from "@/db/schema";
-import { sendOtpEmail } from "@/lib/mail";
-import { createOtpForUser, type OtpPurpose } from "@/lib/otp";
+import { users } from "@/db/schema";
+import { sendOtpEmail } from "@/lib/email";
+import { getResendCooldownRemaining, issueOtpToken } from "@/lib/otp";
+
+const resendSchema = z.object({
+  email: z.string().trim().toLowerCase().email("Masukkan email yang valid."),
+  purpose: z.enum(["verify_email", "reset_password"]).default("verify_email"),
+});
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const email = String(body.email ?? "").trim().toLowerCase();
-    const purpose = (body.purpose ?? "verify_email") as OtpPurpose;
-
-    if (!email) {
+    const raw = await request.json();
+    const parsed = resendSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
-        { message: "Email wajib diisi." },
+        { message: parsed.error.issues[0]?.message ?? "Email tidak valid." },
         { status: 400 }
       );
     }
 
+    const { email, purpose } = parsed.data;
+    const cooldown = await getResendCooldownRemaining(email, purpose);
+    if (cooldown > 0) {
+      return NextResponse.json(
+        {
+          message: `Tunggu ${cooldown} detik lagi sebelum kirim ulang ya.`,
+          cooldownSeconds: cooldown,
+        },
+        { status: 429 }
+      );
+    }
+
     const [user] = await db
-      .select()
+      .select({ id: users.id, fullName: users.fullName })
       .from(users)
       .where(eq(users.email, email))
       .limit(1);
 
     if (!user) {
-      return NextResponse.json({
-        message: "Kalau email terdaftar, kode baru sedang dikirim.",
-      });
+      return NextResponse.json(
+        {
+          message:
+            "Kalau email terdaftar, kode OTP baru sudah dikirim ke kotak masukmu.",
+          cooldownSeconds: 60,
+        },
+        { status: 200 }
+      );
     }
 
-    const [latest] = await db
-      .select()
-      .from(otpCodes)
-      .where(
-        and(eq(otpCodes.email, email), eq(otpCodes.purpose, purpose))
-      )
-      .orderBy(desc(otpCodes.createdAt))
-      .limit(1);
-
-    if (latest) {
-      const elapsedMs = Date.now() - new Date(latest.createdAt).getTime();
-      if (elapsedMs < 30_000) {
-        const waitSec = Math.ceil((30_000 - elapsedMs) / 1000);
-        return NextResponse.json(
-          { message: `Tunggu ${waitSec} detik lagi sebelum kirim ulang ya.` },
-          { status: 429 }
-        );
-      }
-    }
-
-    const code = await createOtpForUser({
-      userId: user.id,
-      email: user.email,
-      purpose,
-    });
-
-    const mailResult = await sendOtpEmail({
-      to: user.email,
-      name: user.name,
+    const { code, cooldownSeconds } = await issueOtpToken(email, purpose);
+    const delivery = await sendOtpEmail({
+      to: email,
+      name: user.fullName,
       code,
       purpose,
     });
 
     return NextResponse.json({
-      message: mailResult.devFallback
-        ? "Kode baru dibuat! Cek terminal server (SMTP dev fallback)."
-        : "Kode OTP baru sudah dikirim ke emailmu!",
-      devFallback: mailResult.devFallback,
+      message: "Kode OTP baru sudah dikirim ke emailmu!",
+      cooldownSeconds,
+      devMode: delivery.deliveredVia === "console",
     });
   } catch (err) {
     console.error("Resend OTP error:", err);
     return NextResponse.json(
-      { message: "Gagal mengirim ulang OTP." },
+      { message: "Gagal mengirim ulang kode OTP." },
       { status: 500 }
     );
   }

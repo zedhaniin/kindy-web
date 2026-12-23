@@ -1,104 +1,172 @@
-import { eq } from "drizzle-orm";
+import crypto from "node:crypto";
+import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/db";
-import { users } from "@/db/schema";
-import { hashPassword } from "@/lib/auth";
-import { sendOtpEmail } from "@/lib/mail";
-import { createOtpForUser, verifyAndConsumeOtp } from "@/lib/otp";
+import { authAccounts, users } from "@/db/schema";
+import { hashPassword, revokeAllUserSessions } from "@/lib/auth";
+import { sendOtpEmail } from "@/lib/email";
+import {
+  getResendCooldownRemaining,
+  issueOtpToken,
+  verifyOtpToken,
+} from "@/lib/otp";
+
+const requestSchema = z.object({
+  action: z.literal("request"),
+  email: z.string().trim().toLowerCase().email("Masukkan email yang valid."),
+});
+
+const resetSchema = z
+  .object({
+    action: z.literal("reset"),
+    email: z.string().trim().toLowerCase().email("Masukkan email yang valid."),
+    code: z
+      .string()
+      .trim()
+      .regex(/^\d{6}$/, "Kode OTP wajib 6 angka."),
+    newPassword: z
+      .string()
+      .min(8, "Password baru minimal 8 karakter.")
+      .max(100),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: "Konfirmasi password baru belum cocok.",
+    path: ["confirmPassword"],
+  });
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const action = String(body.action ?? "request");
-    const email = String(body.email ?? "").trim().toLowerCase();
+    const raw = await request.json();
 
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { message: "Masukkan alamat email yang valid ya." },
-        { status: 400 }
+    if (raw?.action === "request") {
+      const parsed = requestSchema.safeParse(raw);
+      if (!parsed.success) {
+        return NextResponse.json(
+          { message: parsed.error.issues[0]?.message ?? "Email tidak valid." },
+          { status: 400 }
+        );
+      }
+      const { email } = parsed.data;
+
+      const cooldown = await getResendCooldownRemaining(
+        email,
+        "reset_password"
       );
-    }
+      if (cooldown > 0) {
+        return NextResponse.json(
+          {
+            message: `Kode sudah dikirim. Tunggu ${cooldown} detik lagi untuk kirim ulang.`,
+            cooldownSeconds: cooldown,
+          },
+          { status: 429 }
+        );
+      }
 
-    if (action === "request") {
       const [user] = await db
-        .select()
+        .select({ id: users.id, fullName: users.fullName })
         .from(users)
         .where(eq(users.email, email))
         .limit(1);
 
-      let devFallback = false;
+      let devMode = false;
       if (user) {
-        const code = await createOtpForUser({
-          userId: user.id,
-          email: user.email,
-          purpose: "reset_password",
-        });
-        const mailResult = await sendOtpEmail({
-          to: user.email,
-          name: user.name,
+        const { code } = await issueOtpToken(email, "reset_password");
+        const delivery = await sendOtpEmail({
+          to: email,
+          name: user.fullName,
           code,
           purpose: "reset_password",
         });
-        devFallback = mailResult.devFallback;
+        devMode = delivery.deliveredVia === "console";
       }
 
       return NextResponse.json({
-        message: devFallback
-          ? "Kode reset dibuat! Cek terminal server (SMTP belum diatur)."
-          : "Kalau email terdaftar, kode reset 6 digit sudah dikirim ke inbox kamu.",
-        devFallback,
+        message:
+          "Jika email terdaftar, kode reset password 6 digit sudah dikirim.",
+        cooldownSeconds: 60,
+        devMode,
       });
     }
 
-    if (action === "reset") {
-      const code = String(body.code ?? "").trim();
-      const newPassword = String(body.newPassword ?? "");
-      const confirmPassword = String(body.confirmPassword ?? "");
+    const parsedReset = resetSchema.safeParse(raw);
+    if (!parsedReset.success) {
+      return NextResponse.json(
+        {
+          message:
+            parsedReset.error.issues[0]?.message ?? "Input reset tidak valid.",
+        },
+        { status: 400 }
+      );
+    }
 
-      if (newPassword.length < 8) {
-        return NextResponse.json(
-          { message: "Password baru minimal 8 karakter ya." },
-          { status: 400 }
-        );
-      }
+    const { email, code, newPassword } = parsedReset.data;
+    const verification = await verifyOtpToken(email, "reset_password", code);
+    if (!verification.ok) {
+      return NextResponse.json(
+        {
+          message: verification.message,
+          reason: verification.reason,
+          attemptsRemaining: verification.attemptsRemaining,
+        },
+        { status: 400 }
+      );
+    }
 
-      if (newPassword !== confirmPassword) {
-        return NextResponse.json(
-          { message: "Konfirmasi password baru belum cocok." },
-          { status: 400 }
-        );
-      }
+    const [user] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.email, email))
+      .limit(1);
 
-      const verified = await verifyAndConsumeOtp({
-        email,
-        purpose: "reset_password",
-        code,
-      });
+    if (!user) {
+      return NextResponse.json(
+        { message: "Akun tidak ditemukan." },
+        { status: 404 }
+      );
+    }
 
-      if (!verified.ok || !verified.userId) {
-        return NextResponse.json(
-          { message: verified.reason ?? "Kode OTP tidak valid." },
-          { status: 400 }
-        );
-      }
+    const passwordHash = await hashPassword(newPassword);
+    const [cred] = await db
+      .select({ id: authAccounts.id })
+      .from(authAccounts)
+      .where(
+        and(
+          eq(authAccounts.userId, user.id),
+          eq(authAccounts.provider, "credentials")
+        )
+      )
+      .limit(1);
 
-      const passwordHash = await hashPassword(newPassword);
+    if (cred) {
       await db
-        .update(users)
-        .set({ passwordHash, isVerified: true })
-        .where(eq(users.id, verified.userId));
-
-      return NextResponse.json({
-        message: "Password berhasil diperbarui! Yuk login lagi.",
-        redirectTo: "/login",
+        .update(authAccounts)
+        .set({ passwordHash, emailVerifiedAt: new Date() })
+        .where(eq(authAccounts.id, cred.id));
+    } else {
+      // Allows Google-only user to also add a password via reset flow
+      await db.insert(authAccounts).values({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        provider: "credentials",
+        providerAccountId: email,
+        passwordHash,
+        emailVerifiedAt: new Date(),
       });
     }
 
-    return NextResponse.json({ message: "Aksi tidak dikenal." }, { status: 400 });
+    // Revoke all old sessions for security
+    await revokeAllUserSessions(user.id);
+
+    return NextResponse.json({
+      message: "Password berhasil diperbarui! Yuk masuk pakai password baru.",
+      redirectTo: "/login",
+    });
   } catch (err) {
     console.error("Forgot password error:", err);
     return NextResponse.json(
-      { message: "Terjadi kendala saat reset password." },
+      { message: "Gagal memproses reset password." },
       { status: 500 }
     );
   }

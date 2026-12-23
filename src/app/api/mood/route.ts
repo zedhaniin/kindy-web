@@ -1,19 +1,20 @@
 import crypto from "node:crypto";
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { db } from "@/db";
-import { moodCheckins, type MoodType } from "@/db/schema";
+import { moodLogs, MOOD_VALUES, users } from "@/db/schema";
+import { pickAffirmation } from "@/lib/affirmations";
 import { getSession } from "@/lib/auth";
-import { getJakartaDateKey } from "@/lib/cards";
+import { recordMeaningfulActivity } from "@/lib/streak";
+import { getLocalDateKey } from "@/lib/timezone";
 
-const ALLOWED_MOODS: MoodType[] = [
-  "happy",
-  "calm",
-  "tired",
-  "sad",
-  "anxious",
-  "angry",
-];
+const moodSchema = z.object({
+  mood: z.enum(MOOD_VALUES),
+  tags: z.array(z.string().trim().max(32)).max(6).optional().default([]),
+  noteShort: z.string().trim().max(200).optional().nullable(),
+  excludeAffirmationId: z.string().optional().nullable(),
+});
 
 export async function POST(request: Request) {
   try {
@@ -22,50 +23,53 @@ export async function POST(request: Request) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
-    const body = await request.json();
-    const mood = body.mood as MoodType;
-    const note = body.note ? String(body.note).trim().slice(0, 280) : null;
-
-    if (!ALLOWED_MOODS.includes(mood)) {
+    const raw = await request.json();
+    const parsed = moodSchema.safeParse(raw);
+    if (!parsed.success) {
       return NextResponse.json(
-        { message: "Pilihan mood belum valid." },
+        {
+          message:
+            parsed.error.issues[0]?.message ?? "Pilihan mood belum valid.",
+        },
         { status: 400 }
       );
     }
 
-    const today = getJakartaDateKey();
-
-    const [existing] = await db
-      .select()
-      .from(moodCheckins)
-      .where(
-        and(
-          eq(moodCheckins.userId, session.userId),
-          eq(moodCheckins.checkinDate, today)
-        )
-      )
+    const [user] = await db
+      .select({ timezone: users.timezone })
+      .from(users)
+      .where(eq(users.id, session.userId))
       .limit(1);
 
-    if (existing) {
-      await db
-        .update(moodCheckins)
-        .set({ mood, note })
-        .where(eq(moodCheckins.id, existing.id));
-    } else {
-      await db.insert(moodCheckins).values({
-        id: crypto.randomUUID(),
-        userId: session.userId,
-        mood,
-        note,
-        checkinDate: today,
-      });
-    }
+    const localDate = getLocalDateKey(user?.timezone ?? "Asia/Jakarta");
+    const { mood, tags, noteShort, excludeAffirmationId } = parsed.data;
+
+    await db.insert(moodLogs).values({
+      id: crypto.randomUUID(),
+      userId: session.userId,
+      mood,
+      localDate,
+      tagsJson: tags.length > 0 ? tags : null,
+      noteShort: noteShort || null,
+    });
+
+    const streak = await recordMeaningfulActivity(
+      session.userId,
+      user?.timezone ?? "Asia/Jakarta"
+    );
+
+    const affirmation = await pickAffirmation({
+      triggerKey: "mood_selected",
+      mood,
+      excludeId: excludeAffirmationId,
+    });
 
     return NextResponse.json({
-      message: "Perasaanmu hari ini tersimpan dengan aman 💛",
+      message: "Perasaanmu hari ini tersimpan aman.",
       mood,
-      note,
-      checkinDate: today,
+      localDate,
+      affirmation,
+      streak,
     });
   } catch (err) {
     console.error("Mood check-in error:", err);

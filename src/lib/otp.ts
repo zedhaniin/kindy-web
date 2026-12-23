@@ -1,102 +1,162 @@
+import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
-import { and, desc, eq, gt, isNull } from "drizzle-orm";
+import { and, desc, eq, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { otpCodes } from "@/db/schema";
-
-export type OtpPurpose = "verify_email" | "reset_password" | "login_otp";
+import { otpTokens, type OtpPurpose } from "@/db/schema";
 
 const OTP_EXPIRY_MINUTES = 10;
+const OTP_COOLDOWN_SECONDS = 60;
+const OTP_MAX_ATTEMPTS = 5;
 
-function hashOtpCode(email: string, purpose: OtpPurpose, code: string): string {
-  const secret = process.env.JWT_SECRET ?? "kindy-otp-fallback";
-  return crypto
-    .createHmac("sha256", secret)
-    .update(`${email.toLowerCase()}:${purpose}:${code}`)
-    .digest("hex");
+export async function getResendCooldownRemaining(
+  email: string,
+  purpose: OtpPurpose
+): Promise<number> {
+  const [latest] = await db
+    .select({
+      resendAvailableAt: otpTokens.resendAvailableAt,
+      consumedAt: otpTokens.consumedAt,
+    })
+    .from(otpTokens)
+    .where(and(eq(otpTokens.email, email), eq(otpTokens.purpose, purpose)))
+    .orderBy(desc(otpTokens.createdAt))
+    .limit(1);
+
+  if (!latest || latest.consumedAt) return 0;
+  const diffMs = latest.resendAvailableAt.getTime() - Date.now();
+  return diffMs > 0 ? Math.ceil(diffMs / 1000) : 0;
 }
 
-export async function createOtpForUser(params: {
-  userId: string;
-  email: string;
-  purpose: OtpPurpose;
-}): Promise<string> {
-  const normalizedEmail = params.email.trim().toLowerCase();
-  const code = crypto.randomInt(100000, 1000000).toString();
-  const codeHash = hashOtpCode(normalizedEmail, params.purpose, code);
-  const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+export async function issueOtpToken(email: string, purpose: OtpPurpose) {
+  const now = new Date();
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = await bcrypt.hash(code, 8);
+  const expiresAt = new Date(now.getTime() + OTP_EXPIRY_MINUTES * 60 * 1000);
+  const resendAvailableAt = new Date(
+    now.getTime() + OTP_COOLDOWN_SECONDS * 1000
+  );
 
-  // Invalidate any previously active OTPs for this email + purpose
+  // Invalidate older active codes for this email & purpose
   await db
-    .update(otpCodes)
-    .set({ consumedAt: new Date() })
+    .update(otpTokens)
+    .set({ consumedAt: now })
     .where(
       and(
-        eq(otpCodes.email, normalizedEmail),
-        eq(otpCodes.purpose, params.purpose),
-        isNull(otpCodes.consumedAt)
+        eq(otpTokens.email, email),
+        eq(otpTokens.purpose, purpose),
+        isNull(otpTokens.consumedAt)
       )
     );
 
-  await db.insert(otpCodes).values({
+  await db.insert(otpTokens).values({
     id: crypto.randomUUID(),
-    userId: params.userId,
-    email: normalizedEmail,
+    email,
+    purpose,
     codeHash,
-    purpose: params.purpose,
+    attempts: 0,
     expiresAt,
+    resendAvailableAt,
   });
 
-  return code;
+  return { code, expiresAt, cooldownSeconds: OTP_COOLDOWN_SECONDS };
 }
 
-export async function verifyAndConsumeOtp(params: {
-  email: string;
-  purpose: OtpPurpose;
-  code: string;
-}): Promise<{ ok: boolean; userId?: string; reason?: string }> {
-  const normalizedEmail = params.email.trim().toLowerCase();
-  const trimmedCode = params.code.trim();
+export type VerifyOtpResult =
+  | { ok: true }
+  | {
+      ok: false;
+      reason: "not_found" | "expired" | "locked" | "mismatch";
+      attemptsRemaining?: number;
+      message: string;
+    };
 
-  if (!/^\d{6}$/.test(trimmedCode)) {
-    return { ok: false, reason: "Kode OTP harus terdiri dari 6 angka." };
-  }
-
+export async function verifyOtpToken(
+  email: string,
+  purpose: OtpPurpose,
+  code: string
+): Promise<VerifyOtpResult> {
   const [latest] = await db
     .select()
-    .from(otpCodes)
+    .from(otpTokens)
     .where(
       and(
-        eq(otpCodes.email, normalizedEmail),
-        eq(otpCodes.purpose, params.purpose),
-        isNull(otpCodes.consumedAt),
-        gt(otpCodes.expiresAt, new Date())
+        eq(otpTokens.email, email),
+        eq(otpTokens.purpose, purpose),
+        isNull(otpTokens.consumedAt)
       )
     )
-    .orderBy(desc(otpCodes.createdAt))
+    .orderBy(desc(otpTokens.createdAt))
     .limit(1);
 
   if (!latest) {
     return {
       ok: false,
-      reason: "Kode OTP tidak ditemukan atau sudah kedaluwarsa. Minta kode baru ya.",
+      reason: "not_found",
+      message: "Kode OTP belum ada atau sudah terpakai. Yuk kirim ulang kodenya.",
     };
   }
 
-  const expectedHash = hashOtpCode(normalizedEmail, params.purpose, trimmedCode);
-  const actualBuf = Buffer.from(latest.codeHash, "hex");
-  const expectedBuf = Buffer.from(expectedHash, "hex");
+  const now = new Date();
+  if (latest.expiresAt.getTime() <= now.getTime()) {
+    await db
+      .update(otpTokens)
+      .set({ consumedAt: now })
+      .where(eq(otpTokens.id, latest.id));
+    return {
+      ok: false,
+      reason: "expired",
+      message: "Kode OTP sudah kadaluarsa (lebih dari 10 menit). Kirim ulang ya.",
+    };
+  }
 
-  if (
-    actualBuf.length !== expectedBuf.length ||
-    !crypto.timingSafeEqual(actualBuf, expectedBuf)
-  ) {
-    return { ok: false, reason: "Kode OTP belum cocok. Coba cek lagi ya." };
+  if (latest.attempts >= OTP_MAX_ATTEMPTS) {
+    await db
+      .update(otpTokens)
+      .set({ consumedAt: now })
+      .where(eq(otpTokens.id, latest.id));
+    return {
+      ok: false,
+      reason: "locked",
+      message:
+        "Sudah 5 kali salah memasukkan kode. Demi keamanan, silakan klik Kirim Ulang OTP.",
+    };
+  }
+
+  const matched = await bcrypt.compare(code.trim(), latest.codeHash);
+  if (!matched) {
+    const nextAttempts = latest.attempts + 1;
+    const isNowLocked = nextAttempts >= OTP_MAX_ATTEMPTS;
+
+    await db
+      .update(otpTokens)
+      .set({
+        attempts: nextAttempts,
+        ...(isNowLocked ? { consumedAt: now } : {}),
+      })
+      .where(eq(otpTokens.id, latest.id));
+
+    if (isNowLocked) {
+      return {
+        ok: false,
+        reason: "locked",
+        attemptsRemaining: 0,
+        message:
+          "Kode dikunci karena 5 kali salah. Silakan kirim ulang kode OTP baru.",
+      };
+    }
+
+    return {
+      ok: false,
+      reason: "mismatch",
+      attemptsRemaining: OTP_MAX_ATTEMPTS - nextAttempts,
+      message: `Kode OTP kurang tepat. Sisa percobaan: ${OTP_MAX_ATTEMPTS - nextAttempts} kali.`,
+    };
   }
 
   await db
-    .update(otpCodes)
-    .set({ consumedAt: new Date() })
-    .where(eq(otpCodes.id, latest.id));
+    .update(otpTokens)
+    .set({ consumedAt: now })
+    .where(eq(otpTokens.id, latest.id));
 
-  return { ok: true, userId: latest.userId };
+  return { ok: true };
 }

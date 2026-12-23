@@ -1,90 +1,124 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-bricolage), var(--font-jakarta), sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, monospace;
-  --font-handwriting: var(--font-caveat), cursive;
 
-  /* Brand Electric Blue Palette */
-  --color-brand-50: #eff6ff;
-  --color-brand-100: #dbeafe;
-  --color-brand-200: #bfdbfe;
-  --color-brand-400: #60a5fa;
-  --color-brand-500: #3b82f6;
-  --color-brand-600: #2563eb;
-  --color-brand-700: #1d4ed8;
+  --color-bg-base: var(--bg-base);
+  --color-bg-surface: var(--bg-surface);
+  --color-bg-sunken: var(--bg-sunken);
+  --color-border-ui: var(--border-ui);
+  --color-border-soft: var(--border-soft);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
 
-  /* Soft Neo-Brutalist Ink */
-  --color-stage-950: #1e2030;
-  --color-surface-variant: #f3f5fa;
-  --color-warm-paper: #fffdf7;
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-on-primary: var(--brand-on-primary);
+  --color-brand-pastel: var(--brand-pastel);
+  --color-brand-sky-fill: var(--brand-sky-fill);
+  --color-accent-butter: var(--accent-butter);
+  --color-accent-butter-text: var(--accent-butter-text);
 
-  /* Bright Candy-Pop Playful Accents */
-  --color-sunny: #ffe853;
-  --color-mint: #38eba7;
-  --color-pink: #ff5c97;
-  --color-sky: #3fd9ff;
-  --color-peach: #ff8e53;
-  --color-redpop: #ef4444;
-
-  /* Soft Pastel Variants for Card Fills */
-  --color-sunny-soft: #fff9cc;
-  --color-mint-soft: #d7fcee;
-  --color-pink-soft: #ffe0ec;
-  --color-sky-soft: #d8f6ff;
-  --color-peach-soft: #ffe5d6;
-  --color-blue-soft: #dbeafe;
-  --color-red-soft: #fee2e2;
-
-  /* Soft Neumorphism Mascot & Streak Pet Tokens */
-  --color-alabaster: #efece6;
-  --color-shadow-warm: #d4cfc5;
-  --color-amber-brand: #fbbf24;
-  --color-coral-accent: #fb7185;
-  --color-charcoal: #23211e;
-  --color-stone-muted: #6e6a63;
-  --color-cream-warm: #fffdf9;
+  --color-semantic-income: var(--semantic-income);
+  --color-semantic-expense: var(--semantic-expense);
+  --color-semantic-transfer: var(--semantic-transfer);
 }
 
-/* Soft Neo-Brutalist Crisp Dot Paper Texture */
-.neo-dots {
-  background-color: #fafbfd;
-  background-image: radial-gradient(rgba(30, 32, 48, 0.085) 1.25px, transparent 1.25px);
-  background-size: 22px 22px;
+:root {
+  /* Neutrals (Light Mode - Default) */
+  --bg-base: #F4F6F8;
+  --bg-surface: #F8FAFC;
+  --bg-sunken: #E8EEF4;
+  --border-ui: #6B8094;
+  --border-soft: #D6E2EE;
+  --text-primary: #0F2033;
+  --text-secondary: #40556B;
+
+  /* Brand Identity */
+  --brand-primary: #006BA0;
+  --brand-on-primary: #F8FAFC;
+  --brand-pastel: #C6E8F8;
+  --brand-sky-fill: #8CCBF0;
+  --accent-butter: #FEE88C;
+  --accent-butter-text: #805B00;
+
+  /* Neumorphic Soft Shadows */
+  --shadow-neu-up: 6px 6px 14px rgba(15, 32, 51, 0.08),
+                   -6px -6px 14px rgba(250, 252, 254, 0.9);
+  --shadow-neu-down: inset 3px 3px 7px rgba(15, 32, 51, 0.08),
+                     inset -3px -3px 7px rgba(250, 252, 254, 0.9);
+
+  /* Auth Split Panels */
+  --auth-login-panel: #006BA0;
+  --auth-login-fg: #F8FAFC;
+  --auth-register-panel: #C6E8D6;
+  --auth-register-fg: #0F2033;
+
+  /* Semantic / Wallet */
+  --semantic-income: #206B47;
+  --semantic-expense: #942929;
+  --semantic-transfer: #006BA0;
+
+  /* 7 Mood Tokens: Badge Light & Soothing Ambient Glow */
+  --mood-happy-bg: #FEE88C;     --mood-happy-fg: #805B00;     --glow-happy: #FEE88C;
+  --mood-calm-bg: #C6E8D6;      --mood-calm-fg: #206B47;      --glow-calm: #C6E8D6;
+  --mood-energized-bg: #FED6B8; --mood-energized-fg: #94471E; --glow-energized: #FED6B8;
+  --mood-neutral-bg: #E2E8F0;   --mood-neutral-fg: #334155;   --glow-neutral: #E2EAF0;
+  --mood-sad-bg: #D6E2EE;       --mood-sad-fg: #3B5B80;       --glow-sad: #C6E8F8;
+  --mood-anxious-bg: #E2D6EE;   --mood-anxious-fg: #5B4076;   --glow-anxious: #C6E8D6;
+  --mood-angry-bg: #F6C6C6;     --mood-angry-fg: #942929;     --glow-angry: #C6E8F8;
 }
 
-/* Subtle Notebook Lined Paper Texture for Diary */
-.diary-lined {
-  background-image: linear-gradient(to bottom, transparent 31px, rgba(30, 32, 48, 0.07) 32px);
-  background-size: 100% 32px;
+.dark {
+  --bg-base: #121E2B;
+  --bg-surface: #17293B;
+  --bg-sunken: #0F2033;
+  --border-ui: #648094;
+  --border-soft: #293B4E;
+  --text-primary: #E8EEF4;
+  --text-secondary: #A0B8CB;
+
+  --brand-primary: #64B8E8;
+  --brand-on-primary: #0F2033;
+  --brand-pastel: #173B55;
+  --accent-butter-text: #FEE88C;
+
+  --shadow-neu-up: 6px 6px 14px rgba(5, 10, 18, 0.45),
+                   -4px -4px 12px rgba(59, 91, 128, 0.14);
+  --shadow-neu-down: inset 3px 3px 7px rgba(5, 10, 18, 0.5),
+                     inset -2px -2px 6px rgba(59, 91, 128, 0.12);
+
+  --auth-login-panel: #173B55;
+  --auth-login-fg: #E8EEF4;
+  --auth-register-panel: #1F4437;
+  --auth-register-fg: #E8EEF4;
+
+  --semantic-income: #9CD4B8;
+  --semantic-expense: #F6C6C6;
+  --semantic-transfer: #8CCBF0;
+
+  --mood-happy-bg: rgba(254, 232, 140, 0.14);     --mood-happy-fg: #FEE88C;     --glow-happy: rgba(254, 232, 140, 0.16);
+  --mood-calm-bg: rgba(198, 232, 214, 0.14);      --mood-calm-fg: #C6E8D6;      --glow-calm: rgba(198, 232, 214, 0.16);
+  --mood-energized-bg: rgba(254, 214, 184, 0.14); --mood-energized-fg: #FED6B8; --glow-energized: rgba(254, 214, 184, 0.16);
+  --mood-neutral-bg: rgba(203, 213, 225, 0.16);   --mood-neutral-fg: #CBD5E1;   --glow-neutral: rgba(203, 213, 225, 0.12);
+  --mood-sad-bg: rgba(214, 226, 238, 0.14);       --mood-sad-fg: #D6E2EE;       --glow-sad: rgba(140, 203, 240, 0.16);
+  --mood-anxious-bg: rgba(226, 214, 238, 0.14);   --mood-anxious-fg: #E2D6EE;   --glow-anxious: rgba(198, 232, 214, 0.16);
+  --mood-angry-bg: rgba(246, 198, 198, 0.14);     --mood-angry-fg: #F6C6C6;     --glow-angry: rgba(140, 203, 240, 0.16);
 }
 
-/* Soft Neo-Brutalist Tactile Card Surface */
-.neo-card {
-  border: 2px solid rgba(30, 32, 48, 0.78);
-  box-shadow: 4px 5px 0px rgba(30, 32, 48, 0.14);
+html {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
 }
 
-.neo-card-lg {
-  border: 2px solid rgba(30, 32, 48, 0.8);
-  box-shadow: 5px 6px 0px rgba(30, 32, 48, 0.14);
-}
-
-.neo-btn {
-  border: 2px solid rgba(30, 32, 48, 0.82);
-  box-shadow: 3px 4px 0px rgba(30, 32, 48, 0.15);
-  transition: transform 120ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 120ms cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.neo-btn:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4.5px 5.5px 0px rgba(30, 32, 48, 0.18);
-}
-
-.neo-btn:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px rgba(30, 32, 48, 0.14);
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 button,
@@ -95,163 +129,56 @@ textarea {
   touch-action: manipulation;
 }
 
-body {
-  background-color: #fafbfd;
-  color: #1e2030;
-  font-family: var(--font-sans);
+/* Soft Modern Neo-Bento Surface Tokens (WCAG 1.4.11 >= 3:1 border + soft elevation) */
+.bento-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-neu-up);
 }
 
-/* Soft Neumorphism Surfaces (for KindyPet stages & selectors) */
-.neu-card {
-  background-color: #efece6;
-  box-shadow: 10px 10px 20px #d4cfc5, -10px -10px 20px #ffffff;
+.bento-interactive {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-ui);
+  box-shadow: var(--shadow-neu-up);
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 180ms ease;
 }
 
-.neu-well {
-  background-color: #efece6;
-  box-shadow: inset 6px 6px 12px #d4cfc5, inset -6px -6px 12px #ffffff;
+.bento-interactive:hover {
+  transform: translateY(-2px);
 }
 
-.neu-pill-track {
-  background-color: #efece6;
-  box-shadow: inset 5px 5px 10px #d4cfc5, inset -5px -5px 10px #ffffff;
+.bento-interactive:active {
+  transform: translateY(0px);
+  box-shadow: var(--shadow-neu-down);
 }
 
-.neu-btn {
-  background-color: #efece6;
-  box-shadow: 6px 6px 12px #d4cfc5, -6px -6px 12px #ffffff;
-  transition:
-    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+.bento-sunken {
+  background-color: var(--bg-sunken);
+  border: 1px solid var(--border-soft);
+  box-shadow: var(--shadow-neu-down);
 }
 
-.neu-btn:hover {
-  box-shadow: 8px 8px 16px #d4cfc5, -8px -8px 16px #ffffff;
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }
 
-.neu-btn:active {
-  box-shadow: inset 4px 4px 8px #d4cfc5, inset -4px -4px 8px #ffffff;
-  transform: scale(0.99);
+@keyframes kindy-float {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-6px); }
 }
 
-.neu-btn-pressed {
-  background-color: #eae6de;
-  box-shadow: inset 6px 6px 12px #d4cfc5, inset -6px -6px 12px #ffffff;
-  transition:
-    box-shadow 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    background-color 200ms cubic-bezier(0.16, 1, 0.3, 1),
-    color 200ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.neu-amber-pill {
-  background-color: #fbbf24;
-  color: #23211e;
-  box-shadow:
-    4px 4px 10px rgba(196, 188, 173, 0.85),
-    -3px -3px 8px rgba(255, 255, 255, 0.85),
-    inset 0 1px 1px rgba(255, 255, 255, 0.45);
-}
-
-.neu-subtle-pill {
-  background-color: #efece6;
-  color: #23211e;
-  box-shadow:
-    4px 4px 8px #d4cfc5,
-    -4px -4px 8px #ffffff;
-}
-
-/* Subtle Mascot Breathing & Hover Motion */
-@keyframes mascot-breathe {
-  0%,
-  100% {
-    transform: translateY(0px) scale(1, 1);
-  }
-  50% {
-    transform: translateY(-3px) scale(1.012, 0.992);
-  }
-}
-
-@keyframes mascot-nudge {
-  0% {
-    transform: scale(1, 1) translateY(0px);
-  }
-  30% {
-    transform: scale(1.06, 0.94) translateY(3px);
-  }
-  65% {
-    transform: scale(0.97, 1.04) translateY(-6px);
-  }
-  100% {
-    transform: scale(1, 1) translateY(0px);
-  }
-}
-
-@keyframes accessory-pop {
-  0% {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px) scale(1);
-  }
-}
-
-.mascot-breathe {
-  animation: mascot-breathe 4.2s ease-in-out infinite;
-  transform-origin: center bottom;
-}
-
-.mascot-nudge {
-  animation: mascot-nudge 420ms cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center bottom;
-}
-
-.accessory-enter {
-  animation: accessory-pop 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  transform-origin: center center;
-}
-
-.stage-interactive .mascot-hover-target {
-  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center bottom;
-}
-
-.stage-interactive:hover .mascot-hover-target {
-  transform: translateY(-4px) scale(1.028) rotate(-1deg);
-}
-
-.stage-frame-transition {
-  transition: transform 360ms cubic-bezier(0.16, 1, 0.3, 1);
-  transform-origin: center bottom;
-}
-
-.mascot-color-transition {
-  transition:
-    fill 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    stop-color 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    stroke 280ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+.animate-kindy-float {
+  animation: kindy-float 3.6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mascot-breathe,
-  .mascot-nudge,
-  .accessory-enter {
+  .animate-kindy-float {
     animation: none !important;
   }
-
-  .stage-interactive:hover .mascot-hover-target {
-    transform: none !important;
-  }
-
-  .stage-frame-transition,
-  .mascot-color-transition,
-  .neu-btn,
-  .neu-btn-pressed {
-    transition-duration: 0.01ms !important;
+  .bento-interactive,
+  * {
+    scroll-behavior: auto !important;
   }
 }

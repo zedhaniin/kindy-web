@@ -1,12 +1,13 @@
-Favor Light Mode only (clean #FAFBFD daylight canvas with subtle halftone dot texture .neo-dots) — do NOT generate dark mode screens. Use Soft Neo-Brutalism: rounded 24px–32px cards, crisp 1.5px–2px #1E2030 borders, and gentle subtle offset shadows (rgba(30,32,48,0.14)), avoiding harsh heavy black borders.
+Favor Light Mode only (clean #FAFBFD daylight canvas with subtle halftone dot texture .neo-dots) — do NOT generate dark mode screens. Use Soft Neo-Brutalism (rounded 24px–32px cards, crisp 1.5px–2px #1E2030 borders, gentle offset shadows rgba(30,32,48,0.14)) paired with Soft Neumorphism (#EFECE6, #D4CFC5, #FFFFFF) inside pet stages.
 
-STRICT COLOR RULES:
-- Never use purple or violet as a theme color (ignore any purple accents from the reference screenshots).
-- Use Cobalt Blue (#2563EB) for Login and primary actions, and Coral Red (#EF4444) for Register and primary highlight CTAs.
-- Pair with bright candy-pop accents: Sunny Yellow (#FFE853), Fresh Mint (#38EBA7), Bubblegum Pink (#FF5C97), Sky Cyan (#3FD9FF), and Warm Peach (#FF8E53).
+STRICT BRAND & COLOR RULES:
+- Never use purple or violet anywhere in UI, badges, or illustrations.
+- Use Cobalt Blue (#2563EB) for Login and primary actions, and Coral Red (#EF4444) for Register and highlight CTAs.
+- Use the Smiling Squircle (KindyIcon: #FBBF24 squircle, ^ ^ eyes, w mouth, #FB7185 blush) and KindyLogo (KindyIcon + lowercase "kındy" with a 4-point #FB7185 sparkle star on "ı").
+- Use ONLY the 3 Kindy companions: Axolotl, Playful Froggy, and Chubby Seal (NO cloud mascots, NO sea otters).
+- Streak Pet mood is independent from the user's Mood Check-In tracker; active mood check-in buttons always use #FBBF24.
 
-REFERENCE INSPIRATION:
-- Adopt the cute expressive geometric/blob mascots with big cartoon eyes peeking out of cards (like the flower/blob characters in the attached reference images) to represent Kindy's friendly mood buddies.
-- Adopt the Mood Buddy check-in card, 7-day weekly mood strip, colorful "Mood Jar" emotion dots, layered tilted encouragement card stack, notched folder/study cards, and clean floating bottom app-like Dock navigation.
-- Design for Responsive Web (desktop + mobile app-like feel) in Indonesian casual-warm copy ("Kindy — Teman Online Ceria & Bebas Tekanan").
-- Keep the attached kindy-logo.svg as the official brand logo, and keep Login ("Login") and Register ("Membuat Akun") in a split-screen curved-curtain layout without eyebrow pills above the titles.
+LANGUAGE & ARCHITECTURE:
+- All UI copy must be casual-warm Indonesian ("Kindy — Teman Online Ceria & Bebas Tekanan").
+- Navigation uses a 6-destination floating bottom Dock: Beranda (/dashboard), Diary (/diary), Cards (/cards), Kalender (/calendar), Notes (/notes), Wellness (/wellness).
+- Keep Login ("Login") and Register ("Membuat Akun") headings clean with NO eyebrow pills above the titles.

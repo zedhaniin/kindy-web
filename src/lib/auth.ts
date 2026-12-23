@@ -1,92 +1,93 @@
 import bcrypt from "bcryptjs";
-import { eq } from "drizzle-orm";
-import { jwtVerify, SignJWT } from "jose";
+import crypto from "node:crypto";
+import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { sessions, users } from "@/db/schema";
 
 export const SESSION_COOKIE_NAME = "kindy_session";
 
-function getJwtSecret(): Uint8Array {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error("JWT_SECRET is not configured in environment variables.");
-  }
-  return new TextEncoder().encode(secret);
-}
-
-export interface SessionPayload {
-  userId: string;
-  email: string;
-  name: string;
-}
-
-export async function hashPassword(password: string): Promise<string> {
+export function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
 }
 
-export async function verifyPassword(
+export function verifyPassword(
   password: string,
   hash: string
 ): Promise<boolean> {
   return bcrypt.compare(password, hash);
 }
 
-export async function signSessionToken(
-  payload: SessionPayload,
-  remember = false
-): Promise<string> {
-  const expiresIn = remember ? "30d" : "7d";
-  return new SignJWT({
-    email: payload.email,
-    name: payload.name,
-  })
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(payload.userId)
-    .setIssuedAt()
-    .setExpirationTime(expiresIn)
-    .sign(getJwtSecret());
+export function hashSessionToken(token: string): string {
+  return crypto.createHash("sha256").update(token).digest("hex");
 }
 
-export async function verifySessionToken(
-  token: string
-): Promise<SessionPayload | null> {
-  try {
-    const { payload } = await jwtVerify(token, getJwtSecret());
-    if (!payload.sub || typeof payload.email !== "string") {
-      return null;
-    }
-    return {
-      userId: payload.sub,
-      email: payload.email,
-      name: typeof payload.name === "string" ? payload.name : "Teman Kindy",
-    };
-  } catch {
-    return null;
-  }
-}
+export async function createSession(userId: string, remember = false) {
+  const rawToken = crypto.randomBytes(32).toString("hex");
+  const tokenHash = hashSessionToken(rawToken);
+  const ttlSeconds = remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7;
+  const expiresAt = new Date(Date.now() + ttlSeconds * 1000);
 
-export async function setSessionCookie(token: string, remember = false) {
+  await db.insert(sessions).values({
+    id: crypto.randomUUID(),
+    userId,
+    tokenHash,
+    expiresAt,
+  });
+
   const cookieStore = await cookies();
-  cookieStore.set(SESSION_COOKIE_NAME, token, {
+  cookieStore.set(SESSION_COOKIE_NAME, rawToken, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: remember ? 60 * 60 * 24 * 30 : 60 * 60 * 24 * 7,
+    maxAge: ttlSeconds,
   });
+
+  return rawToken;
 }
 
 export async function clearSessionCookie() {
   const cookieStore = await cookies();
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (rawToken) {
+    const tokenHash = hashSessionToken(rawToken);
+    await db
+      .delete(sessions)
+      .where(eq(sessions.tokenHash, tokenHash))
+      .catch(() => {});
+  }
   cookieStore.delete(SESSION_COOKIE_NAME);
 }
 
-export async function getSession(): Promise<SessionPayload | null> {
+export async function revokeAllUserSessions(userId: string) {
+  await db.delete(sessions).where(eq(sessions.userId, userId));
+}
+
+export async function getSession(): Promise<{
+  userId: string;
+  sessionId: string;
+} | null> {
   const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verifySessionToken(token);
+  const rawToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+  if (!rawToken) return null;
+
+  const tokenHash = hashSessionToken(rawToken);
+  const [row] = await db
+    .select({
+      sessionId: sessions.id,
+      userId: sessions.userId,
+    })
+    .from(sessions)
+    .where(
+      and(
+        eq(sessions.tokenHash, tokenHash),
+        gt(sessions.expiresAt, new Date())
+      )
+    )
+    .limit(1);
+
+  return row ?? null;
 }
 
 export async function getCurrentUser() {
@@ -96,20 +97,24 @@ export async function getCurrentUser() {
   const [user] = await db
     .select({
       id: users.id,
-      name: users.name,
+      username: users.username,
+      fullName: users.fullName,
       email: users.email,
-      isVerified: users.isVerified,
-      avatarColor: users.avatarColor,
-      sparksBalance: users.sparksBalance,
+      avatarUrl: users.avatarUrl,
+      timezone: users.timezone,
+      theme: users.theme,
+      activePetId: users.activePetId,
+      petNickname: users.petNickname,
+      hasSeenIntro: users.hasSeenIntro,
+      hasSeenTour: users.hasSeenTour,
+      dailyWaterTarget: users.dailyWaterTarget,
+      hideNotesPreview: users.hideNotesPreview,
+      hideWalletAmounts: users.hideWalletAmounts,
       currentStreak: users.currentStreak,
       longestStreak: users.longestStreak,
-      petName: users.petName,
-      petType: users.petType,
-      petXp: users.petXp,
-      petLastFedAt: users.petLastFedAt,
-      lastDailyLoginDate: users.lastDailyLoginDate,
-      lastDiaryRewardDate: users.lastDiaryRewardDate,
-      hasCompletedOnboarding: users.hasCompletedOnboarding,
+      streakFreezeRemaining: users.streakFreezeRemaining,
+      streakFreezeResetWeek: users.streakFreezeResetWeek,
+      lastActiveLocalDate: users.lastActiveLocalDate,
       createdAt: users.createdAt,
     })
     .from(users)
@@ -117,4 +122,35 @@ export async function getCurrentUser() {
     .limit(1);
 
   return user ?? null;
+}
+
+export async function generateUniqueUsername(
+  fullName: string,
+  email: string
+): Promise<string> {
+  const seed = (fullName || email.split("@")[0] || "kindy")
+    .toLowerCase()
+    .replace(/[^a-z0-9_]/g, "")
+    .slice(0, 22);
+  const base = seed.length >= 3 ? seed : `teman_${seed || "kindy"}`;
+
+  const [existing] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.username, base))
+    .limit(1);
+
+  if (!existing) return base;
+
+  for (let i = 0; i < 6; i++) {
+    const candidate = `${base.slice(0, 28)}_${crypto.randomInt(100, 9999)}`;
+    const [clash] = await db
+      .select({ id: users.id })
+      .from(users)
+      .where(eq(users.username, candidate))
+      .limit(1);
+    if (!clash) return candidate;
+  }
+
+  return `${base.slice(0, 20)}_${Date.now().toString(36)}`;
 }

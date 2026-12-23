@@ -4,16 +4,34 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AlertCircle, Eye, EyeOff, Loader2 } from "lucide-react";
-import { InteractiveHoverButton } from "@/components/ui/InteractiveHoverButton";
 
-export function LoginForm({ redirectPath }: { redirectPath?: string }) {
+const GOOGLE_ERROR_COPY: Record<string, string> = {
+  google_not_configured:
+    "Login Google belum aktif di server ini. Gunakan email & password ya.",
+  google_state_invalid: "Sesi login Google kedaluwarsa. Coba klik lagi ya.",
+  google_token_failed: "Gagal menghubungkan ke Google. Coba lagi sebentar.",
+  google_profile_failed: "Gagal membaca profil Google kamu.",
+  google_callback_failed: "Terjadi kendala saat login dengan Google.",
+};
+
+export function LoginForm({
+  redirectPath,
+  googleEnabled = false,
+  initialError,
+}: {
+  redirectPath?: string;
+  googleEnabled?: boolean;
+  initialError?: string;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(
+    initialError ? GOOGLE_ERROR_COPY[initialError] ?? null : null
+  );
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,11 +47,13 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
       const data = await res.json();
 
       if (!res.ok) {
-        if (data.requiresVerification && data.redirectTo) {
-          router.push(data.redirectTo);
+        if (data.needsVerification && data.email) {
+          router.push(
+            `/verify-otp?email=${encodeURIComponent(data.email)}`
+          );
           return;
         }
-        setError(data.message || "Email atau password salah.");
+        setError(data.message || "Email atau password belum sesuai.");
         setLoading(false);
         return;
       }
@@ -41,28 +61,31 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
       const target =
         redirectPath && redirectPath.startsWith("/")
           ? redirectPath
-          : data.redirectTo || "/dashboard";
+          : data.redirectTo || "/home";
       router.push(target);
       router.refresh();
     } catch {
-      setError("Gagal terhubung ke server. Coba beberapa saat lagi.");
+      setError("Gagal terhubung ke server. Coba beberapa saat lagi ya.");
       setLoading(false);
     }
   }
 
   return (
     <div>
-      <div className="mb-7">
-        <h2 className="font-display text-3xl font-black tracking-tight text-stage-950">
-          Login
-        </h2>
-        <p className="mt-1.5 text-sm font-semibold text-slate-600">
-          Masuk ke akun Kindy kamu untuk melanjutkan.
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          Masuk
+        </h1>
+        <p className="mt-1.5 text-sm text-text-secondary">
+          Masuk ke ruang tenang Kindy kamu.
         </p>
       </div>
 
       {error && (
-        <div className="mb-6 flex items-start gap-2.5 rounded-2xl border-2 border-red-700 bg-red-50 px-4 py-3 text-xs font-bold text-red-800 shadow-[3px_3px_0px_rgba(153,27,27,0.22)]">
+        <div
+          role="alert"
+          className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
+        >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -71,47 +94,49 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div>
           <label
-            htmlFor="email"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="login-email"
+            className="mb-1.5 block text-xs font-semibold text-text-secondary"
           >
-            Alamat Email
+            Email
           </label>
           <input
-            id="email"
+            id="login-email"
             type="email"
             required
             autoFocus
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="contoh@email.com"
-            className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
+            placeholder="nama@email.com"
+            className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
           />
         </div>
 
         <div>
           <label
-            htmlFor="password"
-            className="mb-1.5 block font-mono text-[11px] font-black uppercase tracking-wider text-stage-950"
+            htmlFor="login-password"
+            className="mb-1.5 block text-xs font-semibold text-text-secondary"
           >
             Password
           </label>
           <div className="relative">
             <input
-              id="password"
+              id="login-password"
               type={showPassword ? "text" : "password"}
               required
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-3 pr-11 text-sm font-bold text-stage-950 placeholder:text-slate-400 transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)] focus:-translate-y-0.5 focus:border-blue-600 focus:shadow-[4px_4px_0px_rgba(37,99,235,0.25)] focus:outline-none"
+              placeholder="Masukkan password"
+              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 pr-11 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
-              aria-label="Tampilkan password"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-500 hover:bg-blue-50 hover:text-stage-950"
+              aria-label={
+                showPassword ? "Sembunyikan password" : "Tampilkan password"
+              }
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -122,52 +147,83 @@ export function LoginForm({ redirectPath }: { redirectPath?: string }) {
           </div>
         </div>
 
-        <div className="mt-1 flex items-center justify-between">
-          <label className="flex cursor-pointer select-none items-center gap-2">
+        <div className="flex items-center justify-between text-xs">
+          <label className="flex cursor-pointer select-none items-center gap-2 text-text-secondary">
             <input
               type="checkbox"
               checked={remember}
               onChange={(e) => setRemember(e.target.checked)}
-              className="h-4 w-4 rounded border-2 border-stage-950/75 accent-blue-600"
+              className="h-4 w-4 rounded border border-[var(--border-ui)] accent-[var(--brand-primary)]"
             />
-            <span className="text-xs font-bold text-slate-700">
-              Ingat saya
-            </span>
+            <span>Ingat saya</span>
           </label>
           <Link
             href="/forgot-password"
-            className="text-xs font-extrabold text-blue-600 hover:text-blue-700 hover:underline"
+            className="font-semibold text-[var(--brand-primary)] hover:underline"
           >
             Lupa Password?
           </Link>
         </div>
 
-        <InteractiveHoverButton
+        <button
           type="submit"
           disabled={loading}
-          variant="primary"
-          className="mt-2 w-full"
-          showArrow={!loading}
-          showDot={false}
+          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
         >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Memproses...</span>
-            </>
-          ) : (
-            <span>Masuk ke Dasbor</span>
-          )}
-        </InteractiveHoverButton>
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>{loading ? "Memproses..." : "Masuk"}</span>
+        </button>
       </form>
 
-      <p className="mt-7 text-center text-xs font-bold text-slate-600">
-        Belum memiliki akun?{" "}
+      <div className="my-5 flex items-center gap-3 text-xs text-text-secondary">
+        <span className="h-px flex-1 bg-[var(--border-soft)]" />
+        <span>atau</span>
+        <span className="h-px flex-1 bg-[var(--border-soft)]" />
+      </div>
+
+      {googleEnabled ? (
+        <a
+          href="/api/auth/google"
+          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-text-primary"
+        >
+          <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
+            <path
+              fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+            />
+            <path
+              fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
+            />
+            <path
+              fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
+            />
+          </svg>
+          <span>Lanjut dengan Google</span>
+        </a>
+      ) : (
+        <button
+          type="button"
+          disabled
+          title="Tambahkan GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env.local untuk mengaktifkan"
+          className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-bg-sunken px-4 py-3 text-xs font-medium text-text-secondary opacity-70"
+        >
+          <span>Lanjut dengan Google (Belum Dikonfigurasi)</span>
+        </button>
+      )}
+
+      <p className="mt-5 text-center text-xs text-text-secondary">
+        Belum punya akun?{" "}
         <Link
           href="/register"
-          className="font-black text-red-500 underline underline-offset-2 hover:text-red-600"
+          className="font-semibold text-[var(--brand-primary)] hover:underline"
         >
-          Daftar Sekarang
+          Daftar Akun
         </Link>
       </p>
     </div>

@@ -100,7 +100,7 @@ export function RegisterForm({
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            placeholder="Contoh: Sheren Olivia"
+            placeholder="Contoh: Zed Haniin Waafi"
             className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
           />
         </div>

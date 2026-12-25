@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { and, desc, eq, isNull, or } from "drizzle-orm";
-import {
-  FocusWorkspace,
-  type FocusCategoryDto,
-  type FocusSessionDto,
-  type FocusTaskOption,
-} from "@/components/focus/FocusWorkspace";
+import { FocusWorkspace } from "@/components/focus/FocusWorkspace";
+import type {
+  FocusCategoryDto,
+  FocusSessionDto,
+  FocusTaskOption,
+} from "@/lib/focus-shared";
 import { db } from "@/db";
 import { focusCategories, focusSessions, tasks } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth";

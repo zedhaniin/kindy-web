@@ -19,6 +19,9 @@ import {
   X,
 } from "lucide-react";
 import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
+import { FocusFloatingPill } from "@/components/focus/FocusFloatingPill";
+import { FocusPipProvider } from "@/components/focus/FocusPipProvider";
+import { FocusTimerProvider } from "@/components/focus/FocusTimerProvider";
 import { cn } from "@/lib/utils";
 
 const DESKTOP_GROUPS = [
@@ -75,7 +78,13 @@ const MENU_SHEET_ITEMS = [
   },
 ] as const;
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+export function AppShell({
+  userId,
+  children,
+}: {
+  userId: string;
+  children: React.ReactNode;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -87,7 +96,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/settings");
 
   return (
-    <div className="flex min-h-screen w-full bg-bg-base text-text-primary">
+    <FocusTimerProvider userId={userId}>
+      <FocusPipProvider>
+        <div className="flex min-h-screen w-full bg-bg-base text-text-primary">
       {/* Desktop Collapsible Sidebar (>= lg) */}
       <aside
         data-tour="main-nav"
@@ -353,6 +364,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </motion.div>
         )}
       </AnimatePresence>
+      <FocusFloatingPill />
     </div>
+      </FocusPipProvider>
+    </FocusTimerProvider>
   );
 }

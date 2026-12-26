@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { Mascot } from "@/components/mascot/Mascot";
+import { WaterBottleGraphic } from "@/components/wellness/WaterBottleGraphic";
 import type { HabitType } from "@/db/schema";
 import type { HabitWithTodayDto } from "@/lib/wellness";
 import { cn } from "@/lib/utils";
@@ -265,13 +266,21 @@ export function WellnessWorkspace({
       {/* Water Tracker Hero Card */}
       {waterHabit && (
         <section className="bento-card grid grid-cols-1 items-center gap-6 rounded-[28px] p-6 sm:grid-cols-12">
-          <div className="space-y-3 sm:col-span-7">
+          <div className="flex justify-center sm:col-span-3">
+            <WaterBottleGraphic
+              percent={waterPercent}
+              completed={waterHabit.completed}
+              onAddGlass={() => void handleStep(waterHabit, 1)}
+            />
+          </div>
+
+          <div className="space-y-3 text-center sm:col-span-5 sm:text-left">
             <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 text-xs font-semibold text-text-primary">
               <Droplets className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
               <span>Water Tracker Harian</span>
             </div>
 
-            <div className="flex items-baseline gap-2">
+            <div className="flex items-baseline justify-center gap-2 sm:justify-start">
               <span className="font-mono text-4xl font-bold tabular-nums text-text-primary">
                 {waterHabit.todayValue}
               </span>
@@ -280,22 +289,14 @@ export function WellnessWorkspace({
               </span>
             </div>
 
-            <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--border-soft)] bg-bg-sunken">
-              <motion.div
-                initial={false}
-                animate={{ width: `${waterPercent}%` }}
-                className="h-full bg-[var(--brand-primary)]"
-              />
-            </div>
-
-            <p className="text-xs text-text-secondary">
+            <p className="text-xs leading-relaxed text-text-secondary">
               {waterHabit.completed
                 ? "Target minum hari ini tercapai! Tubuhmu pasti senang."
-                : "Satu teguk atau satu gelas kecil juga dihitung kok."}
+                : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik botolnya atau tekan +1 Gelas tiap habis minum."}
             </p>
           </div>
 
-          <div className="flex flex-col items-center gap-3 sm:col-span-5">
+          <div className="flex flex-col items-center gap-3 sm:col-span-4 sm:items-end">
             <div className="flex items-center gap-3">
               <button
                 type="button"

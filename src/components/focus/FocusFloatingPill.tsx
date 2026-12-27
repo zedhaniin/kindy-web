@@ -305,7 +305,7 @@ export function FocusFloatingPill() {
             /* Ultra-Compact Mini Version */
             <div
               className={cn(
-                "bento-card relative flex items-center gap-1.5 overflow-hidden rounded-full border border-[var(--border-ui)] bg-bg-surface py-1.5 pl-2 pr-1.5 shadow-md",
+                "bento-card relative flex items-center gap-1.5 overflow-hidden rounded-full bg-bg-surface py-1.5 pl-2 pr-1.5",
                 dragging
                   ? "cursor-grabbing ring-2 ring-[var(--brand-primary)]/40"
                   : "cursor-grab"
@@ -388,7 +388,7 @@ export function FocusFloatingPill() {
             /* Expanded Mini Pill */
             <div
               className={cn(
-                "bento-card relative flex items-center gap-2 overflow-hidden rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-2.5 py-2 shadow-md",
+                "bento-card relative flex items-center gap-2 overflow-hidden rounded-2xl bg-bg-surface px-2.5 py-2",
                 dragging
                   ? "cursor-grabbing ring-2 ring-[var(--brand-primary)]/40"
                   : "cursor-grab"

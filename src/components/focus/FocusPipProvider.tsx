@@ -396,8 +396,8 @@ export function FocusPipProvider({
                 <span
                   className={
                     isBreak
-                      ? "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--mood-calm-bg)] text-[var(--mood-calm-fg)]"
-                      : "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] text-text-primary"
+                      ? "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-[var(--mood-calm-bg)] text-[var(--mood-calm-fg)]"
+                      : "inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-[var(--brand-pastel)] text-text-primary"
                   }
                 >
                   <Timer className="h-4 w-4" />
@@ -500,8 +500,8 @@ export function FocusPipProvider({
                   <span
                     className={
                       isBreak
-                        ? "inline-flex items-center gap-1.5 rounded-full bg-[var(--mood-calm-bg)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--mood-calm-fg)]"
-                        : "inline-flex items-center gap-1.5 rounded-full bg-[var(--brand-pastel)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-text-primary"
+                        ? "inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-ui)] bg-[var(--mood-calm-bg)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--mood-calm-fg)]"
+                        : "inline-flex items-center gap-1.5 rounded-full border-2 border-[var(--border-ui)] bg-[var(--brand-pastel)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-text-primary"
                     }
                   >
                     <Timer className="h-3 w-3" />

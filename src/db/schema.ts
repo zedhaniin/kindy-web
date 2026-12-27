@@ -524,3 +524,14 @@ export const pushSubscriptions = mysqlTable(
   },
   (table) => [index("idx_push_user").on(table.userId)]
 );
+
+// 20. faq_feedback (anonymous helpfulness aggregates for Landing FAQ)
+export const faqFeedback = mysqlTable("faq_feedback", {
+  faqKey: varchar("faq_key", { length: 64 }).primaryKey(),
+  helpfulCount: int("helpful_count").notNull().default(0),
+  notHelpfulCount: int("not_helpful_count").notNull().default(0),
+  updatedAt: datetime("updated_at")
+    .notNull()
+    .default(sql`CURRENT_TIMESTAMP`)
+    .$onUpdate(() => new Date()),
+});

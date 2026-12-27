@@ -309,31 +309,30 @@ export function FocusWorkspace({
             </div>
           </div>
 
-          {/* Clock Circle */}
+          {/* Clock Circle (Soft Neo-Brutalist Concentric Dial) */}
           <div className="my-7 flex flex-col items-center">
             <div
               className={cn(
-                "relative flex h-52 w-52 flex-col items-center justify-center rounded-full border-4 bg-bg-base shadow-[var(--shadow-neu-up)]",
-                isBreak
-                  ? "border-[var(--semantic-income)]/40"
-                  : "border-[var(--border-soft)]"
+                "relative flex h-56 w-56 flex-col items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-bg-sunken shadow-[5px_6px_0_var(--neo-shadow)]",
+                isBreak && "bg-[var(--mood-calm-bg)]/45"
               )}
             >
               <div
                 aria-hidden="true"
                 style={{
-                  background: `conic-gradient(${
-                    isBreak ? "var(--semantic-income)" : "var(--brand-primary)"
-                  } ${progressRatio * 360}deg, transparent 0deg)`,
+                  background: `conic-gradient(${isBreak ? "var(--semantic-income)" : "var(--brand-primary)"
+                    } ${progressRatio * 360}deg, transparent 0deg)`,
                 }}
-                className="pointer-events-none absolute -inset-1 rounded-full opacity-25"
+                className="pointer-events-none absolute inset-1.5 rounded-full opacity-45"
               />
-              <span className="relative font-mono text-5xl font-bold tracking-tight tabular-nums text-text-primary">
-                {formatFocusClock(remainingMs)}
-              </span>
-              <span className="relative mt-1.5 text-xs font-medium text-text-secondary">
-                {targetLabel}
-              </span>
+              <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-bg-surface">
+                <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-text-primary">
+                  {formatFocusClock(remainingMs)}
+                </span>
+                <span className="mt-1.5 text-xs font-medium text-text-secondary">
+                  {targetLabel}
+                </span>
+              </div>
             </div>
 
             {mode === "focus" && !canEarlyComplete && (
@@ -361,10 +360,10 @@ export function FocusWorkspace({
                   disabled={!isIdle}
                   onClick={() => setDurationMinutes(mins)}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+                    "cursor-pointer rounded-full border-2 px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-all disabled:cursor-not-allowed disabled:opacity-50",
                     durationMinutes === mins
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                      : "border-[var(--border-ui)] bg-bg-surface text-text-secondary hover:text-text-primary"
+                      ? "border-[var(--border-ui)] bg-[var(--accent-butter)] text-[var(--accent-butter-text)] shadow-[2px_3px_0_var(--neo-shadow)]"
+                      : "border-[var(--border-ui)] bg-bg-surface text-text-secondary shadow-[2px_2px_0_var(--neo-shadow)] hover:text-text-primary"
                   )}
                 >
                   {mins}m
@@ -389,7 +388,7 @@ export function FocusWorkspace({
               <button
                 type="button"
                 onClick={startFocus}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-7 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-7 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
               >
                 <Play className="h-4 w-4" />
                 <span>Mulai Fokus</span>
@@ -409,7 +408,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={resumeTimer}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-6 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-6 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
                   >
                     <Play className="h-4 w-4" />
                     <span>Lanjutkan</span>

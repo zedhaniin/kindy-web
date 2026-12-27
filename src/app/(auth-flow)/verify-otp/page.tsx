@@ -11,8 +11,7 @@ import {
   MailCheck,
   RefreshCw,
 } from "lucide-react";
-import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
-import { Mascot } from "@/components/mascot/Mascot";
+import { AuthFlowShell } from "@/components/auth/AuthFlowShell";
 import { CodeSlots } from "@/components/reactbits/CodeSlots";
 
 function VerifyOtpContent() {
@@ -103,122 +102,119 @@ function VerifyOtpContent() {
   }
 
   return (
-    <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg-base px-4 py-10">
-      <div className="bento-card w-full max-w-md rounded-3xl p-7 sm:p-9">
-        <div className="mb-5 flex items-center justify-between">
-          <Link href="/" className="inline-flex items-center">
-            <KindyBrandMark size="sm" />
-          </Link>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--mood-calm-bg)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--mood-calm-fg)]">
-            <MailCheck className="h-3.5 w-3.5" />
-            VERIFIKASI OTP
-          </span>
+    <AuthFlowShell
+      mood={error ? "sad" : "calm"}
+      monsterNote={
+        error
+          ? "Cek lagi 6 angkanya pelan-pelan ya."
+          : "Sebentar lagi masuk ke ruang tenangmu!"
+      }
+      badge={
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--mood-calm-bg)] px-3 py-1 font-mono text-[11px] font-semibold text-[var(--mood-calm-fg)]">
+          <MailCheck className="h-3.5 w-3.5" />
+          VERIFIKASI OTP
+        </span>
+      }
+    >
+      <h1 className="text-2xl font-bold tracking-tight text-text-primary">
+        Cek Kotak Masukmu
+      </h1>
+      <p className="mt-1.5 text-sm text-text-secondary">
+        Masukkan 6 angka verifikasi yang kami kirim ke email kamu (berlaku 10
+        menit).
+      </p>
+
+      {notice && (
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--mood-happy-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-happy-fg)]">
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          <span>{notice}</span>
         </div>
+      )}
 
-        <div className="mb-3 flex justify-center">
-          <Mascot pose="wave" size={96} float />
-        </div>
-
-        <h1 className="text-center text-2xl font-bold tracking-tight text-text-primary">
-          Cek Kotak Masukmu
-        </h1>
-        <p className="mt-1.5 text-center text-sm text-text-secondary">
-          Masukkan 6 angka verifikasi yang kami kirim ke email kamu (berlaku 10
-          menit).
-        </p>
-
-        {notice && (
-          <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--mood-happy-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-happy-fg)]">
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{notice}</span>
-          </div>
-        )}
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
-          >
-            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            void submitCode(code);
-          }}
-          className="mt-5 space-y-5"
+      {error && (
+        <div
+          role="alert"
+          className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
         >
-          <div>
-            <label
-              htmlFor="otp-email"
-              className="mb-1.5 block text-xs font-semibold text-text-secondary"
-            >
-              Email Terdaftar
-            </label>
-            <input
-              id="otp-email"
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@email.com"
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
-            />
-          </div>
-
-          <div>
-            <label className="mb-2.5 block text-center text-xs font-semibold text-text-secondary">
-              Kode 6 Digit
-            </label>
-            <CodeSlots
-              value={code}
-              onChange={setCode}
-              disabled={loading}
-              hasError={Boolean(error)}
-              onComplete={(completed) => {
-                void submitCode(completed);
-              }}
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || code.length < 6}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 dark:bg-[#64B8E8] dark:text-[#0F2033]"
-          >
-            {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            <span>{loading ? "Memverifikasi..." : "Verifikasi & Masuk"}</span>
-          </button>
-        </form>
-
-        <div className="mt-5 flex items-center justify-between border-t border-[var(--border-soft)] pt-4 text-xs">
-          <Link
-            href="/login"
-            className="inline-flex items-center gap-1.5 font-medium text-text-secondary hover:text-text-primary"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Kembali ke Masuk</span>
-          </Link>
-
-          <button
-            type="button"
-            disabled={resending || cooldown > 0}
-            onClick={handleResend}
-            className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-[var(--brand-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <RefreshCw
-              className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
-            />
-            <span>
-              {cooldown > 0 ? `Kirim ulang (${cooldown}s)` : "Kirim Ulang OTP"}
-            </span>
-          </button>
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-expense)]" />
+          <span>{error}</span>
         </div>
+      )}
+
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          void submitCode(code);
+        }}
+        className="mt-5 space-y-5"
+      >
+        <div>
+          <label
+            htmlFor="otp-email"
+            className="mb-1.5 block text-xs font-semibold text-text-secondary"
+          >
+            Email Terdaftar
+          </label>
+          <input
+            id="otp-email"
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="nama@email.com"
+            className="min-h-[46px] w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+          />
+        </div>
+
+        <div>
+          <label className="mb-2.5 block text-center text-xs font-semibold text-text-secondary">
+            Kode 6 Digit
+          </label>
+          <CodeSlots
+            value={code}
+            onChange={setCode}
+            disabled={loading}
+            hasError={Boolean(error)}
+            onComplete={(completed) => {
+              void submitCode(completed);
+            }}
+          />
+        </div>
+
+        <button
+          type="submit"
+          disabled={loading || code.length < 6}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-55 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+        >
+          {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+          <span>{loading ? "Memverifikasi..." : "Verifikasi & Masuk"}</span>
+        </button>
+      </form>
+
+      <div className="mt-5 flex items-center justify-between border-t border-[var(--border-soft)] pt-4 text-xs">
+        <Link
+          href="/login"
+          className="inline-flex items-center gap-1.5 font-medium text-text-secondary hover:text-text-primary"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Kembali ke Masuk</span>
+        </Link>
+
+        <button
+          type="button"
+          disabled={resending || cooldown > 0}
+          onClick={handleResend}
+          className="inline-flex cursor-pointer items-center gap-1.5 font-mono font-semibold tabular-nums text-[var(--brand-primary)] hover:underline disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw
+            className={`h-3.5 w-3.5 ${resending ? "animate-spin" : ""}`}
+          />
+          <span>
+            {cooldown > 0 ? `Kirim ulang (${cooldown}s)` : "Kirim Ulang OTP"}
+          </span>
+        </button>
       </div>
-    </div>
+    </AuthFlowShell>
   );
 }
 

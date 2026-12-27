@@ -120,12 +120,12 @@ export function CodeSlots({
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
             className={cn(
-              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]",
+              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]",
               hasError
-                ? "border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] text-[var(--mood-angry-fg)]"
+                ? "border-[var(--border-ui)] bg-[var(--mood-angry-bg)] text-[var(--mood-angry-fg)] shadow-[2px_3px_0_var(--neo-shadow)]"
                 : digit
-                  ? "border-[var(--border-ui)] bg-[var(--accent-butter)] text-[var(--accent-butter-text)] shadow-[var(--shadow-neu-up)]"
-                  : "border-[var(--border-ui)] bg-bg-surface text-text-primary shadow-[var(--shadow-neu-down)] hover:border-[var(--brand-primary)]"
+                  ? "border-[var(--border-ui)] bg-[var(--accent-butter)] text-[var(--accent-butter-text)] shadow-[3px_4px_0_var(--neo-shadow)]"
+                  : "border-[var(--border-ui)] bg-bg-surface text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] hover:border-[var(--brand-primary)]"
             )}
           />
         </motion.div>

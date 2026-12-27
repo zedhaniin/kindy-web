@@ -71,8 +71,8 @@ export function LoginForm({
   }
 
   return (
-    <div>
-      <div className="mb-6">
+    <div className="bg-bg-surface">
+      <div className="mb-5">
         <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
           Masuk
         </h1>
@@ -84,9 +84,9 @@ export function LoginForm({
       {error && (
         <div
           role="alert"
-          className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
+          className="mb-5 flex items-start gap-2.5 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-expense)]" />
           <span>{error}</span>
         </div>
       )}
@@ -103,12 +103,11 @@ export function LoginForm({
             id="login-email"
             type="email"
             required
-            autoFocus
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+            className="min-h-[46px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
           />
         </div>
 
@@ -128,7 +127,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password"
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 pr-11 text-sm text-text-primary placeholder:text-text-secondary/60 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+              className="min-h-[46px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-3 pr-11 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
             />
             <button
               type="button"
@@ -168,7 +167,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{loading ? "Memproses..." : "Masuk"}</span>
@@ -184,7 +183,7 @@ export function LoginForm({
       {googleEnabled ? (
         <a
           href="/api/auth/google"
-          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-4 py-3 text-sm font-semibold text-text-primary"
+          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--border-ui)] px-4 py-3 text-sm font-semibold text-text-primary"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -211,13 +210,14 @@ export function LoginForm({
           type="button"
           disabled
           title="Tambahkan GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env.local untuk mengaktifkan"
-          className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-bg-sunken px-4 py-3 text-xs font-medium text-text-secondary opacity-70"
+          className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-bg-sunken px-4 py-3 text-xs font-medium text-text-secondary opacity-70"
         >
           <span>Lanjut dengan Google (Belum Dikonfigurasi)</span>
         </button>
       )}
 
-      <p className="mt-5 text-center text-xs text-text-secondary">
+      {/* Shown on mobile only; desktop uses the split-card switch button */}
+      <p className="mt-5 text-center text-xs text-text-secondary lg:hidden">
         Belum punya akun?{" "}
         <Link
           href="/register"

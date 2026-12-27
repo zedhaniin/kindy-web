@@ -3,7 +3,6 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Dices,
   Edit3,
   Eye,
   EyeOff,
@@ -13,7 +12,6 @@ import {
   PinOff,
   Plus,
   Search,
-  Sparkles,
   Trash2,
   X,
 } from "lucide-react";
@@ -32,17 +30,8 @@ export interface NoteDto {
   title: string;
   content: string;
   isPinned: boolean;
-  promptUsed: string | null;
   updatedAt: string;
 }
-
-const LIGHT_PROMPTS = [
-  "Satu hal kecil yang bikin lega hari ini?",
-  "Apa isi kepala yang pengen kamu taruh dulu di sini biar nggak lupa?",
-  "Kalau hari ini punya judul bab, kamu mau kasih nama apa?",
-  "Hal baik sekecil apa pun yang sempat kamu lihat hari ini?",
-  "Apa yang lagi paling kamu butuhin sekarang: istirahat, teman dengar, atau pelan-pelan?",
-] as const;
 
 const FOLDER_TOKENS = [
   { token: "brand-pastel", label: "Biru", css: "var(--brand-pastel)" },
@@ -73,10 +62,6 @@ export function NotesWorkspace({
 
   const [folderFilter, setFolderFilter] = useState<string>("all");
   const [search, setSearch] = useState("");
-
-  // Mode: Catatan Bebas vs Prompt Ringan
-  const [writeMode, setWriteMode] = useState<"free" | "prompt">("free");
-  const [promptIdx, setPromptIdx] = useState(0);
 
   // Editor state
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -152,8 +137,6 @@ export function NotesWorkspace({
     if (!title.trim() || !content.trim() || saving) return;
     setSaving(true);
     try {
-      const activePrompt =
-        writeMode === "prompt" ? LIGHT_PROMPTS[promptIdx] : null;
       const res = await fetch(
         editingId ? `/api/notes/${editingId}` : "/api/notes",
         {
@@ -163,7 +146,6 @@ export function NotesWorkspace({
             title: title.trim(),
             content: content.trim(),
             folderId: folderId || null,
-            promptUsed: activePrompt,
           }),
         }
       );
@@ -222,7 +204,7 @@ export function NotesWorkspace({
             Notes
           </h1>
           <p className="mt-1 text-sm text-text-secondary">
-            Ruang catat privat tanpa AI—pilih Catatan Bebas atau Prompt Ringan 1 kalimat.
+            Ruang catat privat tanpa AI—rapikan isi kepala ke dalam folder sesukamu.
           </p>
         </div>
 
@@ -255,32 +237,9 @@ export function NotesWorkspace({
           className="bento-card space-y-4 rounded-[28px] p-5 lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2">
-            <div className="inline-flex rounded-full border border-[var(--border-soft)] bg-bg-sunken p-0.5 text-xs font-semibold">
-              <button
-                type="button"
-                onClick={() => setWriteMode("free")}
-                className={cn(
-                  "cursor-pointer rounded-full px-3 py-1 transition-colors",
-                  writeMode === "free"
-                    ? "bg-bg-surface text-text-primary shadow-sm"
-                    : "text-text-secondary"
-                )}
-              >
-                Catatan Bebas
-              </button>
-              <button
-                type="button"
-                onClick={() => setWriteMode("prompt")}
-                className={cn(
-                  "cursor-pointer rounded-full px-3 py-1 transition-colors",
-                  writeMode === "prompt"
-                    ? "bg-bg-surface text-text-primary shadow-sm"
-                    : "text-text-secondary"
-                )}
-              >
-                Prompt Ringan
-              </button>
-            </div>
+            <h2 className="text-sm font-bold text-text-primary">
+              {editingId ? "Edit Catatan" : "Tulis Catatan Baru"}
+            </h2>
 
             {editingId && (
               <button
@@ -296,27 +255,6 @@ export function NotesWorkspace({
               </button>
             )}
           </div>
-
-          {writeMode === "prompt" && (
-            <div className="flex items-start justify-between gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--brand-pastel)]/55 p-3.5 text-xs text-text-primary">
-              <div className="flex items-start gap-2">
-                <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]" />
-                <p className="font-medium leading-relaxed">
-                  {LIGHT_PROMPTS[promptIdx]}
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() =>
-                  setPromptIdx((i) => (i + 1) % LIGHT_PROMPTS.length)
-                }
-                title="Ganti pemantik"
-                className="cursor-pointer rounded-lg p-1 text-text-secondary hover:bg-bg-surface"
-              >
-                <Dices className="h-3.5 w-3.5" />
-              </button>
-            </div>
-          )}
 
           <input
             type="text"
@@ -489,7 +427,7 @@ export function NotesWorkspace({
                 Belum ada catatan di sini
               </p>
               <p className="mt-1 text-xs text-text-secondary">
-                Tulis satu hal kecil atau pakai Prompt Ringan kalau bingung mulai dari mana.
+                Tulis satu hal kecil atau isi kepala yang ingin kamu simpan hari ini.
               </p>
             </div>
           ) : (
@@ -613,11 +551,6 @@ export function NotesWorkspace({
               <h2 className="mt-1 pr-8 text-xl font-bold text-text-primary">
                 {readingNote.title}
               </h2>
-              {readingNote.promptUsed && (
-                <p className="mt-2 rounded-xl border border-[var(--border-soft)] bg-[var(--brand-pastel)]/50 px-3 py-2 text-xs text-text-primary">
-                  Prompt: “{readingNote.promptUsed}”
-                </p>
-              )}
               <p className="mt-4 whitespace-pre-wrap text-sm leading-relaxed text-text-primary">
                 {readingNote.content}
               </p>

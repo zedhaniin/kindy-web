@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { ArrowLeftRight } from "lucide-react";
-import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
+import { KindyLogo } from "@/components/brand/KindyBrandMark";
+import { PloppBackdropShapes } from "@/components/brand/PloppBackdropShapes";
+import { KindySpeechBubble } from "@/components/mascot/KindySpeechBubble";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 
 export function AuthVisualStage({
@@ -11,44 +13,61 @@ export function AuthVisualStage({
   isRegister?: boolean;
 }) {
   return (
-    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-10 pt-10 pb-0">
-      {/* Top Brand */}
-      <div className="flex items-center justify-between">
+    <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-10 pt-9 pb-0">
+      <PloppBackdropShapes variant={isRegister ? "sage" : "blue"} />
+
+      {/* Top Brand (Soft Neo-Brutalist pill badge) */}
+      <div className="relative z-10 flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center rounded-2xl border border-[var(--border-soft)] bg-bg-surface px-3.5 py-2 shadow-sm transition-transform hover:-translate-y-0.5"
+          className="inline-flex items-center rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 shadow-[3px_4px_0_rgba(15,32,51,0.22)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
         >
-          <KindyBrandMark size="sm" />
+          <KindyLogo size="sm" />
         </Link>
       </div>
 
-      {/* Center Message + Toggle CTA */}
-      <div className="my-auto flex flex-col items-start py-6">
+      {/* Center Message + Switch CTA (clean, without extra trust chips on Register) */}
+      <div className="relative z-10 my-auto flex flex-col items-start py-4">
         <h2 className="text-3xl font-bold leading-tight tracking-tight">
           {isRegister ? "Mulai Ruang Tenangmu" : "Selamat Datang Kembali"}
         </h2>
-        <p className="mt-3 max-w-sm text-sm leading-relaxed opacity-90">
+        <p className="mt-2.5 max-w-sm text-sm leading-relaxed opacity-90">
           {isRegister
             ? "Satu tempat ringan buat ngenalin emosi, atur tugas, fokus belajar, dan rawat keseharianmu pelan-pelan."
             : "Nggak ada target yang menekan. Cek mood hari ini sebentar, lalu lanjutkan langkah kecilmu."}
         </p>
 
-        <div className="mt-6">
+        <div className="mt-5">
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-5 py-3 text-sm font-semibold text-text-primary shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-5 py-3 text-sm font-semibold text-text-primary shadow-[3px_4px_0_rgba(15,32,51,0.24)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
-            <span>{isRegister ? "Sudah punya akun? Masuk" : "Belum punya akun? Daftar Akun"}</span>
+            <span>
+              {isRegister
+                ? "Sudah punya akun? Masuk"
+                : "Belum punya akun? Daftar Akun"}
+            </span>
           </Link>
         </div>
       </div>
 
-      {/* Bottom Edge Peeking Monster (no flicker SVG) */}
-      <div className="pointer-events-none flex w-full justify-center">
+      {/* Bottom Edge Speech Bubble with pointer tail + Peeking/Greeting 2D Monster */}
+      <div className="pointer-events-none relative z-10 flex w-full flex-col items-center">
+        <div className="mb-3 flex w-full justify-end pr-8">
+          <KindySpeechBubble align="right" className="max-w-[260px]">
+            <p className="text-xs font-semibold leading-snug text-text-primary">
+              {isRegister
+                ? "Pelan-pelan bareng aku, nggak ada yang ngejar."
+                : "Haii! Seneng lihat kamu mampir lagi hari ini!"}
+            </p>
+          </KindySpeechBubble>
+        </div>
         <MoodPeekMonster
           mood={isRegister ? "calm" : null}
-          size={215}
+          waving={!isRegister}
+          outlined
+          size={208}
           className="-mb-1"
         />
       </div>

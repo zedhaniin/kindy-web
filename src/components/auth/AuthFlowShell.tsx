@@ -28,9 +28,12 @@ export function AuthFlowShell({
       <PloppBackdropShapes variant="canvas" />
 
       <div className="my-auto w-full max-w-md py-4">
-        <div className="bento-card rounded-3xl border border-[var(--border-soft)] bg-bg-surface p-6 shadow-[var(--shadow-neu-up)] sm:p-8">
+        <div className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_6px_0_#0F2033] sm:p-8">
           <div className="mb-4 flex items-center justify-between gap-2">
-            <Link href="/" className="inline-flex items-center">
+            <Link
+              href="/"
+              className="inline-flex items-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] px-2.5 py-1 shadow-[0_2px_0_#0F2033]"
+            >
               <KindyLogo size="sm" />
             </Link>
             {badge}
@@ -39,7 +42,7 @@ export function AuthFlowShell({
           <div className="mb-4">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary transition-colors hover:text-text-primary"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#3C5269] transition-colors hover:text-[#0F2033]"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Kembali ke Beranda</span>

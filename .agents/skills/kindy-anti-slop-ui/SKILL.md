@@ -6,32 +6,27 @@ description: >-
 
 # Kindy Anti-AI-Slop & Visual Craft Rules
 
-Gunakan skill ini bersama `docs/DESIGN.md` dan `docs/CONTEXT.md`. Jangan mengorbankan identitas ceria & tenang Kindy demi aturan "minimalis kaku".
+Gunakan skill ini bersama `docs/DESIGN.md` (v4.0) dan `docs/CONTEXT.md`. Jangan mengorbankan identitas ceria, nyaman, & bebas tekanan Kindy demi aturan "minimalis kaku".
 
 ## 1. Larangan Keras "AI Slop" (Wajib Ditolak)
-- **Box-Soup (Kartu Putih Bertumpuk):** Jangan menaruh kartu putih polos berborder `2px` di dalam kotak putih berborder `2px` berulang-ulang. Di area marketing, Auth, dan Onboarding, gunakan latar *color-block* full-bleed yang bergantian (`#006BA0`, `#C6E8D6`, `#C6E8F8`, `#FEE88C`, `#F4F6F8`).
-- **Grid Kloningan Membosankan:** Hindari baris berisi 3–6 kartu putih identik sejajar lurus tanpa perbedaan ukuran, tint warna, atau ritme visual.
+- **Box-Soup (Kartu Bertumpuk di Dalam Kartu):** Jangan menaruh kotak putih berborder `2px` di dalam kartu berwarna/folder jika bukan elemen daftar interaktif (contoh folder stat `6 Fitur` / `7 Mood` / `Gratis` cukup menampilkan ikon tab + angka/judul langsung di badan folder).
+- **Grid Kloningan Membosankan:** Hindari baris berisi 3–6 kartu putih identik sejajar lurus tanpa variasi warna blok, rotasi mikro, atau ritme visual.
 - **Klise Warna & Efek AI:**
   - DILARANG putih murni `#FFFFFF` dan hitam pekat `#000000` / `#07040B`.
   - DILARANG gradien ungu–pink–biru, neon lime, violet/indigo untuk tombol, merah terang `#EF4444`/`#CE3A2C`, dan *green-yellow* keruh.
-  - DILARANG *glassmorphism* kabur berlebihan, *outer glow* neon kabur di tombol, atau animasi berat non-compositor (batasi ke `transform` & `opacity` dan hormati `prefers-reduced-motion`).
-- **Copywriting Robotik / Menghakimi:** Hindari bahasa kaku ala terjemahan, placeholder Inggris di UI Indonesia, atau frasa hukuman (*"streak putus!"*, *"terlambat!"*, *"gagal"*). Gunakan nada santai hangat (*kamu/aku*, contoh: *"Aman meski bolong"*, *"Masih bisa dilanjut pelan-pelan"*).
+  - DILARANG *glassmorphism* kabur berlebihan, *outer glow* neon kabur di tombol, atau animasi berat non-compositor (hormati `prefers-reduced-motion`).
+- **Copywriting Robotik / Menghakimi / Terlalu Klinis:** Hindari frasa hukuman (*"streak putus!"*, *"terlambat!"*, *"gagal"*) dan hindari nada kaku ala aplikasi terapi medis. Posisikan Kindy sebagai **teman habit harian yang ramah & seru** (*kamu/aku*, contoh: *"Aman meski bolong"*, *"Satu langkah kecil tiap hari"*).
 - **Fitur Fiktif & Bocoran:** Jangan menghidupkan kembali Prompt Ringan / AI chat / upload PDF di `/notes`, dan jangan memakai profil developer di FAQ.
 
-## 2. Standar Craft Visual Kindy (Soft Neo-Brutalism × Playful)
-- **Proporsi & Tipografi:** `Plus Jakarta Sans` untuk headline/UI (headline tegas, line-height rapat, subjudul singkat maksimal 2 baris) + `JetBrains Mono` dengan `tabular-nums` untuk timer, counter, tanggal, OTP, dan nominal Rupiah.
-- **Tactile Neo-Brutalist (Terukur):** Border `2px`–`2.5px solid var(--border-ui)` (`#1F354D` / `#0F2033` di Light, `#6E97B8` di Dark Slate) + hard-offset shadow crisp (`4px 5px 0px` kartu, `3px 4px 0px` tombol) pada elemen interaktif, sticker pill, dan speech bubble—bukan di setiap wrapper kosong.
-- **Detail Playful (ala Maker, Tanpa Ramai):**
-  - 1 kata kunci di headline utama boleh diberi highlight marker pill (`#FEE88C` miring tipis `-1deg` s.d. `-2deg`, teks `#0F2033`, border `2px`).
-  - Latar *halftone dot-grid* halus (`22px`) + lingkaran wash transparan besar konsisten di semua slide/band.
-  - Kartu langkah editorial boleh miring mikro (`±1°`–`±2.5°`, kembali lurus saat hover; matikan di `prefers-reduced-motion`).
-  - Doodle garis tipis (panah melengkung, sparkle kecil) seperlunya untuk mengarahkan mata, bukan memenuhi ruang kosong.
-- **Maskot 2D Konsisten:** Selalu pakai komponen SVG `<MoodPeekMonster />` yang **lebar & bantet** (bukan gambar hasil generate Stitch, dan bukan ketarik kurus). Jangan pakai `.webp` 3D di area publik/Auth.
-- **Disiplin Ruang & Mobile-First:** Tidak boleh ada *dead blank space* vertikal janggal di `390px`, dan tidak boleh ada pill/badge bertumpuk menutupi teks atau tombol. Sejajarkan baseline footer pada kartu grid sejajar.
-- **Dark Slate Mode Wajib Aman:** Pada `.dark` (`#121E2B` base, `#17293B` surface), komponen berlatar navy gelap (`#0F2033` seperti Footer/strip Wallet) wajib punya kontras border `#6E97B8` yang jelas supaya tidak tenggelam di kanvas.
+## 2. Standar Craft Visual Kindy (v4.0 Playful Tactile Color-Block × Soft Neo-Brutalism)
+- **Light-First & Color-Blocking Terkurasi:** Kanvas utama memakai warm oat cream `#FBF7F0` / netral `#F4F6F8` dan surface `#F8FAFC`, dipadukan color-block hero sky `#AEE2FA`, ocean cerulean `#006BA0`, sky dome `#8CCBF0`/`#C6E8F8`, butter yellow `#FEE88C`, sage mint `#C6E8D6`, dan warm peach `#FED6B8` (tanpa Dark Slate di `/` maupun UI baru).
+- **Sistem Tipografi 5 Font:** `Titan One` (`--font-titan`) untuk display headline/angka besar & `.kindy-outline-word`, `Fredoka` untuk judul kartu/widget, `Plus Jakarta Sans` untuk UI/nav/tombol/paragraf, `Caveat` (`--font-hand`) untuk eyebrow santai, dan `JetBrains Mono tabular-nums` untuk timer, counter, tanggal, OTP, dan nominal Rupiah.
+- **Tactile Borders & Shadows:** Border `2px solid #0F2033` (`1.5px` di pill kecil) + solid drop shadow bawah (`0 3px 0 #0F2033` pill/tombol, `0 4px–6px 0 #0F2033` kartu/folder) dengan fisika tekan (`hover:-translate-y-0.5 active:translate-y-0.5`).
+- **Motif & Komponen Khas Kindy:** Gunakan `StatDocumentFolder` untuk kartu ringkasan angka, `<MoodPeekMonster />` 2D bantet (bukan generate Stitch atau `.webp` di halaman publik/Auth) + `<KindySpeechBubble />`, `WaterBottleGraphic` slosh, `ActivityRingsCard`, `SpendingRingCard`, dan `SwipeNoteRow`.
+- **Disiplin Ruang & Mobile-First:** Pastikan `390px` tidak overflow dan sticky navbar / bottom floating pill tidak bertabrakan dengan judul atau konten saat scroll.
 - **WCAG 2.1 Wajib:** Warna mood/status tidak pernah berdiri sendiri (wajib ikon + label/aria-label), kontras teks normal ≥ 4,5:1, dan seluruh elemen interaktif memakai border tegas.
 
-## 3. Aturan Implementasi Kode (Saat Menerjemahkan Desain Stitch)
-1. **Jangan salin mentah HTML/CSS export Stitch.** Terjemahkan hanya komposisi, ritme warna, dan detail craft ke komponen React asli di `src/components/*` dengan CSS variables dari `src/app/globals.css`.
-2. **Audit Visual Sebelum Selesai:** Cek ulang apakah ada `border` `1px` nyasar di elemen interaktif utama, warna hardcoded `#fff`/`#000`, overflow/clipping lengkungan yang bocor, dan jarak navbar sticky saat di-scroll.
-3. **Verifikasi Wajib:** Jalankan `npx tsc --noEmit`, `npm run lint`, dan `npm run build` bebas error.
+## 3. Aturan Implementasi Kode (Saat Menerjemahkan Desain Stitch / Merombak Fitur)
+1. **Jangan salin mentah HTML/CSS export Stitch.** Terjemahkan komposisi ke komponen React asli di `src/components/*` dengan token warna & font Kindy v4.0 (`src/app/globals.css` & `layout.tsx`).
+2. **Audit Visual Sebelum Selesai:** Cek ulang apakah ada warna hardcoded `#fff`/`#000`, overflow pada lengkungan kubah/kurva, tab ear folder yang menyisakan garis subpixel, atau slider/swipe gesture yang bentrok.
+3. **Verifikasi Wajib:** Jalankan `npx tsc --noEmit`, `npx eslint` pada file tersentuh, dan `npm run build` bebas error & warning.

@@ -30,12 +30,12 @@
 }
 
 :root {
-  /* Neutrals (Light Mode - Default, no pure #FFFFFF or #000000) */
-  --bg-base: #F4F6F8;
+  /* Neutrals (Light-Only Warm Oat Cream v4.0, no pure #FFFFFF or #000000) */
+  --bg-base: #FBF7F0;
   --bg-surface: #F8FAFC;
   --bg-sunken: #E4ECF4;
-  --border-ui: #1F354D;
-  --border-soft: rgba(15, 32, 51, 0.22);
+  --border-ui: #0F2033;
+  --border-soft: rgba(15, 32, 51, 0.18);
   --text-primary: #0F2033;
   --text-secondary: #3C5269;
 
@@ -44,15 +44,16 @@
   --brand-on-primary: #F8FAFC;
   --brand-pastel: #C6E8F8;
   --brand-sky-fill: #8CCBF0;
+  --brand-hero-sky: #AEE2FA;
   --accent-butter: #FEE88C;
   --accent-butter-text: #805B00;
 
-  /* Soft Neo-Brutalism Tactile Offset Shadows & Dot Grid */
-  --neo-shadow: rgba(15, 32, 51, 0.16);
-  --neo-shadow-strong: rgba(15, 32, 51, 0.22);
-  --neo-dot: rgba(15, 32, 51, 0.085);
-  --shadow-neu-up: 4px 5px 0px var(--neo-shadow);
-  --shadow-neu-down: inset 2px 2px 0px rgba(15, 32, 51, 0.12);
+  /* Playful Tactile Color-Block × Soft Neo-Brutalism Shadows & Dot Grid */
+  --neo-shadow: #0F2033;
+  --neo-shadow-strong: #0F2033;
+  --neo-dot: rgba(15, 32, 51, 0.045);
+  --shadow-neu-up: 0 5px 0 var(--neo-shadow);
+  --shadow-neu-down: inset 2px 2px 0px rgba(15, 32, 51, 0.1);
 
   /* Auth Split Panels */
   --auth-login-panel: #006BA0;
@@ -169,7 +170,7 @@ textarea {
   outline-offset: 2px;
 }
 
-/* Soft Neo-Brutalism Cards & Tactile Press Physics (WCAG 1.4.11 >= 3:1 border + crisp offset shadow) */
+/* Soft Neo-Brutalism Cards & Tactile Press Physics (v4.0 Light-First) */
 .bento-card {
   background-color: var(--bg-surface);
   border: 2px solid var(--border-ui);
@@ -179,20 +180,40 @@ textarea {
 .bento-interactive {
   background-color: var(--bg-surface);
   border: 2px solid var(--border-ui);
-  box-shadow: 3px 4px 0px var(--neo-shadow);
+  box-shadow: 0 3px 0 var(--neo-shadow);
   transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
     box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease,
     border-color 140ms ease;
 }
 
 .bento-interactive:hover {
-  transform: translate(-1.5px, -1.5px);
-  box-shadow: 4.5px 5.5px 0px var(--neo-shadow-strong);
+  transform: translateY(-2px);
+  box-shadow: 0 5px 0 var(--neo-shadow-strong);
 }
 
 .bento-interactive:active {
-  transform: translate(2px, 2px);
-  box-shadow: 1px 1px 0px var(--neo-shadow);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 var(--neo-shadow);
+}
+
+.kindy-pill-btn {
+  border: 2px solid #0F2033;
+  border-radius: 9999px;
+  box-shadow: 0 4px 0 #0F2033;
+  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 140ms ease;
+}
+
+.kindy-pill-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 #0F2033;
+}
+
+.kindy-pill-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #0F2033;
 }
 
 .bento-sunken {

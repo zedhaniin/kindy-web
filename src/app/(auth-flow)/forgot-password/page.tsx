@@ -134,7 +134,7 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      <h1 className="text-2xl font-bold tracking-tight text-text-primary">
+      <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033]">
         {step === "request" ? "Lupa Password?" : "Buat Password Baru"}
       </h1>
       <p className="mt-1.5 text-sm text-text-secondary">
@@ -176,14 +176,14 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="min-h-[46px] w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 disabled:opacity-55 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+            className="kindy-pill-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3.5 text-sm font-bold text-[#FEE88C] disabled:opacity-55"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{loading ? "Mengirim..." : "Kirim Kode Reset"}</span>
@@ -231,7 +231,7 @@ export default function ForgotPasswordPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="min-h-[46px] w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
             />
           </div>
 
@@ -250,7 +250,7 @@ export default function ForgotPasswordPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ketik ulang password baru"
-              className="min-h-[46px] w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none focus:ring-2 focus:ring-[var(--brand-primary)]/25"
+              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
             />
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
               <span
@@ -281,7 +281,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading || code.length < 6}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 disabled:opacity-55 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+            className="kindy-pill-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3.5 text-sm font-bold text-[#FEE88C] disabled:opacity-55"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>

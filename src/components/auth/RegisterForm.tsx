@@ -79,11 +79,11 @@ export function RegisterForm({
   return (
     <div className="bg-bg-surface">
       <div className="mb-4">
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
           Daftar Akun
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Bikin akunmu dan mulai langkah kecil yang tenang.
+        <p className="mt-1 text-sm text-[#3C5269]">
+          Bikin akunmu dan mulai pelan-pelan dari hari ini.
         </p>
       </div>
 
@@ -112,7 +112,7 @@ export function RegisterForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Contoh: Raka Pratama"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function RegisterForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
           />
         </div>
 
@@ -150,7 +150,7 @@ export function RegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="min-h-[44px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 pr-11 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+              className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 pr-11 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
             />
             <button
               type="button"
@@ -184,7 +184,7 @@ export function RegisterForm({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Ketik ulang password"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
           />
 
           {/* Inline password requirement indicator */}
@@ -217,7 +217,7 @@ export function RegisterForm({
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-5 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+          className="kindy-pill-btn mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3 text-sm font-bold text-[#FEE88C] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{loading ? "Mengirim OTP..." : "Daftar Akun"}</span>
@@ -233,7 +233,7 @@ export function RegisterForm({
       {googleEnabled ? (
         <a
           href="/api/auth/google"
-          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--border-ui)] px-4 py-2.5 text-sm font-semibold text-text-primary"
+          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-bold text-[#0F2033]"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path

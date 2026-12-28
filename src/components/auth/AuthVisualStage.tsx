@@ -16,50 +16,50 @@ export function AuthVisualStage({
     <div className="relative flex h-full w-full flex-col justify-between overflow-hidden px-10 pt-9 pb-0">
       <PloppBackdropShapes variant={isRegister ? "sage" : "blue"} />
 
-      {/* Top Brand (Soft Neo-Brutalist pill badge) */}
+      {/* Top Brand pill badge */}
       <div className="relative z-10 flex items-center justify-between">
         <Link
           href="/"
-          className="inline-flex items-center rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 shadow-[3px_4px_0_rgba(15,32,51,0.22)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+          className="bento-interactive inline-flex items-center rounded-full bg-[#F8FAFC] px-3.5 py-1.5"
         >
           <KindyLogo size="sm" />
         </Link>
       </div>
 
-      {/* Center Message + Switch CTA (clean, without extra trust chips on Register) */}
+      {/* Center Message + Switch CTA */}
       <div className="relative z-10 my-auto flex flex-col items-start py-4">
-        <h2 className="text-3xl font-bold leading-tight tracking-tight">
-          {isRegister ? "Mulai Ruang Tenangmu" : "Selamat Datang Kembali"}
+        <h2 className="font-[family-name:var(--font-fredoka)] text-3xl font-bold leading-tight tracking-tight">
+          {isRegister ? "Mulai Ruangmu Sendiri" : "Seneng Lihat Kamu Balik"}
         </h2>
-        <p className="mt-2.5 max-w-sm text-sm leading-relaxed opacity-90">
+        <p className="mt-2.5 max-w-sm text-sm font-medium leading-relaxed opacity-90">
           {isRegister
-            ? "Satu tempat ringan buat ngenalin emosi, atur tugas, fokus belajar, dan rawat keseharianmu pelan-pelan."
-            : "Nggak ada target yang menekan. Cek mood hari ini sebentar, lalu lanjutkan langkah kecilmu."}
+            ? "Satu tempat santai buat cek mood, atur tugas, timer fokus, catatan bebas, dan kelola habit harian."
+            : "Nggak ada target yang maksa. Cek mood sebentar, lalu lanjut pelan-pelan hari ini."}
         </p>
 
         <div className="mt-5">
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="inline-flex items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-5 py-3 text-sm font-semibold text-text-primary shadow-[3px_4px_0_rgba(15,32,51,0.24)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5"
+            className="kindy-pill-btn inline-flex items-center gap-2 bg-[#FEE88C] px-5 py-3 text-sm font-bold text-[#0F2033]"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
             <span>
               {isRegister
                 ? "Sudah punya akun? Masuk"
-                : "Belum punya akun? Daftar Akun"}
+                : "Belum punya akun? Daftar"}
             </span>
           </Link>
         </div>
       </div>
 
-      {/* Bottom Edge Speech Bubble with pointer tail + Peeking/Greeting 2D Monster */}
+      {/* Bottom Edge Speech Bubble + Peeking 2D Monster */}
       <div className="pointer-events-none relative z-10 flex w-full flex-col items-center">
         <div className="mb-3 flex w-full justify-end pr-8">
           <KindySpeechBubble align="right" className="max-w-[260px]">
-            <p className="text-xs font-semibold leading-snug text-text-primary">
+            <p className="text-xs font-bold leading-snug text-[#0F2033]">
               {isRegister
-                ? "Pelan-pelan bareng aku, nggak ada yang ngejar."
-                : "Haii! Seneng lihat kamu mampir lagi hari ini!"}
+                ? "Pelan-pelan aja bareng aku, nggak ada yang ngejar."
+                : "Haii! Gimana kabarmu hari ini?"}
             </p>
           </KindySpeechBubble>
         </div>

@@ -1,128 +1,94 @@
 # Kindy (`kindy-web`) — Canonical Design System (`docs/DESIGN.md`)
 
-> **Versi:** 3.1 (Soft Neo-Brutalism × 2D Waving Monster Remake)  
-> **Menggantikan:** `stitch-env/DESIGN.md` (v1.0) & root `DESIGN.md` (v2.0)  
-> **Selaras Dengan:** `docs/PRD.md`, `docs/CONTEXT.md`, `src/app/globals.css`, dan `src/app/layout.tsx`  
-> **Target:** Pelajar & Remaja (±13–22 tahun) · *Personal Life & Wellness Companion*  
-> **Bahasa UI:** Label navigasi utama istilah Inggris singkat (`Home`, `Calendar`, `Task`, `Focus`, `Notes`, `Wellness`, `Wallet`); seluruh isi, sapaan, form, dan afirmasi maskot menggunakan Bahasa Indonesia kasual yang hangat dan non-judgmental.
+> **Versi:** 4.0 (Playful Tactile Color-Block × Soft Neo-Brutalism — Selaras Landing Page `/`)  
+> **Menggantikan:** `docs/DESIGN.md` (v3.1)  
+> **Selaras Dengan:** Landing Page `/`, `src/app/globals.css`, `src/app/layout.tsx`, dan `docs/CONTEXT.md`  
+> **Target:** Pelajar & Remaja (±13–22 tahun) · *Teman Harian & Habit Companion yang Nyaman dan Seru*  
+> **Bahasa UI:** Label navigasi utama istilah Inggris singkat (`Home`, `Calendar`, `Task`, `Focus`, `Notes`, `Wellness`, `Wallet`); seluruh isi, sapaan, form, dan afirmasi maskot menggunakan Bahasa Indonesia kasual yang hangat, ceria, dan non-judgmental (*kamu / aku*).
 
 ---
 
 ## 1. Jiwa Produk & Aturan Non-Negotiable
 
-1. **Zero Guilt / Bebas Tekanan:** Dilarang menampilkan teks hukuman (*"terlambat!"*, *"streak putus!"*, *"gagal"*). Keterlambatan selalu memakai nada lembut (*"Masih bisa dilanjut pelan-pelan"*).
-2. **100% Privat & Anti-FOMO:** Tidak ada feed publik, leaderboard, likes, gacha card, atau AI chatbot di ruang catatan pribadi.
-3. **Validasi Dulu, Baru Tenangkan:** Saat emosi negatif dipilih di Check-In, maskot memvalidasi emosi (*facial mirroring*), lalu kembali menenangkan di `/home` dengan glow penenang.
+1. **Teman Harian yang Seru & Bebas Tekanan (*Zero-Guilt*):** Posisikan Kindy sebagai teman kebiasaan harian yang hidup, santai, dan bikin semangat—bukan aplikasi klinis/medis yang muram atau kaku. Dilarang menampilkan hukuman (*"terlambat!"*, *"streak putus!"*, *"gagal"*); pakai copy suportif seperti *"Aman meski bolong"*, *"Lanjut lagi kapan pun kamu siap"*.
+2. **100% Privat & Anti-FOMO:** Tidak ada feed publik, leaderboard, likes, iklan, atau AI chatbot/Prompt Ringan di ruang catatan (`Notes` murni catatan bebas + folder kustom + blur preview).
+3. **Validasi Dulu, Baru Tenangkan:** Saat emosi dipilih, `<MoodPeekMonster />` mencerminkan ekspresi & memvalidasi perasaan secara hangat, lalu menjaga suasana hati di beranda agar tetap suportif.
 4. **Aksesibilitas WCAG 2.1 Wajib:**
    - **1.4.1 Use of Color:** Warna mood/status tidak pernah berdiri sendiri; wajib disertai ikon dan label/aria-label.
    - **1.4.3 Contrast:** Kontras teks normal ≥ 4,5:1.
-   - **1.4.11 Non-Text Contrast:** Elemen interaktif wajib memiliki border tegas minimal 1px (`2px solid var(--border-ui)` di gaya Soft Neo-Brutalism, kontras ≥ 3,0:1), tidak hanya mengandalkan bayangan.
-   - **2.3.3 Motion:** Hormati `prefers-reduced-motion: reduce`; animasi hanya memakai properti compositor (`transform`, `opacity`).
+   - **1.4.11 Non-Text Contrast:** Elemen interaktif wajib memakai border tegas `2px` (`1.5px` pada pill kecil) dengan `#0F2033` (kontras ≥ 3,0:1), tidak hanya mengandalkan bayangan.
+   - **2.3.3 Motion:** Seluruh animasi (`motion/react`, `gsap`, `lenis`, `requestAnimationFrame`) wajib menghormati `prefers-reduced-motion: reduce`.
 
 ---
 
-## 2. Aturan Estetika: Soft Neo-Brutalism (Tactile, Airy & Playful)
+## 2. Bahasa Visual: Playful Tactile Color-Block × Soft Neo-Brutalism
 
-- **Porsi Visual 80 / 15 / 5:**
-  - ~80% kanvas netral tenang (`--bg-base` bertekstur dot-grid halus `22px` `.neo-dots` & `--bg-surface`)
-  - ~15% warna identitas brand (`#006BA0` / `#0F2033` di Light; `#64B8E8` di Dark Slate)
-  - ~5% aksen mood adaptif, badge, dan titik indikator kalender
-- **Border & Shadow Soft Neo-Brutalist:**
-  - Border tegas tapi hangat: `2px solid var(--border-ui)` (`#1F354D` Light / `#6E97B8` Dark Slate — kontras ≥ 3:1 sesuai WCAG 1.4.11, bukan hitam pekat `#000000`).
-  - Bayangan *hard offset* halus (`4px 5px 0px var(--neo-shadow)` untuk kartu, `3px 4px 0px var(--neo-shadow)` untuk tombol) dengan fisika tekan (`hover: translate(-1.5px, -1.5px)`, `active: translate(2px, 2px)`).
+Desain baru Kindy memadukan blok warna cerah-tenang yang terkurasi, kartu super membulat berborder crisp navy `#0F2033`, bayangan padat bawah (*solid tactile drop shadow*), serta karakter maskot 2D bantet yang ekspresif.
+
+- **Mode Utama — Light Mode Only (`kindy-light-lock` di area publik & Light-First di aplikasi):**
+  Seluruh pengalaman publik memakai latar terang yang hangat & hidup (tanpa toggle Dark Slate di Landing Page). Halaman dalam aplikasi mengikuti arah **Light-First** berbasis kanvas hangat `#FBF7F0` / `#F4F6F8` dan permukaan `#F8FAFC`. *(Token `.dark` Dark Slate `#121E2B` di `globals.css` dipertahankan sementara hanya sebagai warisan teknis untuk halaman lama yang belum di-redesign).*
+- **Border & Bayangan Taktil:**
+  - Border tegas hangat: `2px solid #0F2033` (`border-[1.5px]` pada pill kompak/sub-elemen), bukan hitam pekat `#000000`.
+  - Bayangan solid taktil di bawah: `shadow-[0_3px_0_#0F2033]` untuk tombol/pill, `shadow-[0_4px_0_#0F2033]`–`shadow-[0_6px_0_#0F2033]` untuk kartu & folder, dan `shadow-[0_22px_50px_-14px_rgba(15,32,51,0.45)]` untuk kartu panggung utama.
+  - Fisika tekan: `hover:-translate-y-0.5` dan `active:translate-y-0.5` / `active:scale-[0.97]`.
+- **Komponen Khas Kindy v4.0:**
+  - **Document Folder Cards (`StatDocumentFolder`):** Cangkang folder berwarna tegas (`#006BA0`, `#D99B00`, `#206B47`) dengan lembar kertas `#FFFDF8` mengintip di belakang, tab telinga kiri melengkung S-curve berisi ikon persegi, dan angka/judul besar langsung di permukaan flap pastel tanpa kotak bersarang di dalamnya (*no box-soup*).
+  - **Fan Cards (`LandingHero`):** Tumpukan 3 kartu perkenalan dengan titik poros bawah (`50% 100%`) yang mengipas terbuka otomatis atau saat di-hover dan memantul lembut saat diklik.
+  - **Cover-Flow Liquid Carousel (`LandingFeatureBento`):** Kartu aktif dikelilingi kartu samping bergaya dek koleksi (`scale: 0.86`, miring `±3.5°`) dengan navigasi tombol panah `←`/`→` (bebas swipe-hijack agar slider & swipe-row di dalam kartu aman) plus efek sapuan kilau likuid SVG (`feTurbulence` + `feDisplacementMap`).
+  - **Giant Mascot Dome (`#cerita` & Closing Footer):** Kubah lengkung lebar (`rounded-t-[50%_170px] sm:rounded-t-[50%_230px]`) menampilkan wajah raksasa Kindy (`tanduk kuning + mata oval + senyum ω`) dan floating pills yang bergerak lembut.
 - **Larangan Warna Keras:**
-  - **DILARANG** memakai latar putih murni `#FFFFFF` atau hitam pekat `#000000` / `#07040B`.
-  - **DILARANG** memakai gradien ungu–pink–biru atau latar neon lime penuh layar.
-  - **DILARANG** memakai merah terang (seperti `#CE3A2C` / `#EF4444`) untuk panel Register atau badge harian.
-  - **DILARANG** memakai *green-yellow* (kuning-kehijauan keruh).
+  - **DILARANG** memakai `#FFFFFF` murni, `#000000` / `#07040B` pekat, gradien ungu–pink–biru AI, neon lime, violet/indigo dominan, atau merah terang (`#EF4444` / `#CE3A2C`).
 
 ---
 
-## 3. Token Warna & Tipografi (`src/app/globals.css`)
+## 3. Palet Warna & Tipografi (`src/app/globals.css` & `src/app/layout.tsx`)
 
-### 3.1 Light Mode (Default)
-| Token | Nilai | Peran |
+### 3.1 Palet Utama & Color-Blocking (`Palet 1`)
+| Peran | Hex | Dipakai Untuk |
 | :--- | :--- | :--- |
-| `--bg-base` | `#F4F6F8` | Kanvas utama aplikasi + halftone dot-grid `22px` |
-| `--bg-surface` | `#F8FAFC` | Permukaan kartu `.bento-card`, sidebar, dock, modal |
-| `--bg-sunken` | `#E4ECF4` | Wadah cekung `.bento-sunken`, track progress, groove jam |
-| `--border-ui` | `#1F354D` | Border `2px` kartu & elemen interaktif (WCAG 1.4.11 ≥ 3:1) |
-| `--border-soft` | `rgba(15, 32, 51, 0.22)` | Divider & border elemen sekunder/non-interaktif |
-| `--text-primary` | `#0F2033` | Teks utama, outline maskot & tombol gelap |
-| `--text-secondary` | `#3C5269` | Teks sekunder, subjudul, metadata |
-| `--brand-primary` | `#006BA0` | Aksi utama, item navigasi aktif, ring fokus, latar logo |
-| `--brand-on-primary` | `#F8FAFC` | Teks di atas `--brand-primary` |
-| `--brand-pastel` | `#C6E8F8` | Highlight pastel, pill aktif |
-| `--accent-butter` | `#FEE88C` | Aksen hangat lembut (teks `--accent-butter-text: #805B00`) |
-| `--neo-shadow` | `rgba(15, 32, 51, 0.16)` | Bayangan *hard offset* utama (`--neo-shadow-strong: 0.22`) |
-| `--neo-dot` | `rgba(15, 32, 51, 0.085)` | Warna titik dot-grid latar |
+| **Warm Oat Cream** | `#FBF7F0` | Kanvas editorial hangat, latar pill lembut, base Landing Page |
+| **Crisp Surface / Off-White** | `#F8FAFC` | Kartu konten utama, speech bubble, input, pill kontrol |
+| **Neutral App Canvas / Sunken** | `#F4F6F8` / `#E4ECF4` | Kanvas dasar workspace dalam app / rel slider cekung |
+| **Primary Navy Ink & Border** | `#0F2033` | Teks utama, outline `2px`, shadow solid, latar gelap Wallet |
+| **Secondary Ink** | `#3C5269` | Teks deskripsi & metadata |
+| **Hero Sky Blue** | `#AEE2FA` / `#E4F5FE` | Latar Hero atas & kotak ilustrasi ringan |
+| **Ocean Cerulean** | `#006BA0` | Band Carousel, aksi primer, tombol fokus, cangkang folder fitur |
+| **Mascot Dome Sky** | `#8CCBF0` / `#C6E8F8` | Badan maskot Kindy, kubah raksasa, flap folder fitur, tag hidrasi |
+| **Butter Yellow** | `#FEE88C` (`#D99B00` back) | Intro curtain, band penutup, tanduk Kindy, CTA cerah, flap folder mood |
+| **Sage Mint** | `#C6E8D6` (`#206B47` ink/back) | Panel Register, Task/Habit selesai, folder Gratis, indikator aman |
+| **Warm Peach** | `#FED6B8` (`#94471E` ink) | Notes Bebas, Habit energik, highlight hangat |
+| **Muted Coral** | `#F6C6C6` (`#942929` ink) | Mood Marah, aksi Hapus (`SwipeNoteRow`), pengeluaran Wallet |
 
-### 3.2 Dark Slate Mode (`.dark`)
-| Token | Nilai | Peran |
+### 3.2 7 Mood Tokens (`src/lib/moods.ts` & `globals.css`)
+- `happy` (`#FEE88C` / `#805B00`), `calm` (`#C6E8D6` / `#206B47`), `energized` (`#FED6B8` / `#94471E`), `neutral` (`#E2E8F0` / `#334155`), `sad` (`#D6E2EE` / `#3B5B80`), `anxious` (`#E2D6EE` / `#5B4076`), `angry` (`#F6C6C6` / `#942929`).
+
+### 3.3 Sistem 5 Font (`src/app/layout.tsx`)
+| Token CSS | Font | Penggunaan |
 | :--- | :--- | :--- |
-| `--bg-base` | `#121E2B` | Kanvas gelap utama (*Dark Slate*, bukan hitam pekat) |
-| `--bg-surface` | `#17293B` | Permukaan kartu & navigasi |
-| `--bg-sunken` | `#0F2033` | Wadah cekung & groove |
-| `--border-ui` | `#6E97B8` | Border `2px` elemen interaktif |
-| `--border-soft` | `rgba(160, 184, 203, 0.28)` | Divider & border kartu sekunder |
-| `--text-primary` | `#E8EEF4` | Teks utama |
-| `--text-secondary` | `#A0B8CB` | Teks sekunder |
-| `--brand-primary` | `#64B8E8` | Aksi utama & navigasi aktif |
-| `--brand-on-primary` | `#0F2033` | Teks di atas `--brand-primary` |
-| `--neo-shadow` | `rgba(5, 11, 18, 0.62)` | Bayangan *hard offset* mode gelap |
-| `--neo-dot` | `rgba(160, 184, 203, 0.11)` | Warna titik dot-grid mode gelap |
-
-### 3.3 Panel Auth, Semantik Wallet & 7 Mood Tokens
-- **Auth Split Panels:** Login (`--auth-login-panel: #006BA0`, teks `#F8FAFC`) · Register (`--auth-register-panel: #C6E8D6` Sage Mint tenang, teks `#0F2033`).
-- **Wallet Semantic:** Income (`#206B47` / dark `#9CD4B8`), Expense (`#942929` / dark `#F6C6C6`), Transfer (`#006BA0` / dark `#8CCBF0`).
-- **7 Mood Tokens (`happy`, `calm`, `energized`, `neutral`, `sad`, `anxious`, `angry`):**
-  - `happy` (`#FEE88C` / `#805B00`), `calm` (`#C6E8D6` / `#206B47`), `energized` (`#FED6B8` / `#94471E`), `neutral` (`#E2E8F0` / `#334155`), `sad` (`#D6E2EE` / `#3B5B80`), `anxious` (`#E2D6EE` / `#5B4076`), `angry` (`#F6C6C6` / `#942929`).
-  - Pada mood negatif (`sad`, `anxious`, `angry`), *ambient glow* Beranda bergeser ke nada penenang (`#C6E8F8` / `#C6E8D6`).
-
-### 3.4 Tipografi & Elevasi Soft Neo-Brutalism
-- **UI & Display:** `Plus Jakarta Sans` (`--font-jakarta`)
-- **Angka & Timer:** `JetBrains Mono` (`--font-jetbrains-mono`) wajib `tabular-nums` untuk jam timer, tanggal kalender, slot OTP, counter FAQ, dan nominal Rupiah Wallet.
-- **Tactile Offset Shadows:**
-  - `.bento-card` / `--shadow-neu-up`: `border: 2px solid var(--border-ui); box-shadow: 4px 5px 0px var(--neo-shadow);`
-  - `.bento-sunken` / `--shadow-neu-down`: `border: 1.5px solid var(--border-ui); box-shadow: inset 2px 2px 0px rgba(15, 32, 51, 0.12);`
-  - `.bento-interactive`: border `2px solid var(--border-ui)`, shadow `3px 4px 0px var(--neo-shadow)`, terangkat `(-1.5px, -1.5px)` saat hover, dan turun `(2px, 2px)` saat ditekan (`active`).
+| `--font-titan` | **Titan One** (`400`) | Headline besar hero/section, judul fitur carousel, angka & judul folder besar, kata outline `.kindy-outline-word` |
+| `--font-fredoka` | **Fredoka** (`500`–`700`) | Judul di dalam kartu, nama widget, subjudul FAQ |
+| `--font-jakarta` | **Plus Jakarta Sans** (`400`–`800`) | Seluruh UI, tombol, form, pill navigasi, paragraf bacaan |
+| `--font-caveat` (`--font-hand`) | **Caveat** (`500`–`700`) | *Eyebrow whisper* kasual-hangat (*"kenalin kindy"*, catatan tangan) |
+| `--font-jetbrains-mono` | **JetBrains Mono** | Wajib `tabular-nums` untuk timer fokus, `1/7`, `01/07`, tanggal, kode OTP, dan nominal Rupiah |
 
 ---
 
-## 4. Sistem Maskot & Logo 2D (`Friendly Little Monster`)
+## 4. Sistem Maskot & Micro-Interaction Komponen
 
-- **Logo Resmi 2D (`public/images/kindy-logo.svg` & `KindyLogo` / `KindyBrandMark`):**
-  Monster biru 2D datar ber-outline `#0F2033` dalam pose **melambai menyapa** (badan `#8CCBF0`, jambul `M` di puncak kepala, ombak poni & perut `#C6E8F8`, 2 tanduk `#FEE88C`, tangan kiri terangkat + 2 garis gerak melengkung `#C6E8F8`, alis melengkung ramah, mata oval `#0F2033` + titik kilau, pipi lembut, senyum `ω`) di dalam lingkaran biru `#006BA0` + wordmark lowercase `kindy` (`Plus Jakarta Sans`).
-- **Aturan Area Publik & Auth:**
-  Landing Page (`/`) dan seluruh halaman Auth (`/login`, `/register`, `/verify-otp`, `/forgot-password`) **wajib memakai ilustrasi monster 2D SVG** (`KindyLogo`, `<MoodPeekMonster />`, `<KindySpeechBubble />`, `PloppBackdropShapes`) — tidak memakai gambar 3D `.webp`.
-- **Aset Statis Dalam Aplikasi (`public/mascot/monster/`):** `hero.webp`, `wave.webp`, `peek.webp`, `comfort.webp`, `celebrate.webp` (dibungkus `<Mascot />`) dipakai di ruang terautentikasi (`/home`, onboarding, banner afirmasi).
-- **Komponen SVG Interaktif (`<MoodPeekMonster />` & `<KindySpeechBubble />`):**
-  - Mendukung 7 warna/ekspresi mood, mode `outlined`, `ledgePaws`, serta pose `waving` (`waveArcColor="#006BA0"` di latar pastel terang, `#C6E8F8` di panel biru `#006BA0`).
-  - `<KindySpeechBubble />` menyediakan bubble chat berbingkai `2px` `--border-ui` dengan ekor panah menunjuk ke kepala Kindy.
+- **Maskot 2D Utama (`<MoodPeekMonster />` & `<KindyBrandMark />`):**
+  Monster mochi bantet berwarna biru langit (`#8CCBF0`), perut & jambul `M` `#C6E8F8`, dua tanduk `#FEE88C`, outline `#0F2033`, tersedia mode `outlined`, `waving` (`waveArcColor`), `cheering`, `sitting`, `ledgePaws`, dan `glanceX`. Wajib dipakai di area publik, Auth, serta diperluas ke dalam workspace aplikasi agar konsisten dari depan sampai dalam.
+- **Pola Komponen Interaktif Standar (Sudah Teruji di `/` dan App):**
+  1. **Wellness Botol Minum (`WaterBottleGraphic`):** Siluet botol Kindy diisi simulasi fisika cairan 1D (*slosh*, meniskus, gelembung naik via `requestAnimationFrame`), mendukung tap `+1` maupun drag vertikal/keyboard.
+  2. **Wellness Activity Rings (`ActivityRingsCard`):** Cincin progres SVG konsentris ala *Apple Activity Card* (`#006BA0`, `#18864D`, `#D97706`) yang merespons progres hidrasi, makan, tidur, dan gerak.
+  3. **Wallet Ring (`SpendingRingCard`):** Cincin segmen berpegas redaman (*KokonutUI Spending Ring*) yang bisa diputar dengan pointer/keyboard + tetap mematuhi `hideAmounts` (`Rp ••••••`).
+  4. **Notes Swipe Row (`SwipeNoteRow`):** Baris catatan geser kiri untuk `Sematkan` / `Hapus` dan geser kanan untuk cepat `Edit` (*ReactBits SwipeRow*), tetap menyediakan tombol klik untuk desktop.
+  5. **Mood Slider (`LandingFeatureBento`):** Track pill sejajar 1:1 dengan 7 ikon di bawahnya (`px-[7.1428%]` stop grid), thumb pegas berisi ikon aktif, dan gelombang `clip-path` berlapis (*layered ripples*) tanpa remount SVG maskot.
 
 ---
 
-## 5. Arsitektur Halaman, Navigasi & Komponen Kunci
+## 5. Peta Arsitektur Halaman & Arah Penyelarasan Internal App
 
-### 5.1 Landing Page (`/`) — Alur Urutan Resmi
-1. **Floating Navbar (`LandingNavbar`):** Logo 2D `kindy`, tautan (`Tentang`, `Demonstrasi`, `Privasi`, `FAQ`), toggle tema Light/Dark Slate, dan tombol `Masuk` + `Mulai Gratis` (atau `Buka Home`).
-2. **Plopp Hero (`LandingHero`):** Kartu utama Soft Neo-Brutalist berisi badge privasi, headline *"Satu ruang tenang buat nemenin keseharianmu."*, CTA, dan maskot biru 2D melambai berukuran besar (`~345px` desktop) yang nongol langsung dari tepi bawah card utama + `KindySpeechBubble` (tanpa kotak mood tester di Hero).
-3. **Profil & Cara Kerja (`LandingAboutSections`):** 3 langkah ritme 30–90 detik (`#cara-kerja`) dan 3 Prinsip Aman (`#privasi`: `100% Privat`, `Zero-Guilt`, `Tanpa Diagnosis`).
-4. **Demonstrasi Fitur Interaktif (`LandingFeatureBento` `#fitur`):** 6 kartu demo client-only — Mood Check-In 7 Emosi + preview kalender 7 hari WCAG 1.4.1, Focus Timer dial mini, Task checklist, Wellness Botol Air SVG, **Notes Pribadi** (murni catatan + blur preview, tanpa prompt), dan Wallet Pribadi (2 kantong + privacy eye toggle).
-5. **Panel Register Penutup (`LandingClosingAndFaq`):** Panel ajakan daftar gaya Plopp dengan monster biru 2D melambai + bubble *"Aku tungguin di dalam ya!"*.
-6. **Master–Detail FAQ (`#faq`) & Bento Footer:**
-   - **Desktop:** 2 kolom (daftar pertanyaan di kiri dengan highlight + panah `→`, kartu jawaban di kanan dengan metadata kategori/tanggal + widget 1-klik **"Apakah jawaban ini membantu?"** `Ya` / `Tidak` tanpa profil developer, mencatat agregat anonim ke `POST /api/faq-feedback`).
-   - **Mobile:** Accordion ringkas dengan widget feedback yang sama.
-   - **Footer:** Bento card 3 kolom (Ringkasan brand + badge, tautan Jelajahi, aksi akun, & copyright).
-
-### 5.2 Auth Flow (`/login`, `/register`, `/verify-otp`, `/forgot-password`)
-- Wrapper terpadu (`AuthSplitShell` untuk Login/Register, `AuthFlowShell` untuk OTP/Lupa Password) dengan `"← Kembali ke Beranda"` menyatu di kartu, tombol switch bersih tanpa glow kabur, panel sage `/register` bersih tanpa trust chips tambahan, indikator syarat password inline, Google OAuth border `2px` konsisten, `CodeSlots` 6 kotak `tabular-nums`, dan step indicator 2 tahap pada reset password.
-
-### 5.3 Ruang Dalam Aplikasi (`AppShell`)
-- **Desktop (`≥ lg`):** Collapsible Left Sidebar (`240px` ↔ `72px`): `Home` · `Calendar`, `Task`, `Focus`, `Notes` · `Wellness`, `Wallet` · `Account Settings`.
-- **Mobile (`< lg`):** Floating Dock 5 slot lega (`Home`, `Task`, `Focus`, `Notes`, `Menu`) + Neo-Bento Bottom Sheet (`Calendar`, `Wellness`, `Wallet`, `Account Settings`).
-- **Pola Komponen Utama:**
-  - **Focus Session:** Concentric Soft Neo-Brutalist Clock Dial, Dedicated Web Worker (`250ms`), timer lintas rute (`FocusTimerProvider`), draggable Floating Pill (`FocusFloatingPill` mode Standar & Mini, tampil juga di `/focus`), Document/Canvas PiP full-bleed (`FocusPipProvider`), Screen Wake Lock, chime Web Audio, dan auto-transition istirahat.
-  - **Notes (`/notes`):** Murni catatan bebas privat + folder kustom + pin + search + toggle sembunyikan cuplikan (tanpa Prompt Ringan dan tanpa upload PDF/scan).
-  - **Wellness (`/wellness`):** Botol air SVG animasi klik-untuk-minum (`WaterBottleGraphic`), 4 habit harian + kustom + pengingat lembut.
-  - **Wallet (`/wallet`):** Buku besar `BIGINT`, 4 kantong tabungan default, transfer internal dikecualikan dari laporan bulanan, dan privacy eye toggle (`Rp ••••••`).
+- **Landing Page (`/`):** Sudah menggunakan **v4.0 penuh** (Intro Curtain terpusat melambai + `INTRO_HOLD_MS` → Navbar menyusut ke logo tengah saat scroll → Hero Fan Cards `01–03` + oversized interactive chips → Cover-Flow Liquid Carousel 7 fitur → Chunky Sky-Blue Dome + floating pills → Editorial `ENTENG` + 3 `StatDocumentFolder` → Master–Detail FAQ + `/api/faq-feedback` → Giant Butter Smile Dome Footer + morphing `"Kembali ke atas ↑"` pill, ditenagai `Lenis` + `GSAP ScrollTrigger`).
+- **Auth Flow (`/login`, `/register`, `/verify-otp`, `/forgot-password`) & Ruang Dalam App (`AppShell`: `/home`, `/onboarding`, `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings`):**
+  - Rute `/wellness`, `/wallet`, dan `/notes` sudah memakai komponen interaktif baru (`WaterBottleGraphic` slosh, `ActivityRingsCard`, `SpendingRingCard`, `SwipeNoteRow`).
+  - Tahap berikutnya: menyelaraskan tampilan permukaan, header, warna *color-block* `#FBF7F0`/`#AEE2FA`/`#FEE88C`/`#C6E8D6`, tipografi `Fredoka` + `Titan One` aksen, dan maskot `<MoodPeekMonster />` di halaman-halaman dalam aplikasi agar 100% senada dengan `/`!

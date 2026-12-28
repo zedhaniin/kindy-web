@@ -12,15 +12,11 @@ import {
   Download,
   Loader2,
   LogOut,
-  Monitor,
-  Moon,
   Shield,
-  Sun,
   Trash2,
   Unlink,
   X,
 } from "lucide-react";
-import { useTheme } from "@/components/theme/ThemeProvider";
 import type { ThemePreference } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -115,7 +111,6 @@ export function SettingsView({
   gcalCallbackStatus: string | null;
 }) {
   const router = useRouter();
-  const { setTheme } = useTheme();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [fullName, setFullName] = useState(initialUser.fullName);
@@ -123,7 +118,6 @@ export function SettingsView({
   const [petNickname, setPetNickname] = useState(initialUser.petNickname);
   const [avatarUrl, setAvatarUrl] = useState(initialUser.avatarUrl);
   const [timezone, setTimezone] = useState(initialUser.timezone);
-  const [themePref, setThemePref] = useState<ThemePreference>(initialUser.theme);
   const [dailyWaterTarget, setDailyWaterTarget] = useState(
     initialUser.dailyWaterTarget
   );
@@ -215,7 +209,7 @@ export function SettingsView({
           username,
           petNickname,
           timezone,
-          theme: themePref,
+          theme: "light",
           dailyWaterTarget,
           hideNotesPreview,
           hideWalletAmounts,
@@ -226,7 +220,6 @@ export function SettingsView({
         setError(data.message || "Gagal menyimpan pengaturan.");
         return;
       }
-      setTheme(themePref);
       setNotice("Pengaturan tersimpan dengan aman!");
       router.refresh();
     } catch {
@@ -290,16 +283,6 @@ export function SettingsView({
       setUploadingAvatar(false);
       if (fileInputRef.current) fileInputRef.current.value = "";
     }
-  }
-
-  async function handleThemeClick(next: ThemePreference) {
-    setThemePref(next);
-    setTheme(next);
-    await fetch("/api/settings", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ theme: next }),
-    }).catch(() => {});
   }
 
   async function handleRepeatTour() {
@@ -503,41 +486,6 @@ export function SettingsView({
                 <option value={timezone}>{timezone}</option>
               )}
             </select>
-          </div>
-        </div>
-
-        {/* Theme Switcher */}
-        <div>
-          <p className="mb-2 text-xs font-semibold text-text-secondary">
-            Tema Tampilan
-          </p>
-          <div className="grid grid-cols-3 gap-2.5">
-            {(
-              [
-                { id: "light", label: "Terang", icon: Sun },
-                { id: "dark", label: "Dark Slate", icon: Moon },
-                { id: "system", label: "Ikuti Sistem", icon: Monitor },
-              ] as const
-            ).map((item) => {
-              const Icon = item.icon;
-              const active = themePref === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => void handleThemeClick(item.id)}
-                  className={cn(
-                    "flex cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-xs font-semibold transition-all",
-                    active
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)] text-text-primary"
-                      : "border-[var(--border-ui)] bg-bg-surface text-text-secondary hover:text-text-primary"
-                  )}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.label}</span>
-                </button>
-              );
-            })}
           </div>
         </div>
 

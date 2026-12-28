@@ -73,11 +73,11 @@ export function LoginForm({
   return (
     <div className="bg-bg-surface">
       <div className="mb-5">
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
           Masuk
         </h1>
-        <p className="mt-1.5 text-sm text-text-secondary">
-          Masuk ke ruang tenang Kindy kamu.
+        <p className="mt-1 text-sm text-[#3C5269]">
+          Masuk dulu biar semua catatan &amp; streak kamu tersimpan aman.
         </p>
       </div>
 
@@ -107,7 +107,7 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="min-h-[46px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-3 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+            className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
           />
         </div>
 
@@ -127,7 +127,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password"
-              className="min-h-[46px] w-full rounded-2xl border-2 border-[var(--border-ui)] bg-bg-surface px-4 py-3 pr-11 text-sm leading-normal text-text-primary shadow-[2px_3px_0_var(--neo-shadow)] placeholder:text-text-secondary/65 focus:border-[var(--brand-primary)] focus:outline-none"
+              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 pr-11 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
             />
             <button
               type="button"
@@ -167,7 +167,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={loading}
-          className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+          className="kindy-pill-btn mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3.5 text-sm font-bold text-[#FEE88C] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{loading ? "Memproses..." : "Masuk"}</span>
@@ -183,7 +183,7 @@ export function LoginForm({
       {googleEnabled ? (
         <a
           href="/api/auth/google"
-          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-2xl border border-[var(--border-ui)] px-4 py-3 text-sm font-semibold text-text-primary"
+          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-3 text-sm font-bold text-[#0F2033]"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path

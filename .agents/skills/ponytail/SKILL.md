@@ -9,8 +9,8 @@ description: >-
 ---
 
 > **Project Override (Kindy / `kindy-web`):**
-> 1. **Design System Precedence:** Selalu patuhi `docs/DESIGN.md` (v3.1 Soft Neo-Brutalism), `docs/CONTEXT.md`, dan `.agents/skills/kindy-anti-slop-ui/SKILL.md`. Jangan timpa kanvas Light `#F4F6F8` / Dark Slate `#121E2B` dengan `#FFFFFF`, `#000000`, gradien ungu–pink–biru, merah terang `#EF4444`/`#CE3A2C`, atau default flat/glassmorphic.
-> 2. **Stitch Handoff Rule:** Saat menerjemahkan desain Stitch, jaga perubahan sekecil dan sebersih mungkin ke komponen React asli di `src/components/*` memakai CSS variables dari `src/app/globals.css` (`2px solid var(--border-ui)`, `4px 5px 0px` / `3px 4px 0px` shadows) serta `<MoodPeekMonster />` 2D SVG (bukan gambar hasil generate Stitch atau `.webp` di halaman publik/Auth).
+> 1. **Design System Precedence:** Selalu patuhi `docs/DESIGN.md` (v4.0 Playful Tactile Color-Block × Soft Neo-Brutalism, Light-first `#FBF7F0`/`#F8FAFC`, `#AEE2FA`/`#006BA0`/`#FEE88C`/`#C6E8D6`/`#FED6B8`, `2px solid #0F2033`, shadow `0 4px 0 #0F2033`), `docs/CONTEXT.md`, dan `.agents/skills/kindy-anti-slop-ui/SKILL.md`. Jangan timpa dengan `#FFFFFF`, `#000000`, gradien ungu–pink–biru, merah terang `#EF4444`/`#CE3A2C`, atau flat/glassmorphic generik.
+> 2. **Reuse & Stitch Handoff Rule:** Saat menerjemahkan desain Stitch atau merombak fitur dalam app, jaga perubahan sekecil dan sebersih mungkin memakai komponen reusable Kindy (`WaterBottleGraphic`, `ActivityRingsCard`, `SpendingRingCard`, `SwipeNoteRow`, `<MoodPeekMonster />` 2D SVG, `<KindySpeechBubble />`) serta token font `Titan One`, `Fredoka`, `Plus Jakarta Sans`, `Caveat`, dan `JetBrains Mono`.
 > 3. **Copywriting Bahasa Indonesia:** Pertahankan label navigasi singkat Inggris (`Home`, `Calendar`, `Task`, `Focus`, `Notes`, `Wellness`, `Wallet`) dan seluruh copy, empty state, serta speech bubble maskot dalam Bahasa Indonesia kasual-hangat (*kamu/aku*, *zero-guilt*).
 
 ---

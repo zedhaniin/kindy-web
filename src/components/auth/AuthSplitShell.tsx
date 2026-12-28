@@ -17,33 +17,36 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
     <div className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-x-hidden bg-bg-base text-text-primary antialiased lg:justify-center lg:px-6 lg:py-8">
       <PloppBackdropShapes variant="canvas" />
 
-      {/* Mobile Header (Plopp-style calm top canvas) */}
+      {/* Mobile Header */}
       <header className="flex w-full max-w-md items-center justify-between gap-2 px-5 pt-5 pb-2 lg:hidden">
-        <Link href="/" className="inline-flex items-center">
+        <Link
+          href="/"
+          className="inline-flex items-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-3 py-1 shadow-[0_3px_0_#0F2033]"
+        >
           <KindyLogo size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="inline-flex items-center gap-1 rounded-full border border-[var(--border-ui)] bg-bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary"
+            className="bento-interactive inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0F2033]"
           >
             <ArrowLeft className="h-3 w-3" />
             <span>Beranda</span>
           </Link>
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="rounded-full border border-[var(--border-ui)] bg-bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary shadow-[var(--shadow-neu-up)]"
+            className="bento-interactive rounded-full bg-[#FEE88C] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
           >
-            {isRegister ? "Masuk" : "Daftar Akun"}
+            {isRegister ? "Masuk" : "Daftar"}
           </Link>
         </div>
       </header>
 
       {/* Desktop Split-Card Container / Mobile Form Body */}
-      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[28px] lg:border-2 lg:border-[var(--border-ui)] lg:bg-bg-surface lg:p-0 lg:shadow-[5px_6px_0_var(--neo-shadow)]">
+      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[32px] lg:border-2 lg:border-[#0F2033] lg:bg-[#F8FAFC] lg:p-0 lg:shadow-[0_6px_0_#0F2033]">
         {/* Form Column */}
         <div
-          className={`relative z-10 w-full rounded-3xl border-2 border-[var(--border-ui)] bg-bg-surface p-6 shadow-[var(--shadow-neu-up)] lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:px-11 lg:py-9 lg:shadow-none lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 w-full rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_6px_0_#0F2033] lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:px-11 lg:py-9 lg:shadow-none lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isRegister ? "lg:translate-x-0" : "lg:translate-x-full"
           }`}
         >

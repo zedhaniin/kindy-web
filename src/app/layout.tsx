@@ -49,9 +49,8 @@ export const metadata: Metadata = {
 const THEME_INIT_SCRIPT = `
 (function() {
   try {
-    var pref = localStorage.getItem('kindy_theme_pref') || 'light';
-    var isDark = pref === 'dark' || (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
-    if (isDark) document.documentElement.classList.add('dark');
+    document.documentElement.classList.remove('dark');
+    localStorage.setItem('kindy_theme_pref', 'light');
   } catch (e) {}
 })();
 `;

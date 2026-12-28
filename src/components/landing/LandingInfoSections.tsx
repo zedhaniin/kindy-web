@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
@@ -15,6 +15,7 @@ import {
   ThumbsUp,
   Timer,
 } from "lucide-react";
+import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
 import type { MoodType } from "@/db/schema";
 import { FAQ_ITEMS, type FaqItem } from "@/lib/faq-data";
 import { MOOD_MAP } from "@/lib/moods";
@@ -65,75 +66,6 @@ function FaqHelpfulBar({
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-/** Clean Folder / Document-tab stat card matching Kindy's Soft Neo-Brutalism craft */
-function StatDocumentFolder({
-  backHex,
-  flapHex,
-  icon,
-  tiltClass,
-  children,
-}: {
-  backHex: string;
-  flapHex: string;
-  icon: ReactNode;
-  tiltClass?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div
-      style={{ backgroundColor: backHex }}
-      className={cn(
-        "flex flex-col rounded-[28px] border-2 border-[#0F2033] p-2.5 shadow-[0_6px_0_#0F2033] transition-transform",
-        tiltClass
-      )}
-    >
-      {/* Clean Peeking Inner Paper Sheet */}
-      <div
-        aria-hidden="true"
-        className="mx-1.5 -mb-11 h-14 rounded-t-[16px] border-2 border-b-0 border-[#0F2033] bg-[#FFFDF8]"
-      />
-
-      {/* Stepped Folder Tab Ear + Smooth Seamless S-Curve Connector */}
-      <div className="relative z-20 -mb-[4px] flex items-end">
-        <div
-          style={{ backgroundColor: flapHex }}
-          className="flex h-[46px] w-[74px] items-center justify-center rounded-tl-[20px] border-t-2 border-l-2 border-[#0F2033] pt-0.5 pb-[2px]"
-        >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] shadow-[0_2px_0_#0F2033]">
-            {icon}
-          </span>
-        </div>
-
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 36 46"
-          className="-ml-[1px] h-[46px] w-9 shrink-0 overflow-visible"
-        >
-          <path
-            d="M 0 1 C 14 1, 20 43, 36 43 L 36 46 L 0 46 Z"
-            fill={flapHex}
-          />
-          <path
-            d="M 0 1 C 14 1, 20 43, 36 43"
-            fill="none"
-            stroke="#0F2033"
-            strokeWidth="2"
-            strokeLinecap="round"
-          />
-        </svg>
-      </div>
-
-      {/* Front Folder Pocket */}
-      <div
-        style={{ backgroundColor: flapHex }}
-        className="relative z-10 flex flex-1 flex-col justify-end rounded-b-[20px] rounded-tr-[20px] border-2 border-[#0F2033] px-5 pt-4 pb-5"
-      >
-        {children}
-      </div>
     </div>
   );
 }
@@ -327,7 +259,7 @@ export function LandingClosingAndFaq({
             data-gsap-stats-strip
             className="grid grid-cols-1 gap-5 md:grid-cols-3"
           >
-            <StatDocumentFolder
+            <DocumentFolderCard
               backHex="#006BA0"
               flapHex="#C6E8F8"
               tiltClass="md:-rotate-1 md:hover:rotate-0"
@@ -342,9 +274,9 @@ export function LandingClosingAndFaq({
                 </span>{" "}
                 Fitur
               </p>
-            </StatDocumentFolder>
+            </DocumentFolderCard>
 
-            <StatDocumentFolder
+            <DocumentFolderCard
               backHex="#D99B00"
               flapHex="#FEE88C"
               icon={<Smile aria-hidden="true" className="h-4 w-4 text-[#B45309]" />}
@@ -358,9 +290,9 @@ export function LandingClosingAndFaq({
                 </span>{" "}
                 Mood
               </p>
-            </StatDocumentFolder>
+            </DocumentFolderCard>
 
-            <StatDocumentFolder
+            <DocumentFolderCard
               backHex="#206B47"
               flapHex="#C6E8D6"
               tiltClass="md:rotate-1 md:hover:rotate-0"
@@ -372,7 +304,7 @@ export function LandingClosingAndFaq({
               <p className="mt-1 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#206B47] sm:text-4xl">
                 Gratis
               </p>
-            </StatDocumentFolder>
+            </DocumentFolderCard>
           </div>
 
           {/* Master-Detail FAQ Section (#faq) */}

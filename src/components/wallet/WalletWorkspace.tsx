@@ -16,6 +16,10 @@ import {
 } from "lucide-react";
 import type { WalletTxType } from "@/db/schema";
 import {
+  SpendingRingCard,
+  type KindySpendingCategory,
+} from "@/components/wallet/SpendingRingCard";
+import {
   WALLET_CATEGORIES,
   type WalletPocketDto,
   type WalletTransactionDto,
@@ -209,6 +213,45 @@ export function WalletWorkspace({
       : state.transactions.filter((t) => t.type === txFilter);
 
   const pocketNameById = new Map(state.pockets.map((p) => [p.id, p.name]));
+
+  const RING_PALETTE = [
+    "#006BA0",
+    "#18864D",
+    "#D97706",
+    "#C96A32",
+    "#3889BE",
+    "#5B738C",
+  ];
+
+  const monthExpenses = state.transactions.filter(
+    (t) => t.type === "expense" && t.localDate.startsWith(state.monthPrefix)
+  );
+
+  const expenseMap = new Map<string, number>();
+  for (const tx of monthExpenses) {
+    expenseMap.set(tx.category, (expenseMap.get(tx.category) ?? 0) + tx.amountIdr);
+  }
+
+  const spendingCategories: KindySpendingCategory[] =
+    expenseMap.size > 0
+      ? Array.from(expenseMap.entries())
+          .sort((a, b) => b[1] - a[1])
+          .map(([catName, amt], idx) => ({
+            id: catName,
+            name: catName,
+            amount: amt,
+            color: RING_PALETTE[idx % RING_PALETTE.length],
+          }))
+      : state.pockets
+          .filter((p) => p.balanceIdr > 0)
+          .map((p, idx) => ({
+            id: p.id,
+            name: p.name,
+            amount: p.balanceIdr,
+            color: RING_PALETTE[idx % RING_PALETTE.length],
+          }));
+
+  const showingExpenseRing = expenseMap.size > 0;
 
   return (
     <div className="space-y-5">
@@ -586,8 +629,28 @@ export function WalletWorkspace({
         </div>
       </section>
 
-      {/* Transactions Ledger */}
-      <section className="bento-card space-y-4 rounded-3xl p-5">
+      {/* Spending Ring Activity + Transactions Ledger */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <SpendingRingCard
+            title={
+              showingExpenseRing
+                ? `Aktivitas Pengeluaran (${state.monthPrefix})`
+                : "Sebaran Saldo Kantong"
+            }
+            subtitle={
+              showingExpenseRing
+                ? "Putar cincin atau pilih kategori untuk cek porsi pengeluaranmu."
+                : "Belum ada pengeluaran bulan ini—menampilkan porsi saldo tiap kantong."
+            }
+            categories={spendingCategories}
+            hideAmounts={hideAmounts}
+            className="h-full"
+          />
+        </div>
+
+        {/* Transactions Ledger */}
+        <section className="bento-card space-y-4 rounded-3xl p-5 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="text-base font-bold text-text-primary">
             Riwayat Transaksi
@@ -696,7 +759,8 @@ export function WalletWorkspace({
             })}
           </ul>
         )}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

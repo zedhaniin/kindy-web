@@ -1,89 +1,79 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Moon, Sun } from "lucide-react";
-import { KindyLogo } from "@/components/brand/KindyBrandMark";
-import { useTheme } from "@/components/theme/ThemeProvider";
+import { ArrowRight } from "lucide-react";
+import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
 
 export function LandingNavbar({ isLoggedIn }: { isLoggedIn: boolean }) {
-  const { resolvedTheme, setTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setMounted(true), 0);
-    return () => window.clearTimeout(t);
-  }, []);
-
-  const isDark = mounted && resolvedTheme === "dark";
-
   return (
-    <div className="sticky top-0 z-30 -mx-4 bg-[var(--bg-base)]/85 px-4 pt-3 pb-3 backdrop-blur-sm sm:-mx-8 sm:px-8 sm:pt-4 sm:pb-3.5">
-      <header className="bento-card mx-auto flex max-w-5xl items-center justify-between gap-3 rounded-2xl px-4 py-2.5 sm:px-5 sm:py-3">
-        <Link href="/" className="inline-flex shrink-0 items-center">
-          <KindyLogo size="sm" />
-        </Link>
-
-        <nav
-          aria-label="Navigasi landing"
-          className="hidden items-center gap-6 text-xs font-semibold text-text-secondary md:flex"
-        >
-          <a
-            href="#cara-kerja"
-            className="transition-colors hover:text-text-primary"
-          >
-            Tentang
-          </a>
-          <a href="#fitur" className="transition-colors hover:text-text-primary">
-            Demonstrasi
-          </a>
-          <a
-            href="#privasi"
-            className="transition-colors hover:text-text-primary"
-          >
-            Privasi
-          </a>
-          <a href="#faq" className="transition-colors hover:text-text-primary">
-            FAQ
-          </a>
-        </nav>
-
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setTheme(isDark ? "light" : "dark")}
-            aria-label={isDark ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
-            title={isDark ? "Mode Terang" : "Mode Dark Slate"}
-            className="bento-interactive inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-text-primary"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-
-          {isLoggedIn ? (
-            <Link
-              href="/home"
-              className="rounded-xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-4 py-2 text-xs font-semibold text-[#F8FAFC] shadow-[2px_3px_0_var(--neo-shadow)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+    <>
+      {/* Minimalist Floating Top Pills (Video style: left pills, center icon, right pills) */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-4 pt-3.5 sm:px-8 sm:pt-4">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2">
+          {/* Left Floating Pills */}
+          <nav aria-label="Tautan info" className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+            <a
+              href="#faq"
+              className="rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
             >
-              Buka Home
-            </Link>
-          ) : (
-            <>
+              FAQ
+            </a>
+            <a
+              href="#cerita"
+              className="hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:inline-flex sm:px-4"
+            >
+              TENTANG
+            </a>
+          </nav>
+
+          {/* Center Floating Brand Mark */}
+          <a
+            href="#top"
+            aria-label="Kindy — Kembali ke atas"
+            className="pointer-events-auto inline-flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] shadow-[0_6px_18px_-6px_rgba(15,32,51,0.22)] transition-transform hover:scale-105 active:scale-[0.95] sm:h-11 sm:w-11"
+          >
+            <KindyBrandMark size="sm" showWordmark={false} />
+          </a>
+
+          {/* Right Auth Pills (Light Mode Only on /) */}
+          <div className="pointer-events-auto flex items-center gap-1.5 sm:gap-2">
+            {isLoggedIn ? (
               <Link
-                href="/login"
-                className="bento-interactive rounded-xl px-3.5 py-2 text-xs font-semibold text-text-primary sm:px-4"
+                href="/home"
+                className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
               >
-                Masuk
+                BUKA HOME
               </Link>
-              <Link
-                href="/register"
-                className="rounded-xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-3.5 py-2 text-xs font-semibold text-[#F8FAFC] shadow-[2px_3px_0_var(--neo-shadow)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 sm:px-4 dark:bg-[#64B8E8] dark:text-[#0F2033]"
-              >
-                Mulai Gratis
-              </Link>
-            </>
-          )}
+            ) : (
+              <>
+                <Link
+                  href="/login"
+                  className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+                >
+                  MASUK
+                </Link>
+                <Link
+                  href="/register"
+                  className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+                >
+                  GABUNG
+                </Link>
+              </>
+            )}
+          </div>
         </div>
       </header>
-    </div>
+
+      {/* Bottom Sticky Floating CTA Pill (recreating floating App pill in video) */}
+      <div className="pointer-events-none fixed inset-x-0 bottom-4 z-40 flex justify-center px-4">
+        <Link
+          href={isLoggedIn ? "/home" : "/register"}
+          className="pointer-events-auto inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#0F2033] bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C] shadow-[0_12px_28px_-8px_rgba(15,32,51,0.45)] transition-transform hover:-translate-y-0.5 active:scale-[0.97]"
+        >
+          <span>{isLoggedIn ? "Buka Ruang Kindy" : "Mulai Gratis Sekarang"}</span>
+          <ArrowRight aria-hidden="true" className="h-3.5 w-3.5" />
+        </Link>
+      </div>
+    </>
   );
 }

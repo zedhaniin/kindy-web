@@ -17,6 +17,10 @@ import {
   X,
 } from "lucide-react";
 import { Mascot } from "@/components/mascot/Mascot";
+import {
+  ActivityRingsCard,
+  type KindyActivityRingItem,
+} from "@/components/wellness/ActivityRingsCard";
 import { WaterBottleGraphic } from "@/components/wellness/WaterBottleGraphic";
 import type { HabitType } from "@/db/schema";
 import type { HabitWithTodayDto } from "@/lib/wellness";
@@ -145,6 +149,64 @@ export function WellnessWorkspace({
       )
     : 0;
 
+  const totalCompletedHabits = habits.filter((h) => h.completed).length;
+  const mealHabit = habits.find((h) => h.type === "meal");
+  const moveOrSleepHabit =
+    habits.find((h) => h.type === "exercise") ??
+    habits.find((h) => h.type === "sleep");
+
+  const activityRings: KindyActivityRingItem[] = [
+    ...(waterHabit
+      ? [
+          {
+            id: "water",
+            label: "Hidrasi",
+            current: waterHabit.todayValue,
+            target: waterHabit.targetValue,
+            unit: waterHabit.unit,
+            color: "#006BA0",
+            colorEnd: "#56B7EA",
+            bgTint: "var(--brand-pastel)",
+          },
+        ]
+      : []),
+    ...(mealHabit
+      ? [
+          {
+            id: "meal",
+            label: mealHabit.name,
+            current: mealHabit.todayValue,
+            target: mealHabit.targetValue,
+            unit: mealHabit.unit,
+            color: "#18864D",
+            colorEnd: "#49C580",
+            bgTint: "var(--mood-calm-bg)",
+          },
+        ]
+      : []),
+    moveOrSleepHabit
+      ? {
+          id: "move",
+          label: moveOrSleepHabit.name,
+          current: moveOrSleepHabit.todayValue,
+          target: moveOrSleepHabit.targetValue,
+          unit: moveOrSleepHabit.unit,
+          color: "#D97706",
+          colorEnd: "#FCD34D",
+          bgTint: "var(--mood-happy-bg)",
+        }
+      : {
+          id: "overall",
+          label: "Total Habit",
+          current: totalCompletedHabits,
+          target: Math.max(1, habits.length),
+          unit: "habit",
+          color: "#D97706",
+          colorEnd: "#FCD34D",
+          bgTint: "var(--mood-happy-bg)",
+        },
+  ];
+
   return (
     <div className="space-y-5">
       <header className="flex flex-wrap items-center justify-between gap-3">
@@ -263,76 +325,93 @@ export function WellnessWorkspace({
         )}
       </AnimatePresence>
 
-      {/* Water Tracker Hero Card */}
-      {waterHabit && (
-        <section className="bento-card grid grid-cols-1 items-center gap-6 rounded-[28px] p-6 sm:grid-cols-12">
-          <div className="flex justify-center sm:col-span-3">
-            <WaterBottleGraphic
-              percent={waterPercent}
-              completed={waterHabit.completed}
-              onAddGlass={() => void handleStep(waterHabit, 1)}
-            />
-          </div>
+      {/* Activity Rings + Water Tracker */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className="lg:col-span-5">
+          <ActivityRingsCard
+            rings={activityRings}
+            className="h-full"
+          />
+        </div>
 
-          <div className="space-y-3 text-center sm:col-span-5 sm:text-left">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 text-xs font-semibold text-text-primary">
-              <Droplets className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
-              <span>Water Tracker Harian</span>
-            </div>
-
-            <div className="flex items-baseline justify-center gap-2 sm:justify-start">
-              <span className="font-mono text-4xl font-bold tabular-nums text-text-primary">
-                {waterHabit.todayValue}
-              </span>
-              <span className="font-mono text-sm text-text-secondary tabular-nums">
-                / {waterHabit.targetValue} {waterHabit.unit}
-              </span>
-            </div>
-
-            <p className="text-xs leading-relaxed text-text-secondary">
-              {waterHabit.completed
-                ? "Target minum hari ini tercapai! Tubuhmu pasti senang."
-                : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik botolnya atau tekan +1 Gelas tiap habis minum."}
-            </p>
-          </div>
-
-          <div className="flex flex-col items-center gap-3 sm:col-span-4 sm:items-end">
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                disabled={waterHabit.todayValue <= 0}
-                onClick={() => void handleStep(waterHabit, -1)}
-                aria-label="Kurangi 1 gelas"
-                className="bento-interactive inline-flex h-12 w-12 cursor-pointer items-center justify-center rounded-2xl text-text-primary disabled:opacity-40"
-              >
-                <Minus className="h-5 w-5" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleStep(waterHabit, 1)}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3.5 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform active:scale-95 dark:bg-[#64B8E8] dark:text-[#0F2033]"
-              >
-                <Plus className="h-4 w-4" />
-                <span>+1 Gelas</span>
-              </button>
-            </div>
-
-            <label className="inline-flex items-center gap-2 text-[11px] text-text-secondary">
-              <Bell className="h-3 w-3" />
-              <span>Pengingat:</span>
-              <input
-                type="time"
-                value={waterHabit.reminderTime?.slice(0, 5) ?? ""}
-                onChange={(e) =>
-                  void handleUpdateReminder(waterHabit, e.target.value)
-                }
-                className="rounded-lg border border-[var(--border-soft)] bg-bg-base px-2 py-0.5 font-mono text-[11px] text-text-primary"
+        {/* Water Tracker Hero Card */}
+        {waterHabit && (
+          <section className="bento-card grid grid-cols-1 items-center gap-5 rounded-[28px] p-6 sm:grid-cols-12 lg:col-span-7">
+            <div className="flex justify-center sm:col-span-4">
+              <WaterBottleGraphic
+                percent={waterPercent}
+                completed={waterHabit.completed}
+                onAddGlass={() => void handleStep(waterHabit, 1)}
+                onCommitPercent={(nextPct) => {
+                  const nextVal = Math.round(
+                    (nextPct / 100) * waterHabit.targetValue
+                  );
+                  const delta = nextVal - waterHabit.todayValue;
+                  if (delta !== 0) {
+                    void handleStep(waterHabit, delta);
+                  }
+                }}
               />
-            </label>
-          </div>
-        </section>
-      )}
+            </div>
+
+            <div className="space-y-3 text-center sm:col-span-8 sm:text-left">
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 text-xs font-semibold text-text-primary">
+                <Droplets className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                <span>Water Tracker Harian</span>
+              </div>
+
+              <div className="flex items-baseline justify-center gap-2 sm:justify-start">
+                <span className="font-mono text-4xl font-bold tabular-nums text-text-primary">
+                  {waterHabit.todayValue}
+                </span>
+                <span className="font-mono text-sm text-text-secondary tabular-nums">
+                  / {waterHabit.targetValue} {waterHabit.unit}
+                </span>
+              </div>
+
+              <p className="text-xs leading-relaxed text-text-secondary">
+                {waterHabit.completed
+                  ? "Target minum hari ini tercapai! Tubuhmu pasti senang."
+                  : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik atau tarik botol air, lalu tekan +1 Gelas tiap habis minum."}
+              </p>
+
+              <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:justify-start">
+                <button
+                  type="button"
+                  disabled={waterHabit.todayValue <= 0}
+                  onClick={() => void handleStep(waterHabit, -1)}
+                  aria-label="Kurangi 1 gelas"
+                  className="bento-interactive inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl text-text-primary disabled:opacity-40"
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handleStep(waterHabit, 1)}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform active:scale-95 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                >
+                  <Plus className="h-4 w-4" />
+                  <span>+1 Gelas</span>
+                </button>
+
+                <label className="inline-flex items-center gap-2 text-[11px] text-text-secondary">
+                  <Bell className="h-3 w-3" />
+                  <span>Pengingat:</span>
+                  <input
+                    type="time"
+                    value={waterHabit.reminderTime?.slice(0, 5) ?? ""}
+                    onChange={(e) =>
+                      void handleUpdateReminder(waterHabit, e.target.value)
+                    }
+                    className="rounded-lg border border-[var(--border-soft)] bg-bg-base px-2 py-0.5 font-mono text-[11px] text-text-primary"
+                  />
+                </label>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
 
       {/* Other Daily Habits (Meal, Sleep, Exercise, Custom) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

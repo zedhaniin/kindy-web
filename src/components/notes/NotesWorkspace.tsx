@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { Mascot } from "@/components/mascot/Mascot";
+import { SwipeNoteRow } from "@/components/notes/SwipeNoteRow";
 import { cn } from "@/lib/utils";
 
 export interface NoteFolderDto {
@@ -431,13 +432,20 @@ export function NotesWorkspace({
               </p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="space-y-2.5">
+              <p className="px-1 text-[11px] text-text-secondary">
+                Tip: geser kartu ke kiri untuk sematkan/hapus, geser ke kanan untuk edit.
+              </p>
               {filteredNotes.map((note) => {
                 const folder = folders.find((f) => f.id === note.folderId);
                 return (
-                  <div
+                  <SwipeNoteRow
                     key={note.id}
-                    className="bento-card flex flex-col justify-between rounded-3xl p-4"
+                    title={note.title}
+                    isPinned={note.isPinned}
+                    onEdit={() => startEdit(note)}
+                    onTogglePin={() => void handleTogglePin(note)}
+                    onDelete={() => void handleDeleteNote(note.id)}
                   >
                     <div>
                       <div className="flex items-start justify-between gap-2">
@@ -465,17 +473,17 @@ export function NotesWorkspace({
                       </div>
 
                       {!hidePreview ? (
-                        <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-xs leading-relaxed text-text-secondary">
+                        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap text-xs leading-relaxed text-text-secondary">
                           {note.content}
                         </p>
                       ) : (
-                        <p className="mt-2 text-[11px] italic text-text-secondary/80">
+                        <p className="mt-1.5 text-[11px] italic text-text-secondary/80">
                           Cuplikan disembunyikan — klik judul untuk membaca.
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between border-t border-[var(--border-soft)] pt-2.5 text-[11px]">
+                    <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-soft)] pt-2 text-[11px]">
                       <div className="flex items-center gap-1.5 truncate">
                         {folder && (
                           <span
@@ -511,7 +519,7 @@ export function NotesWorkspace({
                         </button>
                       </div>
                     </div>
-                  </div>
+                  </SwipeNoteRow>
                 );
               })}
             </div>

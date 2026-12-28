@@ -16,6 +16,10 @@ export interface MoodPeekMonsterProps {
   ledgePaws?: boolean;
   /** Cheerful raised waving arm + welcoming eyes for greeting panels */
   waving?: boolean;
+  /** Both arms raised cheerfully + joyful curved eyes for Closing CTA */
+  cheering?: boolean;
+  /** Full-body sitting pose with plump rounded bottom and stubby feet */
+  sitting?: boolean;
   /** Optional override color for waving motion arcs */
   waveArcColor?: string;
   className?: string;
@@ -33,6 +37,8 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
   outlined = false,
   ledgePaws = false,
   waving = false,
+  cheering = false,
+  sitting = false,
   waveArcColor,
   className = "",
 }) => {
@@ -43,15 +49,19 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
   const ink = "#0F2033";
   const outlineStroke = outlined ? "#2B4C65" : "none";
   const outlineWidth = outlined ? 3.2 : 0;
+  const armStroke = outlined ? outlineStroke : "rgba(15, 32, 51, 0.14)";
+  const armStrokeWidth = outlined ? outlineWidth : 1.6;
   const cheekOpacity = mood === "happy" || mood === "angry" ? 0.58 : 0.36;
 
   const gx = Math.max(-4, Math.min(4, glanceX));
+  const vbHeight = sitting ? 220 : 178;
+  const imgHeight = Math.round(size * (vbHeight / 240));
 
   return (
     <svg
       width={size}
-      height={Math.round(size * 0.74)}
-      viewBox="0 0 240 178"
+      height={imgHeight}
+      viewBox={`0 0 240 ${vbHeight}`}
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       role="img"
@@ -64,6 +74,16 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
       }
       className={`select-none ${className}`}
     >
+      {/* Subtle ground shadow for sitting full-body pose */}
+      {sitting && (
+        <ellipse
+          cx="120"
+          cy="204"
+          rx="74"
+          ry="11"
+          fill="rgba(15, 32, 51, 0.11)"
+        />
+      )}
       {/* Left & Right Rounded Horns */}
       <path
         d="M 67 47 C 57 24, 74 16, 86 30 C 90 36, 88 46, 82 50 Z"
@@ -92,21 +112,58 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
         className="transition-colors duration-200"
       />
 
-      {/* Pear-shaped plush body peeking up from bottom edge */}
-      <path
-        d="M 38 174
-           C 38 126, 52 74, 74 46
-           C 88 28, 152 28, 166 46
-           C 188 74, 202 126, 202 174 Z"
-        fill={bodyHex}
-        stroke={outlineStroke}
-        strokeWidth={outlineWidth}
-        strokeLinejoin="round"
-        className="transition-colors duration-200"
-      />
+      {/* Pear-shaped plush body: full rounded sitting bottom or flat peek bottom */}
+      {sitting ? (
+        <path
+          d="M 38 154
+             C 38 112, 52 72, 74 46
+             C 88 28, 152 28, 166 46
+             C 188 72, 202 112, 202 154
+             C 202 184, 174 196, 120 196
+             C 66 196, 38 184, 38 154 Z"
+          fill={bodyHex}
+          stroke={outlineStroke}
+          strokeWidth={outlineWidth}
+          strokeLinejoin="round"
+          className="transition-colors duration-200"
+        />
+      ) : (
+        <path
+          d="M 38 174
+             C 38 126, 52 74, 74 46
+             C 88 28, 152 28, 166 46
+             C 188 74, 202 126, 202 174 Z"
+          fill={bodyHex}
+          stroke={outlineStroke}
+          strokeWidth={outlineWidth}
+          strokeLinejoin="round"
+          className="transition-colors duration-200"
+        />
+      )}
 
-      {/* Left arm: cheerful raised waving arm if waving=true, otherwise resting */}
-      {waving ? (
+      {/* Arms: cheering (both raised), waving (left raised), or resting */}
+      {cheering ? (
+        <g>
+          <path
+            d="M 52 114 C 34 102, 20 84, 28 69 C 34 59, 49 65, 53 81 C 55 91, 56 101, 58 109"
+            fill={bodyHex}
+            stroke={armStroke}
+            strokeWidth={armStrokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="transition-colors duration-200"
+          />
+          <path
+            d="M 188 114 C 206 102, 220 84, 212 69 C 206 59, 191 65, 187 81 C 185 91, 184 101, 182 109"
+            fill={bodyHex}
+            stroke={armStroke}
+            strokeWidth={armStrokeWidth}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="transition-colors duration-200"
+          />
+        </g>
+      ) : waving ? (
         <g>
           {/* Wave motion arcs */}
           <path
@@ -127,8 +184,8 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
           <path
             d="M 52 114 C 36 106, 22 92, 28 77 C 33 66, 48 70, 52 84 C 55 93, 56 102, 58 110"
             fill={bodyHex}
-            stroke={outlineStroke}
-            strokeWidth={outlineWidth}
+            stroke={armStroke}
+            strokeWidth={armStrokeWidth}
             strokeLinecap="round"
             strokeLinejoin="round"
             className="transition-colors duration-200"
@@ -137,8 +194,8 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
           <path
             d="M 193 126 C 214 137, 218 160, 204 170 C 194 176, 184 166, 184 150"
             fill={bodyHex}
-            stroke={outlineStroke}
-            strokeWidth={outlineWidth}
+            stroke={armStroke}
+            strokeWidth={armStrokeWidth}
             strokeLinejoin="round"
             className="transition-colors duration-200"
           />
@@ -172,11 +229,65 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
       />
 
       {/* Scalloped chest/belly patch */}
-      <path
-        d="M 76 174 C 76 140, 94 126, 120 126 C 146 126, 164 140, 164 174 Z"
-        fill={bellyHex}
-        className="transition-colors duration-200"
-      />
+      {sitting ? (
+        <path
+          d="M 76 176 C 76 140, 94 126, 120 126 C 146 126, 164 140, 164 176 Q 120 188 76 176 Z"
+          fill={bellyHex}
+          className="transition-colors duration-200"
+        />
+      ) : (
+        <path
+          d="M 76 174 C 76 140, 94 126, 120 126 C 146 126, 164 140, 164 174 Z"
+          fill={bellyHex}
+          className="transition-colors duration-200"
+        />
+      )}
+
+      {/* Plump stubby sitting feet tucked forward */}
+      {sitting && (
+        <g>
+          <g transform="rotate(-14 74 190)">
+            <ellipse
+              cx="74"
+              cy="190"
+              rx="22"
+              ry="14"
+              fill={bodyHex}
+              stroke={armStroke}
+              strokeWidth={armStrokeWidth}
+              className="transition-colors duration-200"
+            />
+            <ellipse
+              cx="72"
+              cy="191"
+              rx="10"
+              ry="6.5"
+              fill={bellyHex}
+              opacity="0.88"
+            />
+          </g>
+          <g transform="rotate(14 166 190)">
+            <ellipse
+              cx="166"
+              cy="190"
+              rx="22"
+              ry="14"
+              fill={bodyHex}
+              stroke={armStroke}
+              strokeWidth={armStrokeWidth}
+              className="transition-colors duration-200"
+            />
+            <ellipse
+              cx="168"
+              cy="191"
+              rx="10"
+              ry="6.5"
+              fill={bellyHex}
+              opacity="0.88"
+            />
+          </g>
+        </g>
+      )}
 
       {/* Soft cheeks */}
       <ellipse
@@ -402,7 +513,32 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
 
       {!mood && (
         <g>
-          {waving ? (
+          {cheering ? (
+            <>
+              <path
+                d="M 85 90 Q 94 79 103 90"
+                stroke={ink}
+                strokeWidth="4.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 137 90 Q 146 79 155 90"
+                stroke={ink}
+                strokeWidth="4.4"
+                strokeLinecap="round"
+                fill="none"
+              />
+              <path
+                d="M 106 101 Q 120 103 134 101 C 134 115, 106 115, 106 101 Z"
+                fill={ink}
+                stroke={ink}
+                strokeWidth="2"
+                strokeLinejoin="round"
+              />
+              <ellipse cx="120" cy="109.5" rx="7" ry="3" fill="#F7A6A0" />
+            </>
+          ) : waving ? (
             <>
               <path
                 d="M 84 74 Q 94 69 103 74"

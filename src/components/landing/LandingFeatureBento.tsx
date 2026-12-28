@@ -251,28 +251,28 @@ export function LandingFeatureBento({
   );
   const activeMoodMeta = MOOD_MAP[sharedMood];
 
-  // Magic UI Animated Theme Toggler–inspired circular clip-path color wave
-  const [moodRipple, setMoodRipple] = useState<{
-    id: number;
-    prevBg: string;
-    currBg: string;
-    originX: number;
-  }>({
-    id: 0,
-    prevBg: activeMoodMeta.badgeBgVar,
-    currBg: activeMoodMeta.badgeBgVar,
-    originX: 16,
-  });
+  // Layered circular clip-path ripples (keeps previous expanding waves alive so fast scrubbing never flashes)
+  const [moodRipples, setMoodRipples] = useState<
+    { id: number; bg: string; originX: number }[]
+  >(() => [
+    {
+      id: 0,
+      bg: activeMoodMeta.badgeBgVar,
+      originX: 16,
+    },
+  ]);
 
   function handlePickMood(mKey: MoodType, idx: number) {
     if (mKey === sharedMood) return;
-    const originX = Math.round(14 + (idx / 6) * 72);
-    setMoodRipple((curr) => ({
-      id: curr.id + 1,
-      prevBg: MOOD_MAP[sharedMood].badgeBgVar,
-      currBg: MOOD_MAP[mKey].badgeBgVar,
-      originX,
-    }));
+    const originX = Math.round(12 + (idx / 6) * 76);
+    setMoodRipples((curr) => [
+      ...curr.slice(-4),
+      {
+        id: (curr[curr.length - 1]?.id ?? 0) + 1,
+        bg: MOOD_MAP[mKey].badgeBgVar,
+        originX,
+      },
+    ]);
     onSelectMood(mKey);
   }
 
@@ -516,15 +516,13 @@ export function LandingFeatureBento({
                       style={
                         activeSlide === 2
                           ? {
-                            backgroundColor:
-                              moodRipple.currBg === activeMoodMeta.badgeBgVar
-                                ? moodRipple.prevBg
-                                : activeMoodMeta.badgeBgVar,
-                          }
+                              backgroundColor:
+                                moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar,
+                            }
                           : undefined
                       }
                       className={cn(
-                        "relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[36px] border-2 p-5 shadow-[0_22px_50px_-14px_rgba(15,32,51,0.45)] transition-colors duration-300 sm:p-6",
+                        "relative flex h-full w-full flex-col justify-between overflow-hidden rounded-[36px] border-2 p-5 shadow-[0_22px_50px_-14px_rgba(15,32,51,0.45)] transition-colors duration-500 sm:p-6",
                         activeSlide === 6 ? "border-[#6E97B8]" : "border-[#0F2033]",
                         activeSlide === 2 ? "text-[#0F2033]" : slideMeta.cardBg
                       )}
@@ -568,24 +566,25 @@ export function LandingFeatureBento({
                         </span>
                       </div>
 
-                      {/* Expanding Circular Ripple Background (Magic UI animated-theme-toggler effect) */}
-                      {activeSlide === 2 && (
-                        <motion.div
-                          key={`ripple-${moodRipple.id}`}
-                          aria-hidden="true"
-                          initial={
-                            shouldReduceMotion || moodRipple.id === 0
-                              ? false
-                              : { clipPath: `circle(0% at ${moodRipple.originX}% 82%)` }
-                          }
-                          animate={{
-                            clipPath: `circle(155% at ${moodRipple.originX}% 82%)`,
-                          }}
-                          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ backgroundColor: activeMoodMeta.badgeBgVar }}
-                          className="pointer-events-none absolute inset-0 z-0"
-                        />
-                      )}
+                      {/* Layered Smooth Circular Ripple Background (Magic UI animated-theme-toggler effect) */}
+                      {activeSlide === 2 &&
+                        moodRipples.map((r) => (
+                          <motion.div
+                            key={`ripple-${r.id}`}
+                            aria-hidden="true"
+                            initial={
+                              shouldReduceMotion || r.id === 0
+                                ? false
+                                : { clipPath: `circle(0% at ${r.originX}% 80%)` }
+                            }
+                            animate={{
+                              clipPath: `circle(155% at ${r.originX}% 80%)`,
+                            }}
+                            transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+                            style={{ backgroundColor: r.bg }}
+                            className="pointer-events-none absolute inset-0 z-0"
+                          />
+                        ))}
                       {/* 0: Habit + Apple Activity Rings */}
                       {activeSlide === 0 && (
                         <div className="flex flex-1 flex-col justify-between space-y-3">
@@ -718,34 +717,28 @@ export function LandingFeatureBento({
                         </div>
                       )}
 
-                      {/* 2: Centered Large Kindy + Top Speech Bubble + Mood Slider Only */}
+                      {/* 2: Centered Large Kindy + Top Speech Bubble + Sleek Spring-Smooth Mood Slider */}
                       {activeSlide === 2 && (
                         <div className="relative z-10 flex flex-1 flex-col justify-between">
-                          {/* Centered Speech Bubble + Large Peeking Kindy */}
-                          <div className="flex flex-1 flex-col items-center justify-end pt-2">
+                          {/* Centered Speech Bubble + Smooth Persistent Peeking Kindy */}
+                          <div className="flex flex-1 flex-col items-center justify-end pt-1">
                             <KindySpeechBubble
                               align="center"
-                              className="mb-3 max-w-[300px] text-center"
+                              className="mb-2.5 max-w-[300px] text-center"
                             >
                               <p className="text-xs font-bold leading-snug text-[#0F2033] sm:text-sm">
                                 “{activeMoodMeta.validationCopy}”
                               </p>
                             </KindySpeechBubble>
 
-                            <motion.div
-                              key={sharedMood}
-                              initial={shouldReduceMotion ? false : { scale: 0.94, y: 4 }}
-                              animate={{ scale: 1, y: 0 }}
-                              transition={{ type: "spring", stiffness: 280, damping: 20 }}
-                              className="-mb-1"
-                            >
+                            <div className="-mb-2 transition-transform duration-300">
                               <MoodPeekMonster
                                 mood={sharedMood}
                                 outlined
                                 size={205}
-                                className="h-auto w-[180px] sm:w-[210px]"
+                                className="h-auto w-[176px] sm:w-[205px]"
                               />
-                            </motion.div>
+                            </div>
                           </div>
 
                           {/* Bottom Sleek Aligned 7-Step Mood Slider Dock */}
@@ -761,7 +754,7 @@ export function LandingFeatureBento({
                                     backgroundColor: activeMoodMeta.badgeBgVar,
                                     color: activeMoodMeta.badgeFgVar,
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 text-[11px] font-bold"
+                                  className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 text-[11px] font-bold transition-colors duration-300"
                                 >
                                   <ActiveMoodIcon aria-hidden="true" className="h-3 w-3" />
                                   <span>{activeMoodMeta.label}</span>
@@ -772,55 +765,69 @@ export function LandingFeatureBento({
                               </span>
                             </div>
 
-                            {/* Custom Tactile Rail aligned 1:1 with the 7 icon column centers */}
-                            <div className="px-[7.14%]">
-                              <div className="relative py-2.5">
-                                <div className="relative h-3.5 w-full overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#E4ECF4]">
-                                  <div
-                                    style={{ width: `${(moodIndex / 6) * 100}%` }}
-                                    className="h-full rounded-full bg-[#006BA0] transition-[width] duration-150"
+                            {/* Custom Pill Rail: Pill extends ~4.6% past first/last stops so dots/thumb never poke outside */}
+                            <div className="relative py-2.5">
+                              {/* Outer Pill Track */}
+                              <div className="relative mx-[2.5%] h-3.5 overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#E4ECF4]">
+                                <motion.div
+                                  initial={false}
+                                  animate={{
+                                    width: `${4.9 + (moodIndex / 6) * 90.2}%`,
+                                  }}
+                                  transition={
+                                    shouldReduceMotion
+                                      ? { duration: 0.1 }
+                                      : { type: "spring", stiffness: 320, damping: 28 }
+                                  }
+                                  className="h-full rounded-full bg-[#006BA0]"
+                                />
+                              </div>
+
+                              {/* 7 Stop Notches + Gliding Thumb aligned 1:1 with the 7 icon column centers below */}
+                              <div className="pointer-events-none absolute inset-y-0 inset-x-[7.1428%]">
+                                {MOOD_LIST.map((m, idx) => (
+                                  <span
+                                    key={m.key}
+                                    style={{ left: `${(idx / 6) * 100}%` }}
+                                    className={cn(
+                                      "absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-200",
+                                      idx <= moodIndex ? "bg-[#F8FAFC]" : "bg-[#0F2033]/35"
+                                    )}
                                   />
-                                </div>
+                                ))}
 
-                                <div className="pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2">
-                                  {MOOD_LIST.map((m, idx) => (
-                                    <span
-                                      key={m.key}
-                                      style={{ left: `${(idx / 6) * 100}%` }}
-                                      className={cn(
-                                        "absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors",
-                                        idx <= moodIndex ? "bg-[#F8FAFC]" : "bg-[#0F2033]/30"
-                                      )}
-                                    />
-                                  ))}
-                                </div>
-
-                                <div
-                                  style={{
+                                <motion.div
+                                  initial={false}
+                                  animate={{
                                     left: `${(moodIndex / 6) * 100}%`,
                                     backgroundColor: activeMoodMeta.badgeBgVar,
                                   }}
-                                  className="pointer-events-none absolute top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#0F2033] text-[#0F2033] shadow-[0_2px_0_#0F2033] transition-[left,background-color] duration-150"
+                                  transition={
+                                    shouldReduceMotion
+                                      ? { duration: 0.1 }
+                                      : { type: "spring", stiffness: 340, damping: 26 }
+                                  }
+                                  className="absolute top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#0F2033] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
                                 >
                                   <ActiveMoodIcon aria-hidden="true" className="h-3.5 w-3.5" />
-                                </div>
-
-                                <input
-                                  id="kindy-mood-slider"
-                                  type="range"
-                                  min={0}
-                                  max={6}
-                                  step={1}
-                                  value={moodIndex}
-                                  onChange={(e) => {
-                                    const idx = Number(e.target.value);
-                                    const target = MOOD_LIST[idx];
-                                    if (target) handlePickMood(target.key, idx);
-                                  }}
-                                  aria-label="Pilih mood dengan slider"
-                                  className="absolute -inset-x-3 -inset-y-1 z-20 w-[calc(100%+1.5rem)] cursor-pointer opacity-0"
-                                />
+                                </motion.div>
                               </div>
+
+                              <input
+                                id="kindy-mood-slider"
+                                type="range"
+                                min={0}
+                                max={6}
+                                step={1}
+                                value={moodIndex}
+                                onChange={(e) => {
+                                  const idx = Number(e.target.value);
+                                  const target = MOOD_LIST[idx];
+                                  if (target) handlePickMood(target.key, idx);
+                                }}
+                                aria-label="Pilih mood dengan slider"
+                                className="absolute inset-y-0 left-[2.5%] z-20 w-[95%] cursor-pointer opacity-0"
+                              />
                             </div>
 
                             {/* Aligned 7-Step Mood Icon Buttons */}

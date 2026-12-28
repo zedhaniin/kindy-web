@@ -491,56 +491,50 @@ export function LandingHero({
                       </div>
                     </div>
 
-                    {/* Cute Active Person Doing Light Stretch / Activity SVG */}
-                    <svg
-                      aria-hidden="true"
-                      viewBox="0 0 92 92"
-                      className="h-20 w-20 shrink-0"
-                    >
-                      <circle cx="46" cy="48" r="36" fill="#C6E8D6" />
-                      {/* Head */}
-                      <circle
-                        cx="46"
-                        cy="26"
-                        r="10"
-                        fill="#FEE88C"
-                        stroke="#0F2033"
-                        strokeWidth="2.5"
-                      />
-                      {/* Raised cheering/stretching arms */}
-                      <path
-                        d="M24 30 Q34 42 46 42 Q58 42 68 28"
-                        fill="none"
-                        stroke="#0F2033"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                      {/* Body */}
-                      <rect
-                        x="38"
-                        y="39"
-                        width="16"
-                        height="22"
-                        rx="7"
-                        fill="#006BA0"
-                        stroke="#0F2033"
-                        strokeWidth="2.5"
-                      />
-                      {/* Legs in active stride */}
-                      <path
-                        d="M42 61 L33 77 M50 61 L60 76"
-                        stroke="#0F2033"
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                      />
-                      {/* Tiny water drop accent */}
-                      <path
-                        d="M74 52 C74 52 79 58 79 61 A5 5 0 1 1 69 61 C69 58 74 52 74 52 Z"
-                        fill="#56B7EA"
-                        stroke="#0F2033"
-                        strokeWidth="1.8"
-                      />
-                    </svg>
+                    {/* Clean Rounded Running Activity Icon (matching Reference Photo 2) */}
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl border-[1.5px] border-[#0F2033] bg-[#C6E8D6] shadow-[0_3px_0_#0F2033]">
+                      <svg
+                        aria-hidden="true"
+                        viewBox="0 0 80 80"
+                        className="h-14 w-14"
+                      >
+                        {/* Hollow circle head */}
+                        <circle
+                          cx="32"
+                          cy="17"
+                          r="7.5"
+                          fill="none"
+                          stroke="#0F2033"
+                          strokeWidth="6.5"
+                        />
+                        {/* Leading left arm & trailing bent right arm */}
+                        <path
+                          d="M 16 32 L 24 38 L 29 33"
+                          fill="none"
+                          stroke="#0F2033"
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        <path
+                          d="M 38 30 C 44 30, 50 35, 53 44"
+                          fill="none"
+                          stroke="#0F2033"
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                        {/* Arched running legs */}
+                        <path
+                          d="M 19 67 L 28 48 C 31 43, 37 44, 41 49 L 52 60 L 63 56"
+                          fill="none"
+                          stroke="#0F2033"
+                          strokeWidth="6.5"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                        />
+                      </svg>
+                    </div>
                   </div>
 
                   <div>

@@ -186,8 +186,19 @@ export function LandingClientExperience({
       });
 
       gsap.utils.toArray<HTMLElement>("[data-gsap-dome-pill]").forEach((pill, i) => {
+        // Continuous gentle sine bobbing + soft rotation
         gsap.to(pill, {
-          y: i % 2 === 0 ? -36 : 30,
+          y: i % 2 === 0 ? -10 : 10,
+          rotation: i % 2 === 0 ? 3.5 : -3.5,
+          duration: 2.3 + i * 0.35,
+          repeat: -1,
+          yoyo: true,
+          ease: "sine.inOut",
+        });
+
+        // Subtle scroll drift layered via wrapper/x
+        gsap.to(pill, {
+          x: i % 2 === 0 ? -14 : 14,
           ease: "none",
           scrollTrigger: {
             trigger: "#cerita",
@@ -196,20 +207,6 @@ export function LandingClientExperience({
             scrub: 0.75,
           },
         });
-      });
-
-      gsap.from("[data-gsap-tile]", {
-        y: 34,
-        scale: 0.86,
-        opacity: 0,
-        duration: 0.7,
-        ease: "back.out(1.7)",
-        clearProps: "transform,opacity",
-        scrollTrigger: {
-          trigger: "[data-gsap-tile]",
-          start: "top 88%",
-          once: true,
-        },
       });
 
       // Editorial Story reveal + metric counters
@@ -352,6 +349,14 @@ export function LandingClientExperience({
     }
   }, []);
 
+  const handleScrollToTop = useCallback(() => {
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { duration: 1.05 });
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
+
   return (
     <div
       ref={rootRef}
@@ -366,18 +371,14 @@ export function LandingClientExperience({
         Lewati ke konten utama
       </a>
 
-      <LandingNavbar isLoggedIn={isLoggedIn} />
+      <LandingNavbar isLoggedIn={isLoggedIn} onScrollToTop={handleScrollToTop} />
 
       <main id="main-content">
         <LandingHero
           isLoggedIn={isLoggedIn}
           sharedMood={sharedMood}
-          habits={habits}
           waterGlasses={waterGlasses}
-          tasks={tasks}
           focusSec={focusSec}
-          onToggleHabit={handleToggleHabit}
-          onAdjustWater={handleAdjustWater}
           onJumpToSlide={handleJumpToSlide}
         />
 

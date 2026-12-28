@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -50,10 +50,21 @@ const MOOD_ICONS: Record<MoodType, typeof Smile> = {
   angry: Flame,
 };
 
+const MOOD_SHORT_LABEL: Record<MoodType, string> = {
+  happy: "Bahagia",
+  calm: "Tenang",
+  energized: "Semangat",
+  neutral: "Biasa",
+  sad: "Sedih",
+  anxious: "Cemas",
+  angry: "Marah",
+};
+
 const SLIDE_META = [
   {
     key: "habit",
     tag: "01 · Habit",
+    previewStat: "4 habit harian",
     headline: "PANTAU HABIT HARIAN",
     teaser: "Centang kebiasaan harian sesuai ritmemu.",
     cardBg: "bg-[#FED6B8] text-[#0F2033]",
@@ -63,6 +74,7 @@ const SLIDE_META = [
   {
     key: "water",
     tag: "02 · Hidrasi",
+    previewStat: "Target 8 gelas",
     headline: "JAGA HIDRASI TUBUHMU",
     teaser: "Pantau gelas air harian pakai botol interaktif.",
     cardBg: "bg-[#C6E8F8] text-[#0F2033]",
@@ -72,6 +84,7 @@ const SLIDE_META = [
   {
     key: "mood",
     tag: "03 · Mood",
+    previewStat: "7 ekspresi jujur",
     headline: "CEK MOOD PAKAI SLIDER",
     teaser: "Geser slider 7 emosi bareng Kindy.",
     cardBg: "bg-[#FEE88C] text-[#0F2033]",
@@ -81,6 +94,7 @@ const SLIDE_META = [
   {
     key: "focus",
     tag: "04 · Fokus",
+    previewStat: "15:00 tenang",
     headline: "FOKUS TANPA DISTRAKSI",
     teaser: "Timer belajar ringan dengan progress ring.",
     cardBg: "bg-[#FEE88C] text-[#0F2033]",
@@ -90,6 +104,7 @@ const SLIDE_META = [
   {
     key: "task",
     tag: "05 · Jadwal",
+    previewStat: "Bebas tanda merah",
     headline: "ATUR JADWAL & TASK",
     teaser: "Kelola tugas harian tanpa warning merah.",
     cardBg: "bg-[#C6E8D6] text-[#0F2033]",
@@ -99,6 +114,7 @@ const SLIDE_META = [
   {
     key: "notes",
     tag: "06 · Catatan",
+    previewStat: "Privat tanpa AI",
     headline: "TULIS CATATAN BEBAS",
     teaser: "Ruang tulis privat tanpa AI & timeline.",
     cardBg: "bg-[#FED6B8] text-[#0F2033]",
@@ -108,6 +124,7 @@ const SLIDE_META = [
   {
     key: "wallet",
     tag: "07 · Wallet",
+    previewStat: "3 kantong rapi",
     headline: "KELOLA WALLET PRIBADI",
     teaser: "Pisahkan kantong utama, darurat, & hobi.",
     cardBg: "bg-[#0F2033] text-[#F8FAFC]",
@@ -311,7 +328,7 @@ export function LandingFeatureBento({
   return (
     <section
       id="carousel-fitur"
-      className="scroll-mt-20 relative overflow-hidden bg-[#006BA0] pt-14 pb-20 text-[#F8FAFC] sm:pt-16 sm:pb-24"
+      className="scroll-mt-20 relative overflow-hidden bg-[#006BA0] pt-16 pb-20 text-[#F8FAFC] sm:pt-20 sm:pb-24"
     >
       {/* Hidden SVG Liquid Distortion Filter for Liquid-Drag Button Transition Sheen */}
       <svg aria-hidden="true" className="pointer-events-none absolute h-0 w-0">
@@ -339,30 +356,51 @@ export function LandingFeatureBento({
           <h2 className="font-[family-name:var(--font-titan)] text-3xl leading-[1.04] tracking-tight text-[#FEE88C] sm:text-5xl">
             BARENG KINDY, KAMU BISA:
           </h2>
+
+          {/* Dynamic Active Feature Title at the Top (Option A) */}
+          <div className="mt-3 flex min-h-[38px] items-center justify-center">
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.div
+                key={currentMeta.key}
+                initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                transition={{ duration: 0.18 }}
+                className="inline-flex items-center gap-2 rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-1.5 text-[#0F2033] shadow-[0_3px_0_#0F2033]"
+              >
+                <span className="rounded-full bg-[#FEE88C] px-2 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
+                  {String(activeSlide + 1).padStart(2, "0")}/07
+                </span>
+                <span className="font-[family-name:var(--font-titan)] text-sm tracking-wide sm:text-base">
+                  {currentMeta.headline}
+                </span>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
 
-        {/* Cover-Flow Liquid Carousel Deck (Button-Driven Only, No Horizontal Drag Hijack) */}
+        {/* Cover-Flow Liquid Carousel Deck (Button-Driven Only, Side Arrows Flanking Active Card) */}
         <div
           data-gsap-carousel-stage
-          className="relative mt-8 flex items-center justify-center"
+          className="relative mt-6 flex items-center justify-center"
         >
-          <div className="relative h-[465px] w-full max-w-[490px] sm:h-[490px]">
-            {/* Left Arrow */}
+          <div className="relative h-[450px] w-full max-w-[490px] sm:h-[472px]">
+            {/* Left Side Arrow */}
             <button
               type="button"
               onClick={prevSlide}
               aria-label="Slide fitur sebelumnya"
-              className="hidden sm:inline-flex absolute top-1/2 -left-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_3px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-left-14 lg:-left-16"
+              className="hidden sm:inline-flex absolute top-1/2 -left-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-left-14 lg:-left-16"
             >
               <ArrowLeft aria-hidden="true" className="h-5 w-5" />
             </button>
 
-            {/* Right Arrow */}
+            {/* Right Side Arrow */}
             <button
               type="button"
               onClick={nextSlide}
               aria-label="Slide fitur berikutnya"
-              className="hidden sm:inline-flex absolute top-1/2 -right-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_3px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-right-14 lg:-right-16"
+              className="hidden sm:inline-flex absolute top-1/2 -right-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-right-14 lg:-right-16"
             >
               <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </button>
@@ -431,25 +469,28 @@ export function LandingFeatureBento({
                       }
                       aria-label={`Buka fitur ${slideMeta.headline}`}
                       className={cn(
-                        "max-sm:invisible flex h-full w-full cursor-pointer flex-col justify-between rounded-[36px] border-2 p-7 text-left shadow-[0_18px_40px_-14px_rgba(15,32,51,0.36)] transition-transform hover:scale-[1.015]",
+                        "max-sm:invisible flex h-full w-full cursor-pointer flex-col justify-between rounded-[36px] border-2 p-6 text-left shadow-[0_18px_40px_-14px_rgba(15,32,51,0.36)] transition-transform hover:scale-[1.015]",
                         slideMeta.key === "wallet"
                           ? "border-[#6E97B8]"
                           : "border-[#0F2033]",
                         slideMeta.cardBg
                       )}
                     >
-                      <div className="flex items-center justify-between">
+                      <div className="flex items-center justify-between gap-2">
                         <span
                           className={cn(
-                            "rounded-full border border-[#0F2033] px-3 py-1 font-mono text-xs font-bold",
+                            "rounded-full border border-[#0F2033] px-3 py-1 font-mono text-[11px] font-bold",
                             slideMeta.chipBg
                           )}
                         >
                           {slideMeta.tag}
                         </span>
+                        <span className="rounded-full border border-current/25 px-2.5 py-0.5 font-mono text-[10px] font-bold opacity-80">
+                          {slideMeta.previewStat}
+                        </span>
                       </div>
 
-                      <div className="my-auto flex flex-col items-center text-center">
+                      <div className="my-auto flex flex-col items-center rounded-3xl border-[1.5px] border-current/15 bg-black/[0.04] px-5 py-7 text-center">
                         <span
                           className={cn(
                             "mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-[#0F2033] shadow-[0_4px_0_#0F2033]",
@@ -466,7 +507,7 @@ export function LandingFeatureBento({
                         </p>
                       </div>
 
-                      <span className="mx-auto inline-flex items-center gap-1 rounded-full border border-[#0F2033] bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#0F2033]">
+                      <span className="mx-auto inline-flex items-center gap-1 rounded-full border border-[#0F2033] bg-[#F8FAFC] px-4 py-1.5 text-xs font-bold text-[#0F2033] shadow-[0_2px_0_#0F2033]">
                         Klik untuk coba →
                       </span>
                     </button>
@@ -506,6 +547,26 @@ export function LandingFeatureBento({
                           className="pointer-events-none absolute -inset-y-8 left-0 z-30 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-[#F8FAFC]/45 to-transparent"
                         />
                       )}
+
+                      {/* Curated Top Card Bar */}
+                      <div className="relative z-10 mb-2 flex items-center justify-between gap-2">
+                        <span
+                          className={cn(
+                            "rounded-full border border-[#0F2033] px-3 py-0.5 font-mono text-[10.5px] font-bold",
+                            slideMeta.chipBg
+                          )}
+                        >
+                          {slideMeta.tag}
+                        </span>
+                        <span
+                          className={cn(
+                            "font-mono text-[10.5px] font-bold tabular-nums opacity-75",
+                            activeSlide === 6 ? "text-[#C6E8F8]" : "text-[#0F2033]"
+                          )}
+                        >
+                          {String(idx + 1).padStart(2, "0")} / 07
+                        </span>
+                      </div>
 
                       {/* Expanding Circular Ripple Background (Magic UI animated-theme-toggler effect) */}
                       {activeSlide === 2 && (
@@ -789,11 +850,11 @@ export function LandingFeatureBento({
                                     </span>
                                     <span
                                       className={cn(
-                                        "hidden w-full truncate text-center text-[9.5px] font-bold leading-none sm:block",
+                                        "hidden w-full text-center text-[9px] font-bold leading-none sm:block",
                                         active ? "text-[#0F2033]" : "text-[#3C5269]"
                                       )}
                                     >
-                                      {m.label.split(" ")[0]}
+                                      {MOOD_SHORT_LABEL[m.key]}
                                     </span>
                                   </button>
                                 );
@@ -1157,52 +1218,46 @@ export function LandingFeatureBento({
           </div>
         </div>
 
-        {/* Slide Dots + Mobile Arrows + Video-style Title Underneath */}
-        <div className="mt-6 flex flex-col items-center gap-3 text-center">
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={prevSlide}
-              aria-label="Slide sebelumnya"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
-            >
-              <ArrowLeft aria-hidden="true" className="h-4 w-4" />
-            </button>
+        {/* Compact Slide Dots + Mobile Arrows */}
+        <div className="mt-5 flex items-center justify-center gap-2.5 text-center">
+          <button
+            type="button"
+            onClick={prevSlide}
+            aria-label="Slide sebelumnya"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+          </button>
 
-            <div className="flex items-center gap-1.5">
-              {SLIDE_META.map((s, idx) => (
-                <button
-                  key={s.key}
-                  type="button"
-                  onClick={() =>
-                    goToSlide(idx, idx >= activeSlide ? 1 : -1)
-                  }
-                  aria-label={`Pilih ${s.headline}`}
-                  className={cn(
-                    "h-2.5 cursor-pointer rounded-full border border-[#0F2033] transition-[width,background-color]",
-                    activeSlide === idx
-                      ? "w-7 bg-[#FEE88C]"
-                      : "w-2.5 bg-[#FBF7F0]/60 hover:bg-[#FBF7F0]"
-                  )}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={nextSlide}
-              aria-label="Slide berikutnya"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
-            >
-              <ArrowRight aria-hidden="true" className="h-4 w-4" />
-            </button>
+          <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0]/15 px-3 py-1.5">
+            {SLIDE_META.map((s, idx) => (
+              <button
+                key={s.key}
+                type="button"
+                onClick={() =>
+                  goToSlide(idx, idx >= activeSlide ? 1 : -1)
+                }
+                aria-label={`Pilih ${s.headline}`}
+                className={cn(
+                  "h-2.5 cursor-pointer rounded-full border border-[#0F2033] transition-[width,background-color]",
+                  activeSlide === idx
+                    ? "w-7 bg-[#FEE88C]"
+                    : "w-2.5 bg-[#FBF7F0]/75 hover:bg-[#FBF7F0]"
+                )}
+              />
+            ))}
           </div>
 
-          <p className="font-[family-name:var(--font-titan)] text-2xl tracking-tight text-[#F8FAFC] sm:text-3xl">
-            {currentMeta.headline}
-          </p>
+          <button
+            type="button"
+            onClick={nextSlide}
+            aria-label="Slide berikutnya"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
+          >
+            <ArrowRight aria-hidden="true" className="h-4 w-4" />
+          </button>
         </div>
       </div>
-        </section>
-        );
+    </section>
+  );
 }

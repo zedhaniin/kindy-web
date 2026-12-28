@@ -1,29 +1,36 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "motion/react";
 import {
   ArrowRight,
-  Check,
+  CalendarDays,
+  CheckSquare,
   CloudRain,
   Droplets,
   Flame,
   Meh,
+  NotebookPen,
   Smile,
   Sparkles,
   StickyNote,
   Timer,
+  Wallet,
   Wind,
   Zap,
 } from "lucide-react";
-import type {
-  LandingHabitItem,
-  LandingTaskItem,
-} from "@/components/landing/LandingClientExperience";
+import { KindySpeechBubble } from "@/components/mascot/KindySpeechBubble";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import type { MoodType } from "@/db/schema";
 import { MOOD_MAP } from "@/lib/moods";
 import { cn } from "@/lib/utils";
+
+// Atur durasi animasi intro (dalam milidetik / ms) di sini:
+// - INTRO_HOLD_MS: lama layar intro diam sebelum naik (default 2000 ms = 2 detik)
+// - INTRO_SLIDE_DURATION_MS: lama tirai naik menghilang (default 500 ms = 0.5 detik)
+const INTRO_HOLD_MS = 1500;
+const INTRO_SLIDE_DURATION_MS = 500;
 
 const MOOD_ICONS: Record<MoodType, typeof Smile> = {
   happy: Smile,
@@ -44,32 +51,35 @@ function formatMiniClock(sec: number): string {
 export interface LandingHeroProps {
   isLoggedIn: boolean;
   sharedMood: MoodType;
-  habits: LandingHabitItem[];
   waterGlasses: number;
-  tasks: LandingTaskItem[];
   focusSec: number;
-  onToggleHabit: (id: string) => void;
-  onAdjustWater: (delta: number) => void;
   onJumpToSlide: (slideIndex: number) => void;
 }
 
 export function LandingHero({
   isLoggedIn,
   sharedMood,
-  habits,
   waterGlasses,
-  tasks,
   focusSec,
-  onToggleHabit,
-  onAdjustWater,
   onJumpToSlide,
 }: LandingHeroProps) {
   // Brief kinetic intro curtain (~0.95s, immediately skipped if prefers-reduced-motion)
   const [splashState, setSplashState] = useState<"open" | "closing" | "done">(
     "open"
   );
-  // Active card in the 3-screen fanned Hero mockup (0 = Habit, 1 = Mood, 2 = Focus/Notes)
+  // Active card in the 3-screen fanned Hero mockup (-1 = resting stack, 0..2 = lifted card)
   const [focusedScreen, setFocusedScreen] = useState<0 | 1 | 2>(1);
+
+  const fanWrapperRef = useRef<HTMLDivElement>(null);
+  const fanHandRef = useRef<HTMLDivElement>(null);
+  const fanCardRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
+  const fanControlRef = useRef<{
+    enterHand: () => void;
+    leaveHand: () => void;
+    hoverCard: (idx: number) => void;
+    bounceCard: (idx: number) => void;
+    selectMobileCard: (idx: 0 | 1 | 2) => void;
+  } | null>(null);
 
   useEffect(() => {
     const reduced = window.matchMedia(
@@ -79,53 +89,291 @@ export function LandingHero({
       const t = window.setTimeout(() => setSplashState("done"), 0);
       return () => window.clearTimeout(t);
     }
-    const t1 = window.setTimeout(() => setSplashState("closing"), 850);
-    const t2 = window.setTimeout(() => setSplashState("done"), 1350);
+    const t1 = window.setTimeout(() => setSplashState("closing"), INTRO_HOLD_MS);
+    const t2 = window.setTimeout(
+      () => setSplashState("done"),
+      INTRO_HOLD_MS + INTRO_SLIDE_DURATION_MS
+    );
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
     };
   }, []);
 
+  // DesignBookmark Fan Cards spring engine (bottom-pivot hand spread + per-card lift/scale springs)
+  useEffect(() => {
+    const wrapper = fanWrapperRef.current;
+    const hand = fanHandRef.current;
+    if (!wrapper || !hand) return;
+
+    const reduced = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+    const makeSpring = (x: number, k = 400, c = 30) => ({
+      x,
+      v: 0,
+      t: x,
+      k,
+      c: reduced ? 2 * Math.sqrt(k) : c,
+    });
+    const stepSpring = (
+      s: { x: number; v: number; t: number; k: number; c: number },
+      dt: number
+    ) => {
+      const a = -s.k * (s.x - s.t) - s.c * s.v;
+      s.v += a * dt;
+      s.x += s.v * dt;
+    };
+
+    const cardSprings = [0, 1, 2].map((i) => ({
+      i,
+      lift: makeSpring(0, 420, 20),
+      sc: makeSpring(1, 420, 22),
+    }));
+    const fanSpring = makeSpring(reduced ? 1 : 0, 220, 18);
+
+    let hot = reduced ? 1 : -1;
+    let clock = 0;
+    let userUntil = reduced ? Number.POSITIVE_INFINITY : 1.1;
+    let inside = false;
+    let onScreen = true;
+    let rafId = 0;
+    let last = performance.now();
+
+    const timers: { t: number; fn: () => void }[] = [];
+    const after = (sec: number, fn: () => void) => {
+      timers.push({ t: sec, fn });
+    };
+
+    function setHot(nextHot: number) {
+      hot = nextHot;
+      cardSprings.forEach((c) => {
+        c.lift.t = c.i === hot ? -24 : 0;
+        c.sc.t = c.i === hot ? 1.06 : 1;
+        const el = fanCardRefs.current[c.i];
+        if (el) {
+          el.style.zIndex = String(c.i === hot ? 5 : c.i === 1 ? 3 : 2);
+        }
+      });
+    }
+
+    function renderFrame() {
+      const room = wrapper ? wrapper.clientWidth : window.innerWidth;
+      const isNarrow = room < 540;
+      const spread = isNarrow ? 92 : 168;
+      const maxHandWidth = isNarrow ? 430 : 620;
+      const handScale = Math.min(1, Math.max(0.56, (room - 16) / maxHandWidth));
+
+      hand!.style.transform = `scale(${handScale.toFixed(4)})`;
+
+      cardSprings.forEach((c) => {
+        const el = fanCardRefs.current[c.i];
+        if (!el) return;
+        const d = c.i - 1;
+        const x = d * (12 + fanSpring.x * (spread - 12));
+        const r = d * (3.5 + fanSpring.x * 8.5);
+        const y = Math.abs(d) * fanSpring.x * 14 + c.lift.x;
+        el.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${r.toFixed(3)}deg) scale(${c.sc.x.toFixed(4)})`;
+      });
+    }
+
+    setHot(hot);
+    renderFrame();
+
+    if (reduced) {
+      fanControlRef.current = {
+        enterHand: () => { },
+        leaveHand: () => { },
+        hoverCard: (idx) => {
+          setHot(idx);
+          renderFrame();
+        },
+        bounceCard: () => { },
+        selectMobileCard: (idx) => {
+          setFocusedScreen(idx);
+          setHot(idx);
+          renderFrame();
+        },
+      };
+      const onResize = () => renderFrame();
+      window.addEventListener("resize", onResize);
+      return () => {
+        fanControlRef.current = null;
+        window.removeEventListener("resize", onResize);
+      };
+    }
+
+    fanControlRef.current = {
+      enterHand: () => {
+        inside = true;
+        userUntil = Number.POSITIVE_INFINITY;
+        fanSpring.t = 1;
+      },
+      leaveHand: () => {
+        inside = false;
+        userUntil = clock + 2;
+        fanSpring.t = 0;
+        setHot(-1);
+      },
+      hoverCard: (idx) => {
+        if (inside) {
+          setHot(idx);
+        }
+      },
+      bounceCard: (idx) => {
+        const target = cardSprings[idx];
+        if (target) {
+          target.lift.v = -260;
+        }
+        setHot(idx);
+      },
+      selectMobileCard: (idx) => {
+        setFocusedScreen(idx);
+        userUntil = clock + 4;
+        fanSpring.t = 1;
+        setHot(idx);
+        cardSprings[idx].lift.v = -220;
+      },
+    };
+
+    const SEQ = [
+      () => {
+        fanSpring.t = 1;
+      },
+      () => setHot(0),
+      () => setHot(1),
+      () => setHot(2),
+      () => setHot(-1),
+      () => {
+        fanSpring.t = 0;
+      },
+    ];
+    let stepIdx = 0;
+    function scheduleAuto() {
+      if (clock >= userUntil) {
+        SEQ[stepIdx % SEQ.length]();
+        stepIdx += 1;
+      }
+      after(stepIdx % SEQ.length === 0 ? 1.4 : 0.78, scheduleAuto);
+    }
+    scheduleAuto();
+
+    function loop(now: number) {
+      rafId = 0;
+      if (!onScreen || document.hidden) return;
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      clock += dt;
+
+      for (let i = timers.length - 1; i >= 0; i--) {
+        timers[i].t -= dt;
+        if (timers[i].t <= 0) {
+          const [item] = timers.splice(i, 1);
+          item.fn();
+        }
+      }
+
+      const sub = 4;
+      const subDt = dt / sub;
+      for (let k = 0; k < sub; k++) {
+        stepSpring(fanSpring, subDt);
+        cardSprings.forEach((c) => {
+          stepSpring(c.lift, subDt);
+          stepSpring(c.sc, subDt);
+        });
+      }
+
+      renderFrame();
+      rafId = requestAnimationFrame(loop);
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry.isIntersecting;
+      if (onScreen && !document.hidden && !rafId) {
+        last = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    });
+    observer.observe(wrapper);
+
+    const onVisibility = () => {
+      if (!document.hidden && onScreen && !rafId) {
+        last = performance.now();
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    last = performance.now();
+    rafId = requestAnimationFrame(loop);
+
+    return () => {
+      fanControlRef.current = null;
+      if (rafId) cancelAnimationFrame(rafId);
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+    };
+  }, []);
+
   const activeMoodMeta = MOOD_MAP[sharedMood];
   const ActiveMoodIcon = MOOD_ICONS[sharedMood];
-  const habitDone = habits.filter((h) => h.done).length;
-  const taskDone = tasks.filter((t) => t.done).length;
 
   return (
     <>
-      {/* 00:00–00:02 Kinetic Intro Curtain */}
+      {/* Centered Kinetic Intro Curtain */}
       {splashState !== "done" && (
         <div
           aria-hidden="true"
           onClick={() => setSplashState("done")}
+          style={{ transitionDuration: `${INTRO_SLIDE_DURATION_MS}ms` }}
           className={cn(
-            "fixed inset-0 z-50 flex flex-col items-center justify-end overflow-hidden bg-[#FEE88C] px-4 transition-transform duration-500 ease-in-out",
+            "fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#FEE88C] px-4 transition-transform ease-in-out",
             splashState === "closing" ? "-translate-y-full" : "translate-y-0"
           )}
         >
-          <div className="mb-6 flex flex-col items-center text-center">
-            <MoodPeekMonster
-              mood={null}
-              cheering
-              outlined
-              size={220}
-              className="animate-kindy-squash h-auto w-[180px] sm:w-[220px]"
-            />
-            <p className="mt-2 font-[family-name:var(--font-titan)] text-6xl tracking-tight text-[#006BA0] sm:text-8xl">
+          <motion.div
+            initial={{ opacity: 0, scale: 0.92, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ type: "spring", stiffness: 280, damping: 22 }}
+            className="flex flex-col items-center text-center"
+          >
+            <KindySpeechBubble
+              align="center"
+              className="mb-3 max-w-[290px] shadow-[0_4px_0_#0F2033]"
+            >
+              <p className="text-xs font-extrabold leading-snug text-[#0F2033] sm:text-sm">
+                “Hai! Aku Kindy, siap nemenin harimu!”
+              </p>
+            </KindySpeechBubble>
+
+            <motion.div
+              animate={{ y: [0, -6, 0], rotate: [0, -3, 2, -2, 0] }}
+              transition={{
+                repeat: Number.POSITIVE_INFINITY,
+                duration: 1.4,
+                ease: "easeInOut",
+              }}
+            >
+              <MoodPeekMonster
+                mood={null}
+                waving
+                waveArcColor="#006BA0"
+                outlined
+                size={215}
+                className="h-auto w-[176px] sm:w-[215px]"
+              />
+            </motion.div>
+
+            <p className="mt-1 font-[family-name:var(--font-titan)] text-6xl tracking-tight text-[#006BA0] sm:text-8xl">
               kindy
             </p>
-            <p className="mt-2 font-[family-name:var(--font-hand)] text-xl font-bold text-[#0F2033]">
+            <p className="mt-1.5 font-[family-name:var(--font-hand)] text-xl font-bold text-[#0F2033] sm:text-2xl">
               temen kebiasaanmu sehari-hari
             </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSplashState("done")}
-            className="mb-8 cursor-pointer rounded-full border border-[#0F2033]/30 bg-[#FBF7F0]/80 px-3.5 py-1 text-[11px] font-semibold text-[#0F2033]"
-          >
-            Lewati intro
-          </button>
+          </motion.div>
+
+
         </div>
       )}
 
@@ -173,12 +421,14 @@ export function LandingHero({
           <div className="relative z-10 mx-auto max-w-5xl px-4 pb-10 sm:px-8 sm:pb-14">
             {/* Mobile screen switcher tabs for 390px */}
             <div className="mb-4 flex justify-center gap-1.5 sm:hidden">
-              {(["Habit & Air", "Mood & Kindy", "Focus & Task"] as const).map(
+              {(["Kebiasaan", "Halo Kindy!", "Catatan & Rencana"] as const).map(
                 (label, idx) => (
                   <button
                     key={label}
                     type="button"
-                    onClick={() => setFocusedScreen(idx as 0 | 1 | 2)}
+                    onClick={() =>
+                      fanControlRef.current?.selectMobileCard(idx as 0 | 1 | 2)
+                    }
                     className={cn(
                       "cursor-pointer rounded-full border border-[#0F2033] px-3 py-1 text-[11px] font-bold transition-colors",
                       focusedScreen === idx
@@ -192,169 +442,223 @@ export function LandingHero({
               )}
             </div>
 
-            {/* 3 Fanned Screens Stage */}
+            {/* 3 Fanned Intro Cards Stage (DesignBookmark Fan Cards Physics) */}
             <div
+              ref={fanWrapperRef}
               data-gsap-hero-screens
-              className="relative mx-auto flex min-h-[340px] max-w-3xl items-center justify-center sm:min-h-[385px]"
+              className="relative mx-auto flex min-h-[320px] max-w-4xl items-center justify-center pt-4 sm:min-h-[380px]"
             >
-              {/* Screen 0: Habit & Air */}
               <div
-                className={cn(
-                  "relative w-[260px] rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_18px_40px_-12px_rgba(15,32,51,0.28)] transition-[transform,opacity] duration-300 sm:w-[270px]",
-                  focusedScreen === 0
-                    ? "z-30 scale-105 rotate-0 opacity-100"
-                    : "hidden -translate-x-48 -rotate-6 scale-95 opacity-95 sm:absolute sm:block"
-                )}
+                ref={fanHandRef}
+                onPointerEnter={() => fanControlRef.current?.enterHand()}
+                onPointerLeave={() => fanControlRef.current?.leaveHand()}
+                className="relative h-[284px] w-[250px] origin-center sm:h-[312px] sm:w-[278px]"
               >
-                {focusedScreen !== 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusedScreen(0)}
-                    aria-label="Fokuskan pratinjau Habit & Air"
-                    className="absolute inset-0 z-20 cursor-pointer rounded-[28px]"
-                  />
-                )}
-                <div className="flex items-center justify-between">
-                  <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
-                    Habit Hari Ini
-                  </span>
-                  <span className="rounded-full bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#206B47]">
-                    {habitDone}/{habits.length}
-                  </span>
-                </div>
-                <div className="mt-3 space-y-2">
-                  {habits.slice(0, 3).map((h) => (
-                    <button
-                      key={h.id}
-                      type="button"
-                      onClick={() => onToggleHabit(h.id)}
-                      className="flex w-full cursor-pointer items-center gap-2 rounded-xl bg-[#FBF7F0] px-2.5 py-2 text-left text-[11px] font-semibold text-[#0F2033] hover:bg-[#C6E8D6]/50"
-                    >
-                      <span
-                        className={cn(
-                          "inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-[#0F2033]",
-                          h.done ? "bg-[#C6E8D6]" : "bg-[#F8FAFC]"
-                        )}
-                      >
-                        {h.done && <Check aria-hidden="true" className="h-2.5 w-2.5" />}
-                      </span>
-                      <span className={cn("truncate", h.done && "line-through opacity-60")}>
-                        {h.title}
-                      </span>
-                    </button>
-                  ))}
-                </div>
-                <div className="mt-3 flex items-center justify-between rounded-xl bg-[#C6E8F8] px-3 py-2">
-                  <span className="font-mono text-[11px] font-bold tabular-nums text-[#0F2033]">
-                    Air: {waterGlasses}/8 gelas
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => onAdjustWater(1)}
-                    className="cursor-pointer rounded-full border border-[#0F2033] bg-[#FEE88C] px-2 py-0.5 text-[10px] font-bold text-[#0F2033]"
-                  >
-                    +1
-                  </button>
-                </div>
-              </div>
+                {/* Card 0 (Left): Lacak kebiasaanmu! — Calendar + Active Person (Wellness/Habit) */}
+                <div
+                  ref={(el) => {
+                    fanCardRefs.current[0] = el;
+                  }}
+                  onPointerEnter={() => fanControlRef.current?.hoverCard(0)}
+                  onClick={() => fanControlRef.current?.bounceCard(0)}
+                  style={{ transformOrigin: "50% 100%" }}
+                  className="absolute inset-0 flex cursor-pointer flex-col justify-between rounded-[26px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_18px_38px_-12px_rgba(15,32,51,0.28)] will-change-transform"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-extrabold text-[#3C5269]">
+                      01
+                    </span>
+                    <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033] bg-[#C6E8D6] px-2.5 py-0.5 text-[10px] font-bold text-[#0F2033]">
+                      <CalendarDays aria-hidden="true" className="h-3 w-3" />
+                      Kalender &amp; Wellness
+                    </span>
+                  </div>
 
-              {/* Screen 1: Mood & Kindy Buddy (Center Spotlight default) */}
-              <div
-                className={cn(
-                  "relative w-[275px] overflow-hidden rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] px-4 pt-4 pb-0 shadow-[0_22px_48px_-12px_rgba(15,32,51,0.32)] transition-[transform,opacity] duration-300 sm:w-[290px]",
-                  focusedScreen === 1
-                    ? "z-30 scale-105 rotate-0 opacity-100"
-                    : focusedScreen === 0
-                      ? "hidden translate-x-48 rotate-6 scale-95 opacity-95 sm:absolute sm:block"
-                      : "hidden -translate-x-48 -rotate-6 scale-95 opacity-95 sm:absolute sm:block"
-                )}
-              >
-                {focusedScreen !== 1 && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusedScreen(1)}
-                    aria-label="Fokuskan pratinjau Mood & Kindy"
-                    className="absolute inset-0 z-20 cursor-pointer rounded-[28px]"
-                  />
-                )}
-                <div className="flex items-center justify-between">
+                  {/* Illustration: Mini Calendar + Active Character Stretching */}
+                  <div className="my-auto flex items-center justify-center gap-3 rounded-2xl border-[1.5px] border-[#0F2033] bg-[#E4F5FE] p-3">
+                    {/* Mini Calendar Block */}
+                    <div className="flex w-20 shrink-0 flex-col items-center rounded-xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] pb-2 shadow-[0_3px_0_#0F2033]">
+                      <div className="w-full rounded-t-[10px] border-b-[1.5px] border-[#0F2033] bg-[#006BA0] py-0.5 text-center font-mono text-[9px] font-bold text-[#F8FAFC]">
+                        DES
+                      </div>
+                      <span className="mt-1 font-mono text-lg font-extrabold leading-none text-[#0F2033]">
+                        28
+                      </span>
+                      <div className="mt-1 flex gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#38EBA7]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#FEE88C]" />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#006BA0]" />
+                      </div>
+                    </div>
+
+                    {/* Cute Active Person Doing Light Stretch / Activity SVG */}
+                    <svg
+                      aria-hidden="true"
+                      viewBox="0 0 92 92"
+                      className="h-20 w-20 shrink-0"
+                    >
+                      <circle cx="46" cy="48" r="36" fill="#C6E8D6" />
+                      {/* Head */}
+                      <circle
+                        cx="46"
+                        cy="26"
+                        r="10"
+                        fill="#FEE88C"
+                        stroke="#0F2033"
+                        strokeWidth="2.5"
+                      />
+                      {/* Raised cheering/stretching arms */}
+                      <path
+                        d="M24 30 Q34 42 46 42 Q58 42 68 28"
+                        fill="none"
+                        stroke="#0F2033"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+                      {/* Body */}
+                      <rect
+                        x="38"
+                        y="39"
+                        width="16"
+                        height="22"
+                        rx="7"
+                        fill="#006BA0"
+                        stroke="#0F2033"
+                        strokeWidth="2.5"
+                      />
+                      {/* Legs in active stride */}
+                      <path
+                        d="M42 61 L33 77 M50 61 L60 76"
+                        stroke="#0F2033"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                      />
+                      {/* Tiny water drop accent */}
+                      <path
+                        d="M74 52 C74 52 79 58 79 61 A5 5 0 1 1 69 61 C69 58 74 52 74 52 Z"
+                        fill="#56B7EA"
+                        stroke="#0F2033"
+                        strokeWidth="1.8"
+                      />
+                    </svg>
+                  </div>
+
                   <div>
-                    <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
-                      Hai, Temen Kindy!
-                    </p>
-                    <p className="text-[11px] text-[#3C5269]">
-                      Mood lagi: <strong>{activeMoodMeta.label}</strong>
+                    <h2 className="font-[family-name:var(--font-fredoka)] text-lg font-bold leading-tight text-[#0F2033]">
+                      Lacak kebiasaanmu!
+                    </h2>
+                    <p className="mt-0.5 text-[11px] font-semibold text-[#3C5269]">
+                      Kalender harian, target air minum &amp; gerak ringan.
                     </p>
                   </div>
-                  <span
-                    style={{
-                      backgroundColor: activeMoodMeta.badgeBgVar,
-                      color: activeMoodMeta.badgeFgVar,
-                    }}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-[#0F2033]"
-                  >
-                    <ActiveMoodIcon aria-hidden="true" className="h-4 w-4" />
-                  </span>
                 </div>
 
+                {/* Card 1 (Center): Halo, aku Kindy! — Larger Mascot */}
                 <div
-                  style={{ backgroundColor: activeMoodMeta.badgeBgVar }}
-                  className="mt-3 flex flex-col items-center rounded-t-3xl px-3 pt-3 pb-0 transition-colors duration-300"
+                  ref={(el) => {
+                    fanCardRefs.current[1] = el;
+                  }}
+                  onPointerEnter={() => fanControlRef.current?.hoverCard(1)}
+                  onClick={() => fanControlRef.current?.bounceCard(1)}
+                  style={{ transformOrigin: "50% 100%" }}
+                  className="absolute inset-0 flex cursor-pointer flex-col justify-between overflow-hidden rounded-[26px] border-2 border-[#0F2033] bg-[#F8FAFC] px-4 pt-3.5 pb-0 shadow-[0_22px_44px_-12px_rgba(15,32,51,0.32)] will-change-transform"
                 >
-                  <p className="text-center text-[11px] font-semibold text-[#0F2033]">
-                    “{activeMoodMeta.validationCopy}”
-                  </p>
-                  <MoodPeekMonster
-                    mood={sharedMood}
-                    outlined
-                    size={165}
-                    className="mt-2 -mb-1"
-                  />
-                </div>
-              </div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-mono text-[10px] font-extrabold text-[#3C5269]">
+                          02
+                        </span>
+                        <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2 py-0.5 text-[9.5px] font-bold text-[#0F2033]">
+                          Teman Harian
+                        </span>
+                      </div>
+                      <h2 className="mt-1 font-[family-name:var(--font-fredoka)] text-base font-bold leading-tight text-[#0F2033]">
+                        Halo, aku Kindy!
+                      </h2>
+                      <p className="text-[11px] font-semibold text-[#3C5269]">
+                        Siap nemenin aktivitasmu.
+                      </p>
+                    </div>
+                    <span
+                      style={{
+                        backgroundColor: activeMoodMeta.badgeBgVar,
+                        color: activeMoodMeta.badgeFgVar,
+                      }}
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#0F2033]"
+                    >
+                      <ActiveMoodIcon aria-hidden="true" className="h-4 w-4" />
+                    </span>
+                  </div>
 
-              {/* Screen 2: Focus & Notes */}
-              <div
-                className={cn(
-                  "relative w-[260px] rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_18px_40px_-12px_rgba(15,32,51,0.28)] transition-[transform,opacity] duration-300 sm:w-[270px]",
-                  focusedScreen === 2
-                    ? "z-30 scale-105 rotate-0 opacity-100"
-                    : "hidden translate-x-48 rotate-6 scale-95 opacity-95 sm:absolute sm:block"
-                )}
-              >
-                {focusedScreen !== 2 && (
-                  <button
-                    type="button"
-                    onClick={() => setFocusedScreen(2)}
-                    aria-label="Fokuskan pratinjau Focus & Notes"
-                    className="absolute inset-0 z-20 cursor-pointer rounded-[28px]"
-                  />
-                )}
-                <div className="flex items-center justify-between">
-                  <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
-                    Fokus &amp; Catatan
-                  </span>
-                  <span className="rounded-full bg-[#FEE88C] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
-                    {taskDone}/{tasks.length} task
-                  </span>
-                </div>
-
-                <div className="mt-3 rounded-2xl bg-[#C6E8F8]/60 p-3 text-center">
-                  <p className="font-mono text-2xl font-bold tabular-nums text-[#0F2033]">
-                    {formatMiniClock(focusSec)}
-                  </p>
-                  <p className="text-[10px] font-semibold text-[#3C5269]">
-                    Timer Belajar Tenang
-                  </p>
+                  <div
+                    style={{ backgroundColor: activeMoodMeta.badgeBgVar }}
+                    className="mt-2 flex flex-1 flex-col items-center justify-end overflow-hidden rounded-t-[28px] px-2 pt-2 pb-0 transition-colors duration-300"
+                  >
+                    <MoodPeekMonster
+                      mood={sharedMood}
+                      outlined
+                      size={182}
+                      className="-mb-2 h-auto w-[166px] sm:w-[184px]"
+                    />
+                  </div>
                 </div>
 
-                <div className="mt-2.5 rounded-2xl bg-[#FED6B8]/65 p-3">
-                  <p className="text-[10px] font-bold text-[#94471E]">
-                    Notes Bebas · Privat
-                  </p>
-                  <p className="mt-1 line-clamp-2 text-[11px] text-[#0F2033]">
-                    Hari ini lumayan padat, tapi seneng sempet nyicil tugas!
-                  </p>
+                {/* Card 2 (Right): Catat dan rencanakan aktivitasmu! — Notes + Wallet + Task */}
+                <div
+                  ref={(el) => {
+                    fanCardRefs.current[2] = el;
+                  }}
+                  onPointerEnter={() => fanControlRef.current?.hoverCard(2)}
+                  onClick={() => fanControlRef.current?.bounceCard(2)}
+                  style={{ transformOrigin: "50% 100%" }}
+                  className="absolute inset-0 flex cursor-pointer flex-col justify-between rounded-[26px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_18px_38px_-12px_rgba(15,32,51,0.28)] will-change-transform"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] font-extrabold text-[#3C5269]">
+                      03
+                    </span>
+                    <span className="rounded-full border border-[#0F2033] bg-[#FED6B8] px-2.5 py-0.5 text-[10px] font-bold text-[#0F2033]">
+                      Notes · Dompet · Task
+                    </span>
+                  </div>
+
+                  {/* Clean Icon Cluster: Notes + Dompet + Task */}
+                  <div className="my-auto grid grid-cols-2 gap-2.5">
+                    <div className="flex flex-col items-center justify-center rounded-2xl border-[1.5px] border-[#0F2033] bg-[#FED6B8] p-3 shadow-[0_3px_0_#0F2033]">
+                      <NotebookPen
+                        aria-hidden="true"
+                        className="h-7 w-7 text-[#0F2033]"
+                      />
+                      <span className="mt-1 text-[10px] font-extrabold text-[#0F2033]">
+                        Notes
+                      </span>
+                    </div>
+                    <div className="flex flex-col items-center justify-center rounded-2xl border-[1.5px] border-[#0F2033] bg-[#C6E8F8] p-3 shadow-[0_3px_0_#0F2033]">
+                      <Wallet
+                        aria-hidden="true"
+                        className="h-7 w-7 text-[#0F2033]"
+                      />
+                      <span className="mt-1 text-[10px] font-extrabold text-[#0F2033]">
+                        Dompet
+                      </span>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-center gap-2 rounded-2xl border-[1.5px] border-[#0F2033] bg-[#C6E8D6] px-3 py-2 shadow-[0_3px_0_#0F2033]">
+                      <CheckSquare
+                        aria-hidden="true"
+                        className="h-5 w-5 text-[#0F2033]"
+                      />
+                      <span className="text-[11px] font-extrabold text-[#0F2033]">
+                        Task &amp; Fokus Terencana
+                      </span>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold leading-tight text-[#0F2033]">
+                      Catat dan rencanakan aktivitasmu!
+                    </h2>
+                  </div>
                 </div>
               </div>
             </div>
@@ -404,7 +708,7 @@ export function LandingHero({
               </p>
 
               <p className="mt-5 font-[family-name:var(--font-hand)] text-2xl font-bold text-[#006BA0] sm:text-3xl">
-                klik chip di atas buat langsung nyobain!
+                scroll buat langsung nyobain!
               </p>
             </div>
           </div>

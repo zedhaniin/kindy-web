@@ -5,6 +5,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { users, walletPockets, walletTransactions } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
+import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 import { getWalletStateForUser } from "@/lib/wallet";
 
@@ -128,6 +130,9 @@ export async function POST(request: Request) {
         { status: outcome.status }
       );
     }
+
+    await recordMeaningfulActivity(session.userId, tz);
+    await recordQuestProgress(session.userId, tz, "wallet_tx_1", 1);
 
     const state = await getWalletStateForUser(session.userId, tz);
     return NextResponse.json(state, { status: 201 });

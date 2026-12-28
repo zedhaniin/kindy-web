@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/db";
 import { noteFolders, notes, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
 import { recordMeaningfulActivity } from "@/lib/streak";
 
 const createNoteSchema = z.object({
@@ -91,10 +92,9 @@ export async function POST(request: Request) {
       .where(eq(users.id, session.userId))
       .limit(1);
 
-    await recordMeaningfulActivity(
-      session.userId,
-      user?.timezone ?? "Asia/Jakarta"
-    );
+    const tz = user?.timezone ?? "Asia/Jakarta";
+    await recordMeaningfulActivity(session.userId, tz);
+    await recordQuestProgress(session.userId, tz, "notes_create_1", 1);
 
     const [created] = await db
       .select()

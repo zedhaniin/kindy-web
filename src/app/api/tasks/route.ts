@@ -5,6 +5,8 @@ import { z } from "zod";
 import { db } from "@/db";
 import { tasks, users } from "@/db/schema";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
+import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 
 const createTaskSchema = z.object({
@@ -91,7 +93,21 @@ export async function POST(request: Request) {
       .where(eq(tasks.id, id))
       .limit(1);
 
-    return NextResponse.json({ task: created }, { status: 201 });
+    const [userRow] = await db
+      .select({ timezone: users.timezone })
+      .from(users)
+      .where(eq(users.id, session.userId))
+      .limit(1);
+    const tz = userRow?.timezone ?? "Asia/Jakarta";
+    await recordMeaningfulActivity(session.userId, tz);
+    const quest = await recordQuestProgress(
+      session.userId,
+      tz,
+      "task_add_1",
+      1
+    );
+
+    return NextResponse.json({ task: created, quest }, { status: 201 });
   } catch (err) {
     console.error("Create task error:", err);
     return NextResponse.json(

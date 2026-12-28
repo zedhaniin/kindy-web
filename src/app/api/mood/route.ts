@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { moodLogs, MOOD_VALUES, users } from "@/db/schema";
 import { pickAffirmation } from "@/lib/affirmations";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
 import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 
@@ -53,9 +54,13 @@ export async function POST(request: Request) {
       noteShort: noteShort || null,
     });
 
-    const streak = await recordMeaningfulActivity(
+    const tz = user?.timezone ?? "Asia/Jakarta";
+    const streak = await recordMeaningfulActivity(session.userId, tz);
+    const quest = await recordQuestProgress(
       session.userId,
-      user?.timezone ?? "Asia/Jakarta"
+      tz,
+      "mood_checkin",
+      1
     );
 
     const affirmation = await pickAffirmation({
@@ -70,6 +75,7 @@ export async function POST(request: Request) {
       localDate,
       affirmation,
       streak,
+      quest,
     });
   } catch (err) {
     console.error("Mood check-in error:", err);

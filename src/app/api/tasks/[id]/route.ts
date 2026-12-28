@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { tasks, users } from "@/db/schema";
 import { pickAffirmation } from "@/lib/affirmations";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
 import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 
@@ -105,6 +106,7 @@ export async function PATCH(
       const tz = user?.timezone ?? "Asia/Jakarta";
       const todayLocal = getLocalDateKey(tz);
       streakInfo = await recordMeaningfulActivity(session.userId, tz);
+      await recordQuestProgress(session.userId, tz, "task_done_2", 1);
 
       // Check if any remaining 'todo' tasks exist for today (or overall if no dated today tasks)
       const userTasks = await db

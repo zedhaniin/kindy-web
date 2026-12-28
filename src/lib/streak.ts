@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
+import { getMonthlyFreezeQuota } from "@/lib/pet-streak";
 import { getDiffInDays, getIsoWeekKey, getLocalDateKey } from "@/lib/timezone";
 
 export async function recordMeaningfulActivity(
@@ -13,14 +14,17 @@ export async function recordMeaningfulActivity(
   isComeback: boolean;
 }> {
   const todayLocal = getLocalDateKey(timezone);
+  const currentMonth = todayLocal.slice(0, 7);
   const currentWeek = getIsoWeekKey(timezone);
 
   const [user] = await db
     .select({
       currentStreak: users.currentStreak,
       longestStreak: users.longestStreak,
+      streakBrokenFrom: users.streakBrokenFrom,
       streakFreezeRemaining: users.streakFreezeRemaining,
-      streakFreezeResetWeek: users.streakFreezeResetWeek,
+      streakFreezeResetMonth: users.streakFreezeResetMonth,
+      petLevel: users.petLevel,
       lastActiveLocalDate: users.lastActiveLocalDate,
     })
     .from(users)
@@ -36,8 +40,11 @@ export async function recordMeaningfulActivity(
     };
   }
 
-  let freezeRemaining =
-    user.streakFreezeResetWeek === currentWeek ? user.streakFreezeRemaining : 2;
+  const quota = getMonthlyFreezeQuota(user.petLevel);
+  const freezeRemaining =
+    user.streakFreezeResetMonth === currentMonth
+      ? Math.min(quota, user.streakFreezeRemaining)
+      : quota;
 
   if (user.lastActiveLocalDate === todayLocal) {
     return {
@@ -49,22 +56,28 @@ export async function recordMeaningfulActivity(
   }
 
   let nextStreak = 1;
-  let usedFreeze = false;
+  let nextBrokenFrom = user.streakBrokenFrom;
   let isComeback = false;
 
   if (user.lastActiveLocalDate) {
     const gap = getDiffInDays(user.lastActiveLocalDate, todayLocal);
     if (gap === 1) {
       nextStreak = user.currentStreak + 1;
-    } else if (gap === 2 && freezeRemaining > 0 && user.currentStreak > 0) {
-      // Gentle Streak Freeze protects 1 missed day automatically
-      freezeRemaining -= 1;
+      nextBrokenFrom = 0;
+    } else if (gap <= 4 && user.currentStreak > 0) {
+      // Missed 1-3 full days: Frozen state unfreezes safely upon activity
       nextStreak = user.currentStreak + 1;
-      usedFreeze = true;
+      nextBrokenFrom = 0;
       isComeback = true;
     } else {
+      // Missed > 3 full days: keep previous streak in streakBrokenFrom if quota remains so user can still click "Pulihkan Streak"
+      if (user.currentStreak > 0 && freezeRemaining > 0) {
+        nextBrokenFrom = Math.max(nextBrokenFrom, user.currentStreak);
+      } else if (freezeRemaining <= 0) {
+        nextBrokenFrom = 0;
+      }
       nextStreak = 1;
-      isComeback = user.currentStreak > 0;
+      isComeback = user.currentStreak > 0 || nextBrokenFrom > 0;
     }
   }
 
@@ -75,7 +88,9 @@ export async function recordMeaningfulActivity(
     .set({
       currentStreak: nextStreak,
       longestStreak: nextLongest,
+      streakBrokenFrom: nextBrokenFrom,
       streakFreezeRemaining: freezeRemaining,
+      streakFreezeResetMonth: currentMonth,
       streakFreezeResetWeek: currentWeek,
       lastActiveLocalDate: todayLocal,
     })
@@ -84,7 +99,7 @@ export async function recordMeaningfulActivity(
   return {
     currentStreak: nextStreak,
     longestStreak: nextLongest,
-    usedFreeze,
+    usedFreeze: false,
     isComeback,
   };
 }

@@ -6,57 +6,34 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Bell,
   Calendar as CalendarIcon,
   Check,
-  CloudRain,
+  CheckCircle2,
+  Cookie,
+  CupSoda,
   Droplets,
   Eye,
   EyeOff,
-  Flame,
   HeartHandshake,
-  Info,
-  Meh,
-  Settings,
-  Smile,
-  Sparkles,
+  ListChecks,
   SquareCheck,
   Timer,
   Wallet,
-  Wind,
-  X,
-  Zap,
 } from "lucide-react";
 import {
   MoodCheckInView,
   type CheckInCompletedPayload,
 } from "@/components/checkin/MoodCheckInView";
 import { BreathingModal } from "@/components/home/BreathingModal";
+import { PetStreakStage } from "@/components/home/PetStreakStage";
 import { SpotlightTour } from "@/components/home/SpotlightTour";
-import { Mascot, type MascotPose } from "@/components/mascot/Mascot";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
 import type { MoodType } from "@/db/schema";
 import type { HomeCalendarDay } from "@/lib/home";
 import { MOOD_MAP } from "@/lib/moods";
+import type { DailyQuestDto, PetStreakState } from "@/lib/pet-streak-shared";
 import { cn } from "@/lib/utils";
-
-const MINI_MOOD_ICONS: Record<MoodType, typeof Smile> = {
-  happy: Smile,
-  calm: Wind,
-  energized: Zap,
-  neutral: Meh,
-  sad: CloudRain,
-  anxious: Sparkles,
-  angry: Flame,
-};
-
-interface NotificationDto {
-  id: string;
-  title: string;
-  body: string;
-  actionUrl: string | null;
-  isRead: boolean;
-  createdAt: string;
-}
 
 export interface HomeDashboardProps {
   user: {
@@ -73,6 +50,8 @@ export interface HomeDashboardProps {
     longestStreak: number;
     streakFreezeRemaining: number;
   };
+  petState: PetStreakState;
+  dailyQuests: DailyQuestDto[];
   greeting: string;
   todayMood: MoodType | null;
   affirmation: { id: string; message: string };
@@ -93,7 +72,14 @@ export interface HomeDashboardProps {
     monthIncomeIdr: number;
     monthExpenseIdr: number;
   };
-  notifications: NotificationDto[];
+  notifications: Array<{
+    id: string;
+    title: string;
+    body: string;
+    actionUrl: string | null;
+    isRead: boolean;
+    createdAt: string;
+  }>;
   unreadNotificationCount: number;
 }
 
@@ -109,7 +95,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
   const router = useRouter();
   const [todayMood, setTodayMood] = useState<MoodType | null>(props.todayMood);
   const [affirmation, setAffirmation] = useState(props.affirmation);
-  const [streak, setStreak] = useState(props.user.currentStreak);
+  const [petState, setPetState] = useState<PetStreakState>(props.petState);
 
   // Automatic 1x Check-in modal when no mood logged yet today
   const [checkInOpen, setCheckInOpen] = useState(props.todayMood === null);
@@ -117,10 +103,6 @@ export function HomeDashboard(props: HomeDashboardProps) {
     !props.user.hasSeenTour && props.todayMood !== null
   );
   const [breathingOpen, setBreathingOpen] = useState(false);
-  const [petInfoOpen, setPetInfoOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(props.unreadNotificationCount);
-  const [notifs, setNotifs] = useState(props.notifications);
 
   const [calendarView, setCalendarView] = useState<"day" | "week" | "month">(
     "week"
@@ -128,18 +110,6 @@ export function HomeDashboard(props: HomeDashboardProps) {
   const [hideWallet, setHideWallet] = useState(props.user.hideWalletAmounts);
   const [waterCount, setWaterCount] = useState(props.waterTodayCount);
   const [homeTasks, setHomeTasks] = useState(props.todayTasks);
-  const [celebratingPose, setCelebratingPose] = useState(false);
-
-  const moodMeta = todayMood ? MOOD_MAP[todayMood] : null;
-  const isNegativeToday = Boolean(moodMeta?.isNegative);
-
-  // Phase 2 behavior on /home: negative moods soothe with comfort.webp & soothing ambient glow
-  const petPose: MascotPose = celebratingPose
-    ? "celebrate"
-    : isNegativeToday
-      ? "comfort"
-      : "wave";
-  const stageGlow = moodMeta ? moodMeta.glowVar : "var(--brand-pastel)";
 
   const visibleCalendarDays =
     calendarView === "day"
@@ -148,11 +118,19 @@ export function HomeDashboard(props: HomeDashboardProps) {
         ? props.calendarDays.slice(-7)
         : props.calendarDays;
 
+  const completedQuestsCount = props.dailyQuests.filter(
+    (q) => q.completed
+  ).length;
+  const openTasksCount = homeTasks.filter((t) => t.status === "todo").length;
+
   function handleCheckInDone(payload: CheckInCompletedPayload) {
     setTodayMood(payload.mood);
     setAffirmation(payload.affirmation);
     if (payload.currentStreak !== undefined) {
-      setStreak(payload.currentStreak);
+      setPetState((prev) => ({
+        ...prev,
+        currentStreak: payload.currentStreak ?? prev.currentStreak,
+      }));
     }
     setCheckInOpen(false);
     if (!props.user.hasSeenTour) {
@@ -177,15 +155,6 @@ export function HomeDashboard(props: HomeDashboardProps) {
     });
   }
 
-  async function handleMarkNotifsRead() {
-    setNotifOpen((prev) => !prev);
-    if (unreadCount > 0) {
-      setUnreadCount(0);
-      setNotifs((prev) => prev.map((n) => ({ ...n, isRead: true })));
-      await fetch("/api/notifications", { method: "PATCH" }).catch(() => {});
-    }
-  }
-
   async function handleToggleWalletPrivacy() {
     const next = !hideWallet;
     setHideWallet(next);
@@ -208,7 +177,6 @@ export function HomeDashboard(props: HomeDashboardProps) {
       setWaterCount(data.value);
       if (data.affirmation?.message) {
         setAffirmation(data.affirmation);
-        setCelebratingPose(true);
       }
       router.refresh();
     }
@@ -227,10 +195,12 @@ export function HomeDashboard(props: HomeDashboardProps) {
     if (res.ok) {
       if (data.affirmation?.message) {
         setAffirmation(data.affirmation);
-        if (data.allDoneToday) setCelebratingPose(true);
       }
       if (data.streak?.currentStreak !== undefined) {
-        setStreak(data.streak.currentStreak);
+        setPetState((prev) => ({
+          ...prev,
+          currentStreak: data.streak.currentStreak,
+        }));
       }
       router.refresh();
     }
@@ -240,373 +210,270 @@ export function HomeDashboard(props: HomeDashboardProps) {
     props.user.fullName.trim().charAt(0).toUpperCase() || "K";
 
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <header className="flex items-center justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+    <div className="space-y-6">
+      {/* Top Greeting Header */}
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3.5">
           {props.user.avatarUrl ? (
             <Image
               src={props.user.avatarUrl}
               alt={props.user.fullName}
-              width={44}
-              height={44}
-              className="h-11 w-11 shrink-0 rounded-full border border-[var(--border-ui)] object-cover shadow-[var(--shadow-neu-up)]"
+              width={48}
+              height={48}
+              className="h-12 w-12 shrink-0 rounded-full border-2 border-[#0F2033] object-cover shadow-[0_3px_0_#0F2033]"
             />
           ) : (
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[var(--border-ui)] bg-[var(--brand-pastel)] text-sm font-bold text-text-primary shadow-[var(--shadow-neu-up)]">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FEE88C] font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033] shadow-[0_3px_0_#0F2033]">
               {initialLetter}
             </div>
           )}
           <div className="min-w-0">
-            <p className="text-base font-bold leading-tight text-text-primary sm:text-lg">
+            <h1 className="font-[family-name:var(--font-fredoka)] text-xl font-bold leading-tight text-[#0F2033] sm:text-2xl">
               {props.greeting}
-            </p>
-            <p className="truncate text-xs font-medium text-text-secondary">
-              @{props.user.username}
+            </h1>
+            <p className="truncate font-mono text-xs font-semibold text-[#3C5269]">
+              @{props.user.username} · Pelan-pelan aja hari ini
             </p>
           </div>
-        </div>
-
-        {/* Right: Streak, Notification Bell, Settings */}
-        <div
-          data-tour="header-actions"
-          className="relative flex shrink-0 items-center gap-2"
-        >
-          <div
-            title={`Streak ${streak} hari • Sisa hari istirahat minggu ini: ${props.user.streakFreezeRemaining}`}
-            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-ui)] bg-bg-surface px-3 py-1.5 text-xs font-bold tabular-nums text-text-primary shadow-[var(--shadow-neu-up)]"
-          >
-            <Flame className="h-3.5 w-3.5 text-[var(--accent-butter-text)]" />
-            <span>{streak}</span>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void handleMarkNotifsRead()}
-            aria-label="Buka notifikasi"
-            className="bento-interactive relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full text-text-primary"
-          >
-            <Bell className="h-4 w-4" />
-            {unreadCount > 0 && (
-              <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-[var(--brand-primary)]" />
-            )}
-          </button>
-
-          <Link
-            href="/settings"
-            aria-label="Account Settings"
-            className="bento-interactive inline-flex h-9 w-9 items-center justify-center rounded-full text-text-primary"
-          >
-            <Settings className="h-4 w-4" />
-          </Link>
-
-          {/* Notification Popover */}
-          <AnimatePresence>
-            {notifOpen && (
-              <motion.div
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: 6 }}
-                className="bento-card absolute right-0 top-12 z-40 w-72 rounded-2xl border border-[var(--border-ui)] p-4"
-              >
-                <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-bold text-text-primary">
-                    Pengingat & Info
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setNotifOpen(false)}
-                    className="cursor-pointer text-text-secondary hover:text-text-primary"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-                {notifs.length === 0 ? (
-                  <p className="py-3 text-xs text-text-secondary">
-                    Belum ada notifikasi baru. Semuanya tenang!
-                  </p>
-                ) : (
-                  <ul className="max-h-60 space-y-2 overflow-y-auto">
-                    {notifs.map((n) => (
-                      <li
-                        key={n.id}
-                        className="rounded-xl border border-[var(--border-soft)] bg-bg-base p-2.5 text-xs"
-                      >
-                        <p className="font-semibold text-text-primary">
-                          {n.title}
-                        </p>
-                        <p className="mt-0.5 text-[11px] text-text-secondary">
-                          {n.body}
-                        </p>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </motion.div>
-            )}
-          </AnimatePresence>
         </div>
       </header>
 
-      {/* Pet Highlight Card (Top of /home) */}
-      <section
-        data-tour="pet-card"
-        style={{ backgroundColor: stageGlow }}
-        className="relative overflow-hidden rounded-[28px] border border-[var(--border-ui)] p-5 shadow-[var(--shadow-neu-up)] transition-colors duration-300 sm:p-7"
-      >
-        <div className="grid grid-cols-1 items-center gap-5 md:grid-cols-12">
-          {/* Left: Speech Bubble + Metrics + Quick Actions */}
-          <div className="space-y-4 md:col-span-7">
-            <div className="flex flex-wrap items-center gap-2">
-              {moodMeta ? (
-                <span
-                  style={{
-                    backgroundColor: moodMeta.badgeBgVar,
-                    color: moodMeta.badgeFgVar,
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-ui)] px-3 py-1 text-xs font-semibold"
-                >
-                  <span>Mood hari ini: {moodMeta.label}</span>
-                </span>
-              ) : (
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-ui)] bg-bg-surface px-3 py-1 text-xs font-semibold text-text-primary">
-                  Belum cek mood hari ini
-                </span>
-              )}
-            </div>
-
-            {/* Speech Bubble Afirmasi */}
-            <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-surface/95 p-4 shadow-sm">
-              <p className="text-sm font-semibold leading-relaxed text-text-primary sm:text-base">
-                “{affirmation.message}”
-              </p>
-              <p className="mt-1 text-[11px] font-medium text-text-secondary">
-                — {props.user.petNickname}
-              </p>
-            </div>
-
-            {/* 2 Real Positive Metrics (NO Hunger/Happiness bars!) */}
-            <div className="grid grid-cols-2 gap-2.5">
-              <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-surface/90 px-3.5 py-2.5">
-                <p className="text-[11px] font-medium text-text-secondary">
-                  Fokus Hari Ini
-                </p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-text-primary">
-                  {props.focusMinutesToday} mnt
-                </p>
-              </div>
-              <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-surface/90 px-3.5 py-2.5">
-                <p className="text-[11px] font-medium text-text-secondary">
-                  Hidrasi Hari Ini
-                </p>
-                <p className="mt-0.5 font-mono text-sm font-bold tabular-nums text-text-primary">
-                  {waterCount} / {props.waterTarget} gelas
-                </p>
-              </div>
-            </div>
-
-            {/* Action Pills */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => setCheckInOpen(true)}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-sm transition-transform hover:-translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
-              >
-                <Smile className="h-3.5 w-3.5" />
-                <span>{todayMood ? "Ganti Mood" : "Cek Mood"}</span>
-              </button>
-
-              <Link
-                href="/focus"
-                className="bento-interactive inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-text-primary"
-              >
-                <Timer className="h-3.5 w-3.5" />
-                <span>Mulai Fokus</span>
-              </Link>
-
-              {isNegativeToday && (
-                <button
-                  type="button"
-                  onClick={() => setBreathingOpen(true)}
-                  className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-semibold text-text-primary"
-                >
-                  <Wind className="h-3.5 w-3.5" />
-                  <span>Latihan Napas 4-4-4</span>
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Right: Interactive Tappable Mascot */}
-          <div className="flex flex-col items-center justify-center md:col-span-5">
-            <button
-              type="button"
-              onClick={() => setPetInfoOpen(true)}
-              aria-label={`Lihat info ${props.user.petNickname}`}
-              className="group relative flex cursor-pointer flex-col items-center rounded-3xl p-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--brand-primary)]"
-            >
-              <Mascot pose={petPose} size={172} float priority />
-              <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-[var(--border-soft)] bg-bg-surface/90 px-2.5 py-0.5 text-[11px] font-medium text-text-secondary transition-colors group-hover:text-text-primary">
-                <Info className="h-3 w-3" />
-                <span>Ketuk {props.user.petNickname}</span>
-              </span>
-            </button>
-          </div>
-        </div>
-      </section>
+      {/* Interactive Pet Streak Stage (3D Pet + Feed + Drag/Drop Accessories + Level/Freeze) */}
+      <PetStreakStage
+        petNickname={props.user.petNickname}
+        todayMood={todayMood}
+        affirmationMessage={affirmation.message}
+        petState={petState}
+        onPetStateChange={setPetState}
+        onOpenCheckIn={() => setCheckInOpen(true)}
+        onOpenBreathing={() => setBreathingOpen(true)}
+      />
 
       {/* Non-diagnostic Gentle Reminder after >= 4 heavy consecutive days */}
       {props.showHeavyMoodReminder && (
-        <div className="bento-card flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-calm-bg)] px-5 py-4 text-[var(--mood-calm-fg)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#C6E8D6] px-5 py-4 text-[#0F2033] shadow-[0_4px_0_#0F2033]">
           <div className="flex items-start gap-3">
-            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0" />
+            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-[#206B47]" />
             <div className="text-xs leading-relaxed sm:text-sm">
               <p className="font-bold">
                 Beberapa hari ini rasanya cukup berat ya.
               </p>
-              <p className="mt-0.5 opacity-90">
-                Nggak apa-apa banget untuk istirahat sebentar atau cerita pelan-pelan ke orang terpercaya, guru BK, atau tenaga profesional kalau kamu butuh teman dengar.
+              <p className="mt-0.5 text-[#0F2033]/85">
+                Nggak apa-apa banget buat istirahat bentar atau cerita pelan-pelan
+                ke orang yang kamu percaya kalau butuh teman dengar.
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setBreathingOpen(true)}
-            className="cursor-pointer rounded-xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary"
+            className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
           >
             Napas Sebentar
           </button>
         </div>
       )}
 
-      {/* Mini Kalender (Day | Week | Month toggle + mood indicator dots + WCAG icon) */}
+      {/* 5 Daily Quests Card */}
       <section
-        data-tour="mini-calendar"
-        className="bento-card rounded-3xl p-5"
+        data-tour="header-actions"
+        className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <h2 className="text-sm font-bold text-text-primary">
-              Kalender Mood
-            </h2>
-            <div className="inline-flex rounded-full border border-[var(--border-soft)] bg-bg-sunken p-0.5 text-[11px] font-semibold">
-              {(
-                [
-                  { id: "day", label: "Hari" },
-                  { id: "week", label: "Minggu" },
-                  { id: "month", label: "Bulan" },
-                ] as const
-              ).map((tab) => (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setCalendarView(tab.id)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1 transition-colors",
-                    calendarView === tab.id
-                      ? "bg-bg-surface text-text-primary shadow-sm"
-                      : "text-text-secondary hover:text-text-primary"
-                  )}
-                >
-                  {tab.label}
-                </button>
-              ))}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#0F2033] bg-[#FEE88C]">
+              <ListChecks className="h-4 w-4 text-[#0F2033]" />
+            </span>
+            <div>
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033] sm:text-lg">
+                Misi Harian {props.user.petNickname}
+              </h2>
+              <p className="text-[11px] font-medium text-[#3C5269]">
+                5 misi acak tiap hari buat XP &amp; bekal makanan/minuman pet
+              </p>
             </div>
           </div>
 
-          <Link
-            href="/calendar"
-            aria-label="Buka kalender lengkap"
-            title="Buka Kalender Lengkap"
-            className="bento-interactive inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary"
-          >
-            <CalendarIcon className="h-3.5 w-3.5" />
-            <span>Kalender</span>
-          </Link>
+          <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#C6E8D6] px-3 py-1 font-mono text-xs font-bold tabular-nums text-[#206B47]">
+            {completedQuestsCount}/5 kelar
+          </span>
         </div>
 
-        <div
-          className={cn(
-            "mt-4 grid gap-2",
-            calendarView === "day"
-              ? "grid-cols-1"
-              : "grid-cols-7"
-          )}
-        >
-          {visibleCalendarDays.map((d) => {
-            const m = d.mood ? MOOD_MAP[d.mood] : null;
-            const MoodIcon = d.mood ? MINI_MOOD_ICONS[d.mood] : null;
+        <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-5">
+          {props.dailyQuests.map((quest) => {
+            const pct = Math.min(
+              100,
+              Math.round((quest.progress / Math.max(1, quest.target)) * 100)
+            );
             return (
               <div
-                key={d.dateKey}
-                title={m ? `${d.dateKey}: ${m.label}` : `${d.dateKey}: Belum ada catatan`}
-                aria-label={
-                  m ? `${d.dateKey}: Mood ${m.label}` : `${d.dateKey}: Kosong`
-                }
+                key={quest.id}
                 className={cn(
-                  "flex flex-col items-center gap-1 rounded-2xl border py-2",
-                  d.isToday
-                    ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)]/45"
-                    : "border-[var(--border-soft)] bg-bg-base"
+                  "flex flex-col justify-between rounded-2xl border-2 border-[#0F2033] p-3.5 transition-colors",
+                  quest.completed ? "bg-[#C6E8D6]" : "bg-[#FBF7F0]"
                 )}
               >
-                <span className="font-mono text-[10px] font-medium text-text-secondary">
-                  {d.weekdayShort}
-                </span>
-                <span className="font-mono text-xs font-bold tabular-nums text-text-primary">
-                  {d.dayNumber}
-                </span>
-                {m && MoodIcon ? (
-                  <span
-                    style={{
-                      backgroundColor: m.badgeBgVar,
-                      color: m.badgeFgVar,
-                    }}
-                    className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[var(--border-ui)]"
-                  >
-                    <MoodIcon className="h-3 w-3" />
-                  </span>
-                ) : (
-                  <span className="h-5 w-5 rounded-full border border-dashed border-[var(--border-soft)]" />
-                )}
+                <div>
+                  <div className="flex items-center justify-between gap-1.5">
+                    <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
+                      +{quest.xpReward} XP
+                    </span>
+                    {quest.rewardItem && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033] bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-bold text-[#0F2033]">
+                        {quest.rewardItem === "food" ? (
+                          <Cookie className="h-2.5 w-2.5 text-[#94471E]" />
+                        ) : (
+                          <CupSoda className="h-2.5 w-2.5 text-[#006BA0]" />
+                        )}
+                        <span>+1</span>
+                      </span>
+                    )}
+                  </div>
+
+                  <p className="mt-2.5 text-xs font-bold leading-snug text-[#0F2033]">
+                    {quest.title}
+                  </p>
+                </div>
+
+                <div className="mt-3">
+                  <div className="flex items-center justify-between font-mono text-[10px] font-bold tabular-nums text-[#3C5269]">
+                    <span>
+                      {quest.progress}/{quest.target}
+                    </span>
+                    {quest.completed && (
+                      <span className="inline-flex items-center gap-0.5 text-[#206B47]">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Kelar
+                      </span>
+                    )}
+                  </div>
+                  <div className="mt-1 h-2 w-full overflow-hidden rounded-full border border-[#0F2033] bg-[#F8FAFC]">
+                    <div
+                      style={{ width: `${pct}%` }}
+                      className={cn(
+                        "h-full rounded-full transition-all duration-300",
+                        quest.completed ? "bg-[#206B47]" : "bg-[#006BA0]"
+                      )}
+                    />
+                  </div>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* 4 Bento Preview Cards */}
+      {/* 4 Document-Folder Overview Metrics */}
       <section
         data-tour="bento-previews"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
-        {/* Card 1: Task */}
-        <div className="bento-card flex flex-col justify-between rounded-3xl p-5">
+        <DocumentFolderCard
+          compact
+          backHex="#206B47"
+          flapHex="#C6E8D6"
+          href="/task"
+          icon={<SquareCheck className="h-3.5 w-3.5 text-[#206B47]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Tugas Aktif
+          </p>
+          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-2xl tabular-nums text-[#206B47]">
+            {openTasksCount} Tugas
+          </p>
+        </DocumentFolderCard>
+
+        <DocumentFolderCard
+          compact
+          backHex="#D99B00"
+          flapHex="#FEE88C"
+          href="/focus"
+          icon={<Timer className="h-3.5 w-3.5 text-[#B45309]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Fokus Hari Ini
+          </p>
+          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-2xl tabular-nums text-[#0F2033]">
+            {props.focusMinutesToday} mnt
+          </p>
+        </DocumentFolderCard>
+
+        <DocumentFolderCard
+          compact
+          backHex="#006BA0"
+          flapHex="#C6E8F8"
+          href="/wellness"
+          icon={<Droplets className="h-3.5 w-3.5 text-[#006BA0]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Hidrasi
+          </p>
+          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-2xl tabular-nums text-[#006BA0]">
+            {waterCount}/{props.waterTarget} gls
+          </p>
+        </DocumentFolderCard>
+
+        <DocumentFolderCard
+          compact
+          backHex="#94471E"
+          flapHex="#FED6B8"
+          href="/wallet"
+          icon={<Wallet className="h-3.5 w-3.5 text-[#94471E]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Saldo Total
+          </p>
+          <p className="mt-0.5 truncate font-mono text-lg font-extrabold tabular-nums text-[#0F2033]">
+            {hideWallet
+              ? "Rp ••••••"
+              : formatRupiah(props.walletSummary.totalBalanceIdr)}
+          </p>
+        </DocumentFolderCard>
+      </section>
+
+      {/* Bottom 2-Column Workspace: Today's Tasks + Mood Calendar (Color Boxes + Monster Face) */}
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        {/* Left: Today's Quick Tasks & Water Shortcut */}
+        <section className="flex flex-col justify-between rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] lg:col-span-5">
           <div>
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary">
-                <SquareCheck className="h-4 w-4 text-[var(--brand-primary)]" />
-                Task
-              </span>
-              <Link
-                href="/task"
-                className="text-xs font-semibold text-[var(--brand-primary)] hover:underline"
-              >
-                Semua →
-              </Link>
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+                Langkah Hari Ini
+              </h2>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleQuickAddWater()}
+                  className="bento-interactive cursor-pointer rounded-full bg-[#C6E8F8] px-3 py-1 text-[11px] font-bold text-[#0F2033]"
+                >
+                  +1 Gelas
+                </button>
+                <Link
+                  href="/task"
+                  className="text-xs font-bold text-[#006BA0] hover:underline"
+                >
+                  Task →
+                </Link>
+              </div>
             </div>
+
             {homeTasks.length === 0 ? (
-              <p className="mt-3 text-xs leading-relaxed text-text-secondary">
-                Belum ada tugas aktif. Tambah langkah kecilmu di halaman Task!
-              </p>
+              <div className="mt-4 rounded-2xl border-2 border-dashed border-[#0F2033]/25 bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
+                Belum ada tugas aktif. Tambah satu hal ringan di halaman Task
+                kapan sempat.
+              </div>
             ) : (
-              <ul className="mt-3 space-y-2">
-                {homeTasks.map((task) => {
+              <ul className="mt-4 space-y-2.5">
+                {homeTasks.map((task, i) => {
                   const done = task.status === "done";
+                  const rowBgs = ["#C6E8F8", "#FEE88C", "#C6E8D6"];
                   return (
                     <li
                       key={task.id}
-                      className="flex items-center gap-2.5 rounded-xl border border-[var(--border-soft)] bg-bg-base px-3 py-2 text-xs font-medium text-text-primary"
+                      style={{
+                        backgroundColor: done ? "#E4ECF4" : rowBgs[i % 3],
+                      }}
+                      className="flex items-center justify-between gap-2.5 rounded-full border-2 border-[#0F2033] px-3.5 py-2.5 text-xs font-bold text-[#0F2033]"
                     >
                       <button
                         type="button"
@@ -614,122 +481,168 @@ export function HomeDashboard(props: HomeDashboardProps) {
                           !done && void handleQuickCompleteTask(task.id)
                         }
                         aria-label={`Selesaikan ${task.title}`}
-                        className={cn(
-                          "flex h-4 w-4 shrink-0 cursor-pointer items-center justify-center rounded border",
-                          done
-                            ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                            : "border-[var(--border-ui)] bg-bg-surface"
-                        )}
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
                       >
-                        {done && <Check className="h-3 w-3" />}
+                        <span
+                          className={cn(
+                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]",
+                            done
+                              ? "bg-[#0F2033] text-[#FEE88C]"
+                              : "bg-[#F8FAFC]"
+                          )}
+                        >
+                          {done && <Check className="h-3 w-3" />}
+                        </span>
+                        <span
+                          className={cn(
+                            "truncate",
+                            done && "line-through opacity-60"
+                          )}
+                        >
+                          {task.title}
+                        </span>
                       </button>
-                      <span
-                        className={cn(
-                          "truncate",
-                          done && "line-through opacity-60"
-                        )}
-                      >
-                        {task.title}
-                      </span>
                     </li>
                   );
                 })}
               </ul>
             )}
           </div>
-        </div>
 
-        {/* Card 2: Focus */}
-        <div className="bento-card flex flex-col justify-between rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary">
-              <Timer className="h-4 w-4 text-[var(--brand-primary)]" />
-              Focus
+          <div className="mt-4 flex items-center justify-between border-t-2 border-[#0F2033]/10 pt-3 text-xs">
+            <span className="font-medium text-[#3C5269]">
+              Samarkan nominal Wallet
             </span>
-            <Link
-              href="/focus"
-              className="bento-interactive rounded-xl px-3 py-1 text-xs font-semibold text-text-primary"
-            >
-              Mulai
-            </Link>
-          </div>
-          <div className="mt-4">
-            <p className="font-mono text-2xl font-bold tabular-nums text-text-primary">
-              {props.focusMinutesToday} menit
-            </p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Total waktu fokus tenang hari ini.
-            </p>
-          </div>
-        </div>
-
-        {/* Card 3: Wellness */}
-        <div className="bento-card flex flex-col justify-between rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <Link
-              href="/wellness"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary hover:underline"
-            >
-              <Droplets className="h-4 w-4 text-[var(--brand-primary)]" />
-              Wellness
-            </Link>
-            <button
-              type="button"
-              onClick={() => void handleQuickAddWater()}
-              className="bento-interactive cursor-pointer rounded-xl px-3 py-1 text-xs font-semibold text-text-primary"
-            >
-              +1 gelas
-            </button>
-          </div>
-          <div className="mt-4">
-            <p className="font-mono text-2xl font-bold tabular-nums text-text-primary">
-              {waterCount} / {props.waterTarget} gelas
-            </p>
-            <p className="mt-1 text-xs text-text-secondary">
-              Target minum harian yang bisa kamu sesuaikan kapan saja.
-            </p>
-          </div>
-        </div>
-
-        {/* Card 4: Wallet */}
-        <div className="bento-card flex flex-col justify-between rounded-3xl p-5">
-          <div className="flex items-center justify-between">
-            <Link
-              href="/wallet"
-              className="inline-flex items-center gap-1.5 text-sm font-bold text-text-primary hover:underline"
-            >
-              <Wallet className="h-4 w-4 text-[var(--brand-primary)]" />
-              Wallet
-            </Link>
             <button
               type="button"
               onClick={() => void handleToggleWalletPrivacy()}
               aria-label={
-                hideWallet ? "Tampilkan nominal saldo" : "Sembunyikan nominal saldo"
+                hideWallet
+                  ? "Tampilkan nominal saldo"
+                  : "Sembunyikan nominal saldo"
               }
-              className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-secondary"
+              className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FBF7F0] px-3 py-1 text-[11px] font-bold text-[#0F2033]"
             >
               {hideWallet ? (
-                <EyeOff className="h-4 w-4" />
+                <>
+                  <EyeOff className="h-3.5 w-3.5" />
+                  <span>Disembunyikan</span>
+                </>
               ) : (
-                <Eye className="h-4 w-4" />
+                <>
+                  <Eye className="h-3.5 w-3.5" />
+                  <span>Tampil</span>
+                </>
               )}
             </button>
           </div>
-          <div className="mt-4">
-            <p className="font-mono text-2xl font-bold tabular-nums text-text-primary">
-              {hideWallet
-                ? "Rp ••••••"
-                : formatRupiah(props.walletSummary.totalBalanceIdr)}
-            </p>
-            <p className="mt-1 font-mono text-[11px] tabular-nums text-text-secondary">
-              {hideWallet
-                ? "Nominal disembunyikan"
-                : `+${formatRupiah(props.walletSummary.monthIncomeIdr)} / -${formatRupiah(props.walletSummary.monthExpenseIdr)} bulan ini`}
-            </p>
+        </section>
+
+        {/* Right: Mini Mood Calendar (Color-coded rounded boxes + 2D Monster Expressions) */}
+        <section
+          data-tour="mini-calendar"
+          className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] lg:col-span-7"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+                Kalender Mood
+              </h2>
+              <div className="inline-flex rounded-full border-2 border-[#0F2033] bg-[#E4ECF4] p-0.5 text-[11px] font-bold">
+                {(
+                  [
+                    { id: "day", label: "Hari" },
+                    { id: "week", label: "Minggu" },
+                    { id: "month", label: "Bulan" },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setCalendarView(tab.id)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3 py-1 transition-all",
+                      calendarView === tab.id
+                        ? "border border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
+                        : "text-[#3C5269] hover:text-[#0F2033]"
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <Link
+              href="/calendar"
+              aria-label="Buka kalender lengkap"
+              className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#C6E8F8] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+            >
+              <CalendarIcon className="h-3.5 w-3.5" />
+              <span>Buka Kalender</span>
+            </Link>
           </div>
-        </div>
-      </section>
+
+          <div
+            className={cn(
+              "mt-4 grid gap-2",
+              calendarView === "day" ? "grid-cols-1" : "grid-cols-7"
+            )}
+          >
+            {visibleCalendarDays.map((d) => {
+              const m = d.mood ? MOOD_MAP[d.mood] : null;
+              return (
+                <div
+                  key={d.dateKey}
+                  style={{
+                    backgroundColor: m ? m.badgeBgVar : "#E4ECF4",
+                  }}
+                  title={
+                    m
+                      ? `${d.dateKey}: ${m.label}`
+                      : `${d.dateKey}: Belum diisi`
+                  }
+                  aria-label={
+                    m ? `${d.dateKey}: Mood ${m.label}` : `${d.dateKey}: Kosong`
+                  }
+                  className={cn(
+                    "flex flex-col items-center justify-between rounded-2xl border-2 px-1 py-2 transition-transform",
+                    d.isToday
+                      ? "border-[#0F2033] ring-2 ring-[#006BA0] shadow-[0_3px_0_#0F2033]"
+                      : m
+                        ? "border-[#0F2033]"
+                        : "border-[#0F2033]/20"
+                  )}
+                >
+                  <div className="text-center leading-tight">
+                    <span className="block font-mono text-[9px] font-bold text-[#3C5269]">
+                      {d.weekdayShort}
+                    </span>
+                    <span className="font-mono text-xs font-extrabold tabular-nums text-[#0F2033]">
+                      {d.dayNumber}
+                    </span>
+                  </div>
+
+                  <div className="mt-1 flex h-7 items-center justify-center">
+                    {d.mood ? (
+                      <MoodPeekMonster
+                        mood={d.mood}
+                        outlined
+                        size={28}
+                        className="shrink-0"
+                      />
+                    ) : (
+                      <span className="font-mono text-xs font-bold text-[#3C5269]/60">
+                        —
+                      </span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      </div>
 
       {/* Modals & Overlays */}
       <AnimatePresence>
@@ -746,68 +659,6 @@ export function HomeDashboard(props: HomeDashboardProps) {
               onCompleted={handleCheckInDone}
               onCancel={handleDismissCheckIn}
             />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Compact Pet Info Modal */}
-      <AnimatePresence>
-        {petInfoOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setPetInfoOpen(false)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/50 p-4 backdrop-blur-[2px]"
-          >
-            <motion.div
-              initial={{ scale: 0.94, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.94, opacity: 0 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bento-card relative w-full max-w-sm rounded-3xl border border-[var(--border-ui)] p-6 text-center"
-            >
-              <button
-                type="button"
-                onClick={() => setPetInfoOpen(false)}
-                aria-label="Tutup info pet"
-                className="absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl border border-[var(--border-ui)] bg-bg-surface text-text-secondary"
-              >
-                <X className="h-4 w-4" />
-              </button>
-              <div className="flex justify-center">
-                <Mascot pose="hero" size={140} float />
-              </div>
-              <h3 className="mt-2 text-lg font-bold text-text-primary">
-                {props.user.petNickname}
-              </h3>
-              <p className="mt-1 text-xs text-text-secondary">
-                Friendly Little Monster • Teman Tenangmu
-              </p>
-              <div className="mt-4 grid grid-cols-2 gap-2.5 text-left">
-                <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base p-3">
-                  <p className="text-[11px] text-text-secondary">Streak Aktif</p>
-                  <p className="font-mono text-base font-bold tabular-nums text-text-primary">
-                    {streak} hari
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base p-3">
-                  <p className="text-[11px] text-text-secondary">
-                    Streak Freeze
-                  </p>
-                  <p className="font-mono text-base font-bold tabular-nums text-text-primary">
-                    {props.user.streakFreezeRemaining} / 2 minggu ini
-                  </p>
-                </div>
-              </div>
-              <Link
-                href="/settings"
-                onClick={() => setPetInfoOpen(false)}
-                className="bento-interactive mt-4 inline-flex w-full items-center justify-center rounded-2xl py-2.5 text-xs font-semibold text-text-primary"
-              >
-                Ganti Nama Panggilan di Settings
-              </Link>
-            </motion.div>
           </motion.div>
         )}
       </AnimatePresence>

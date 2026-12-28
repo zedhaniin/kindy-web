@@ -56,8 +56,16 @@ export const users = mysqlTable("users", {
   hideWalletAmounts: boolean("hide_wallet_amounts").notNull().default(false),
   currentStreak: int("current_streak").notNull().default(0),
   longestStreak: int("longest_streak").notNull().default(0),
-  streakFreezeRemaining: int("streak_freeze_remaining").notNull().default(2),
+  streakBrokenFrom: int("streak_broken_from").notNull().default(0),
+  streakFreezeRemaining: int("streak_freeze_remaining").notNull().default(3),
   streakFreezeResetWeek: char("streak_freeze_reset_week", { length: 8 }),
+  streakFreezeResetMonth: char("streak_freeze_reset_month", { length: 7 }),
+  petLevel: int("pet_level").notNull().default(1),
+  petXp: int("pet_xp").notNull().default(0),
+  petFoodCount: int("pet_food_count").notNull().default(1),
+  petDrinkCount: int("pet_drink_count").notNull().default(1),
+  equippedAccessoryHead: varchar("equipped_accessory_head", { length: 32 }),
+  equippedAccessoryNeck: varchar("equipped_accessory_neck", { length: 32 }),
   lastActiveLocalDate: date("last_active_local_date", { mode: "string" }),
   createdAt: datetime("created_at")
     .notNull()
@@ -535,3 +543,34 @@ export const faqFeedback = mysqlTable("faq_feedback", {
     .default(sql`CURRENT_TIMESTAMP`)
     .$onUpdate(() => new Date()),
 });
+
+// 21. daily_quests (5 daily missions per user per localDate)
+export const dailyQuests = mysqlTable(
+  "daily_quests",
+  {
+    id: char("id", { length: 36 }).primaryKey(),
+    userId: char("user_id", { length: 36 })
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    localDate: date("local_date", { mode: "string" }).notNull(),
+    questKey: varchar("quest_key", { length: 48 }).notNull(),
+    title: varchar("title", { length: 120 }).notNull(),
+    slotIndex: int("slot_index").notNull(),
+    progress: int("progress").notNull().default(0),
+    target: int("target").notNull(),
+    xpReward: int("xp_reward").notNull(),
+    rewardItem: varchar("reward_item", { length: 16 }),
+    completedAt: datetime("completed_at"),
+    createdAt: datetime("created_at")
+      .notNull()
+      .default(sql`CURRENT_TIMESTAMP`),
+  },
+  (table) => [
+    uniqueIndex("uq_user_date_quest").on(
+      table.userId,
+      table.localDate,
+      table.questKey
+    ),
+    index("idx_daily_quests_user_date").on(table.userId, table.localDate),
+  ]
+);

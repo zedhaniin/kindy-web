@@ -6,6 +6,7 @@ import { db } from "@/db";
 import { habitLogs, habits, users } from "@/db/schema";
 import { pickAffirmation } from "@/lib/affirmations";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
 import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 import { getWellnessStateForUser } from "@/lib/wellness";
@@ -160,8 +161,18 @@ export async function POST(request: Request) {
         });
       }
 
+      let questReward: Awaited<ReturnType<typeof recordQuestProgress>> | null =
+        null;
       if (parsed.data.delta > 0) {
         await recordMeaningfulActivity(session.userId, tz);
+        questReward = await recordQuestProgress(
+          session.userId,
+          tz,
+          targetHabit.type === "water"
+            ? ["water_4", "water_2", "wellness_2"]
+            : "wellness_2",
+          parsed.data.delta
+        );
       }
 
       const affirmation = newlyCompleted
@@ -174,6 +185,7 @@ export async function POST(request: Request) {
         targetValue: targetHabit.targetValue,
         completed: nextVal >= targetHabit.targetValue,
         affirmation,
+        quest: questReward,
       });
     }
 

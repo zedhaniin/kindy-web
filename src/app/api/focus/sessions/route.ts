@@ -11,6 +11,7 @@ import {
 } from "@/db/schema";
 import { pickAffirmation } from "@/lib/affirmations";
 import { getSession } from "@/lib/auth";
+import { recordQuestProgress } from "@/lib/pet-streak";
 import { recordMeaningfulActivity } from "@/lib/streak";
 import { getLocalDateKey } from "@/lib/timezone";
 
@@ -129,6 +130,12 @@ export async function POST(request: Request) {
     let affirmation: { id: string; message: string } | null = null;
     if (status === "completed") {
       await recordMeaningfulActivity(session.userId, tz);
+      await recordQuestProgress(
+        session.userId,
+        tz,
+        "focus_15m",
+        durationMinutes
+      );
       affirmation = await pickAffirmation({
         triggerKey: "focus_completed",
         mood: null,

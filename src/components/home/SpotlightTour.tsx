@@ -6,18 +6,18 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 const TOUR_STEPS = [
   {
     target: "pet-card",
-    title: "1. Pet & Mood Harian",
-    body: "Di sini Kindy nyapa kamu pakai afirmasi hangat. Kamu bisa ganti mood kapan aja dan cek fokus serta minum air hari ini.",
+    title: "1. Pet Streak & Aksesoris",
+    body: "Ketuk pet biar menyapa, kasih camilan/minuman buat tambah XP, dan drag aksesoris ke atas pet sesuai levelmu.",
   },
   {
     target: "header-actions",
-    title: "2. Streak, Notifikasi & Settings",
-    body: "Pantau streak harian (ada 2 jatah istirahat per minggu tanpa hukuman!), cek pengingat di lonceng, atau atur akun & tema.",
+    title: "2. 5 Misi Harian",
+    body: "Selesaikan misi ringan tiap hari (acak tiap tanggal) buat naikin level pet. Bolong 1–3 hari aman membeku, dan kamu punya kuota pulihkan bulanan!",
   },
   {
     target: "mini-calendar",
-    title: "3. Kalender Mini",
-    body: "Lihat titik warna mood per tanggal dalam tampilan Hari, Minggu, atau Bulan. Klik ikon kalender untuk buka kalender lengkap.",
+    title: "3. Kalender Mood",
+    body: "Tiap kotak tanggal berubah warna dan ekspresi sesuai mood hari itu. Klik Buka Kalender untuk jadwal & deadline lengkap.",
   },
   {
     target: "bento-previews",
@@ -112,25 +112,25 @@ export function SpotlightTour({
 
       {/* Floating Popover Card */}
       <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md sm:bottom-10">
-        <div className="bento-card rounded-3xl border border-[var(--border-ui)] p-5 shadow-xl">
+        <div className="rounded-[28px] border-2 border-[#0F2033] bg-[#FBF7F0] p-5 shadow-[0_6px_0_#0F2033]">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[11px] font-semibold text-[var(--brand-primary)]">
+            <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
               LANGKAH {stepIdx + 1} / {TOUR_STEPS.length}
             </span>
             <button
               type="button"
               onClick={onComplete}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold text-[#3C5269] hover:bg-[#E4ECF4] hover:text-[#0F2033]"
             >
               <X className="h-3.5 w-3.5" />
               <span>Lewati tur</span>
             </button>
           </div>
 
-          <h3 className="mt-2 text-lg font-bold text-text-primary">
+          <h3 className="mt-2 font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]">
             {step.title}
           </h3>
-          <p className="mt-1.5 text-sm leading-relaxed text-text-secondary">
+          <p className="mt-1.5 text-sm leading-relaxed text-[#3C5269]">
             {step.body}
           </p>
 
@@ -139,7 +139,7 @@ export function SpotlightTour({
               type="button"
               disabled={stepIdx === 0}
               onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs font-semibold text-text-primary disabled:cursor-not-allowed disabled:opacity-40"
+              className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033] disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Kembali</span>
@@ -154,7 +154,7 @@ export function SpotlightTour({
                   setStepIdx((i) => i + 1);
                 }
               }}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+              className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
             >
               <span>{isLast ? "Selesai" : "Lanjut"}</span>
               {!isLast && <ChevronRight className="h-3.5 w-3.5" />}

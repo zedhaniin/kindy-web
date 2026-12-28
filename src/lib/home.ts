@@ -11,6 +11,10 @@ import {
 } from "@/db/schema";
 import { pickAffirmation } from "@/lib/affirmations";
 import { MOOD_MAP } from "@/lib/moods";
+import {
+  ensureDailyQuestsForUser,
+  syncAndGetPetStreakState,
+} from "@/lib/pet-streak";
 import { getLocalDateKey, getLocalGreeting, shiftLocalDateKey } from "@/lib/timezone";
 import { getWellnessStateForUser } from "@/lib/wellness";
 
@@ -50,12 +54,12 @@ export async function getHomeData(userId: string) {
   const monthStart = `${todayLocal.slice(0, 7)}-01`;
   const thirtyDaysAgo = shiftLocalDateKey(todayLocal, -29);
 
-  // Auto-seed default habits & generate due habit notifications seamlessly
-  const wellnessState = await getWellnessStateForUser(
-    userId,
-    tz,
-    user.dailyWaterTarget
-  );
+  // Auto-seed default habits, sync pet streak & ensure 5 daily quests
+  const [wellnessState, petState, dailyQuests] = await Promise.all([
+    getWellnessStateForUser(userId, tz, user.dailyWaterTarget),
+    syncAndGetPetStreakState(userId, tz),
+    ensureDailyQuestsForUser(userId, todayLocal),
+  ]);
 
   const [
     recentMoods,
@@ -208,10 +212,27 @@ export async function getHomeData(userId: string) {
       petNickname: user.petNickname,
       hasSeenTour: user.hasSeenTour,
       hideWalletAmounts: user.hideWalletAmounts,
+      currentStreak: petState?.currentStreak ?? user.currentStreak,
+      longestStreak: petState?.longestStreak ?? user.longestStreak,
+      streakFreezeRemaining:
+        petState?.freezeRemaining ?? user.streakFreezeRemaining,
+    },
+    petState: petState ?? {
       currentStreak: user.currentStreak,
       longestStreak: user.longestStreak,
-      streakFreezeRemaining: user.streakFreezeRemaining,
+      streakBrokenFrom: 0,
+      streakStatus: "active" as const,
+      freezeRemaining: user.streakFreezeRemaining,
+      freezeQuota: 3,
+      petLevel: 1,
+      petXp: 0,
+      petXpNeeded: 50,
+      petFoodCount: 1,
+      petDrinkCount: 1,
+      equippedAccessoryHead: null,
+      equippedAccessoryNeck: null,
     },
+    dailyQuests,
     greeting: getLocalGreeting(tz),
     todayLocal,
     todayMood,

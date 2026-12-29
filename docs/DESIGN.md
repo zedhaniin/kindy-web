@@ -25,14 +25,16 @@
 
 Desain baru Kindy memadukan blok warna cerah-tenang yang terkurasi, kartu super membulat berborder crisp navy `#0F2033`, bayangan padat bawah (*solid tactile drop shadow*), serta karakter maskot 2D bantet yang ekspresif.
 
-- **Mode Utama — Light Mode Only (`kindy-light-lock` di area publik & Light-First di aplikasi):**
-  Seluruh pengalaman publik memakai latar terang yang hangat & hidup (tanpa toggle Dark Slate di Landing Page). Halaman dalam aplikasi mengikuti arah **Light-First** berbasis kanvas hangat `#FBF7F0` / `#F4F6F8` dan permukaan `#F8FAFC`. *(Token `.dark` Dark Slate `#121E2B` di `globals.css` dipertahankan sementara hanya sebagai warisan teknis untuk halaman lama yang belum di-redesign).*
+- **Mode Utama — Light-Only Warm Oat Cream (`#FBF7F0`) di Seluruh Aplikasi (`ThemeProvider` & `globals.css`):**
+  Seluruh landing, Auth, dan workspace dalam aplikasi memakai tema terang hangat (`#FBF7F0` Warm Oat Cream + permukaan `#F8FAFC` / kertas `#FFFDF8`) dengan toggle Dark Slate dinonaktifkan di `ThemeProvider` & `SettingsView` demi konsistensi visual dan kontras border `#0F2033` yang rapi.
 - **Border & Bayangan Taktil:**
   - Border tegas hangat: `2px solid #0F2033` (`border-[1.5px]` pada pill kompak/sub-elemen), bukan hitam pekat `#000000`.
   - Bayangan solid taktil di bawah: `shadow-[0_3px_0_#0F2033]` untuk tombol/pill, `shadow-[0_4px_0_#0F2033]`–`shadow-[0_6px_0_#0F2033]` untuk kartu & folder, dan `shadow-[0_22px_50px_-14px_rgba(15,32,51,0.45)]` untuk kartu panggung utama.
   - Fisika tekan: `hover:-translate-y-0.5` dan `active:translate-y-0.5` / `active:scale-[0.97]`.
 - **Komponen Khas Kindy v4.0:**
-  - **Document Folder Cards (`StatDocumentFolder`):** Cangkang folder berwarna tegas (`#006BA0`, `#D99B00`, `#206B47`) dengan lembar kertas `#FFFDF8` mengintip di belakang, tab telinga kiri melengkung S-curve berisi ikon persegi, dan angka/judul besar langsung di permukaan flap pastel tanpa kotak bersarang di dalamnya (*no box-soup*).
+  - **Document Folder Cards (`src/components/ui/DocumentFolderCard.tsx`):** Cangkang folder berwarna tegas (`#006BA0`, `#D99B00`, `#206B47`, `#94471E`, `#942929`) dengan lembar kertas `#FFFDF8` mengintip di belakang, tab telinga kiri melengkung S-curve berisi ikon persegi, dan angka/judul besar langsung di permukaan flap pastel tanpa kotak bersarang di dalamnya (*no box-soup*) — dipakai di Landing stats, ringkasan `/home`, serta ringkasan saldo `/wallet`.
+  - **Kalender Mood Kotak Warna & Ekspresi (`HomeDashboard` & `CalendarWorkspace`):** Tiap kotak tanggal berubah warna pastel sesuai 7 mood Kindy dan menampilkan ekspresi wajah 2D `<MoodPeekMonster />` di tengah kotak (tetap disertai `aria-label` untuk WCAG).
+  - **Pet Streak Stage (`/home` — `PetStreakStage`):** Mempertahankan karakter 3D `.webp` (`<Mascot />`) khusus untuk Pet Streak yang bisa diketuk, diberi camilan/minuman (`+15 XP`), dipasang aksesoris drag-and-drop (*auto-snap* slot kepala/leher terbuka tiap kelipatan 5 level), 5 misi harian acak, serta tombol **Pulihkan Streak** (beku aman 1–3 hari; >3 hari butuh kuota bulanan `3/4/5` sesuai level).
   - **Fan Cards (`LandingHero`):** Tumpukan 3 kartu perkenalan dengan titik poros bawah (`50% 100%`) yang mengipas terbuka otomatis atau saat di-hover dan memantul lembut saat diklik.
   - **Cover-Flow Liquid Carousel (`LandingFeatureBento`):** Kartu aktif dikelilingi kartu samping bergaya dek koleksi (`scale: 0.86`, miring `±3.5°`) dengan navigasi tombol panah `←`/`→` (bebas swipe-hijack agar slider & swipe-row di dalam kartu aman) plus efek sapuan kilau likuid SVG (`feTurbulence` + `feDisplacementMap`).
   - **Giant Mascot Dome (`#cerita` & Closing Footer):** Kubah lengkung lebar (`rounded-t-[50%_170px] sm:rounded-t-[50%_230px]`) menampilkan wajah raksasa Kindy (`tanduk kuning + mata oval + senyum ω`) dan floating pills yang bergerak lembut.
@@ -76,7 +78,7 @@ Desain baru Kindy memadukan blok warna cerah-tenang yang terkurasi, kartu super 
 ## 4. Sistem Maskot & Micro-Interaction Komponen
 
 - **Maskot 2D Utama (`<MoodPeekMonster />` & `<KindyBrandMark />`):**
-  Monster mochi bantet berwarna biru langit (`#8CCBF0`), perut & jambul `M` `#C6E8F8`, dua tanduk `#FEE88C`, outline `#0F2033`, tersedia mode `outlined`, `waving` (`waveArcColor`), `cheering`, `sitting`, `ledgePaws`, dan `glanceX`. Wajib dipakai di area publik, Auth, serta diperluas ke dalam workspace aplikasi agar konsisten dari depan sampai dalam.
+  Monster mochi bantet berwarna biru langit (`#8CCBF0`), perut & jambul `M` `#C6E8F8`, dua tanduk `#FEE88C`, outline `#0F2033`, tersedia mode `outlined`, `waving` (`waveArcColor`), `cheering`, `sitting`, `ledgePaws`, dan `glanceX`. Wajib dipakai di Landing Page, Auth, Onboarding, Check-In, Mini/Full Calendar, Modal Napas, serta empty-state/toast di `Task`, `Notes`, `Focus`, dan `Wellness`. *(Maskot statis 3D `.webp` `<Mascot />` hanya dipertahankan khusus pada Pet Streak `/home`.)*
 - **Pola Komponen Interaktif Standar (Sudah Teruji di `/` dan App):**
   1. **Wellness Botol Minum (`WaterBottleGraphic`):** Siluet botol Kindy diisi simulasi fisika cairan 1D (*slosh*, meniskus, gelembung naik via `requestAnimationFrame`), mendukung tap `+1` maupun drag vertikal/keyboard.
   2. **Wellness Activity Rings (`ActivityRingsCard`):** Cincin progres SVG konsentris ala *Apple Activity Card* (`#006BA0`, `#18864D`, `#D97706`) yang merespons progres hidrasi, makan, tidur, dan gerak.
@@ -86,9 +88,8 @@ Desain baru Kindy memadukan blok warna cerah-tenang yang terkurasi, kartu super 
 
 ---
 
-## 5. Peta Arsitektur Halaman & Arah Penyelarasan Internal App
+## 5. Peta Arsitektur Halaman (Status Selaras v4.0)
 
-- **Landing Page (`/`):** Sudah menggunakan **v4.0 penuh** (Intro Curtain terpusat melambai + `INTRO_HOLD_MS` → Navbar menyusut ke logo tengah saat scroll → Hero Fan Cards `01–03` + oversized interactive chips → Cover-Flow Liquid Carousel 7 fitur → Chunky Sky-Blue Dome + floating pills → Editorial `ENTENG` + 3 `StatDocumentFolder` → Master–Detail FAQ + `/api/faq-feedback` → Giant Butter Smile Dome Footer + morphing `"Kembali ke atas ↑"` pill, ditenagai `Lenis` + `GSAP ScrollTrigger`).
-- **Auth Flow (`/login`, `/register`, `/verify-otp`, `/forgot-password`) & Ruang Dalam App (`AppShell`: `/home`, `/onboarding`, `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings`):**
-  - Rute `/wellness`, `/wallet`, dan `/notes` sudah memakai komponen interaktif baru (`WaterBottleGraphic` slosh, `ActivityRingsCard`, `SpendingRingCard`, `SwipeNoteRow`).
-  - Tahap berikutnya: menyelaraskan tampilan permukaan, header, warna *color-block* `#FBF7F0`/`#AEE2FA`/`#FEE88C`/`#C6E8D6`, tipografi `Fredoka` + `Titan One` aksen, dan maskot `<MoodPeekMonster />` di halaman-halaman dalam aplikasi agar 100% senada dengan `/`!
+- **Landing Page (`/`):** Menggunakan **v4.0 penuh** (Intro Curtain terpusat melambai + `INTRO_HOLD_MS` → Navbar collapse ke logo tengah saat scroll → Hero Fan Cards `01–03` → Cover-Flow Liquid Carousel 7 fitur → Chunky Sky-Blue Dome → Editorial `ENTENG` + 3 `DocumentFolderCard` → Master–Detail FAQ + `/api/faq-feedback` → Giant Butter Smile Dome Footer + morphing `"Kembali ke atas ↑"` pill, ditenagai `Lenis` + `GSAP ScrollTrigger`).
+- **Auth, Preloader & Onboarding (`/login`, `/register`, `/verify-otp`, `/forgot-password`, `/onboarding`):** Diselaraskan ke kanvas `#FBF7F0`, border `#0F2033`, tombol `.kindy-pill-btn`, `CodeSlots`, serta 2D `<MoodPeekMonster />` di seluruh slide & modal.
+- **Ruang Dalam App (`AppShell`: `/home`, `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings`):** Seluruh workspace memakai kanvas `#FBF7F0` Light-Only, sidebar pill / mobile floating pill dock + Lonceng Notifikasi Global, serta komponen khas Kindy (`DocumentFolderCard`, `PetStreakStage`, Spring Mood Slider, `WaterBottleGraphic`, `ActivityRingsCard`, `SpendingRingCard`, `SwipeNoteRow`, Kalender Mood kotak warna + wajah 2D, dan Focus alarm berulang).

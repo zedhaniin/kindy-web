@@ -1,4 +1,5 @@
 let sharedAudioCtx: AudioContext | null = null;
+const activeAlarmTimers: number[] = [];
 
 function getAudioContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
@@ -69,7 +70,31 @@ export function playFocusCompleteChime(): void {
       { freq: 783.99, delaySec: 0.26, durationSec: 0.55 },
       { freq: 1046.5, delaySec: 0.4, durationSec: 0.85 },
     ],
-    0.15
+    0.16
+  );
+}
+
+export function stopFocusAlarmSequence(): void {
+  if (typeof window === "undefined") return;
+  while (activeAlarmTimers.length > 0) {
+    const id = activeAlarmTimers.pop();
+    if (id !== undefined) {
+      window.clearTimeout(id);
+    }
+  }
+}
+
+/**
+ * Plays a gentle 3-round chime spaced out so users locked into another window
+ * don't miss session completion, without feeling jarring.
+ */
+export function playFocusAlarmSequence(): void {
+  stopFocusAlarmSequence();
+  playFocusCompleteChime();
+  if (typeof window === "undefined") return;
+  activeAlarmTimers.push(
+    window.setTimeout(() => playFocusCompleteChime(), 1900),
+    window.setTimeout(() => playFocusCompleteChime(), 3800)
   );
 }
 
@@ -81,6 +106,6 @@ export function playBreakCompleteChime(): void {
       { freq: 659.25, delaySec: 0.16, durationSec: 0.45 },
       { freq: 880.0, delaySec: 0.34, durationSec: 0.72 },
     ],
-    0.12
+    0.14
   );
 }

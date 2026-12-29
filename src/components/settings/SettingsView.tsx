@@ -338,11 +338,11 @@ export function SettingsView({
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
           Account Settings
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Atur profil, tema tampilan, privasi, dan keamanan akun Kindy kamu.
+        <p className="mt-1 text-sm text-[#3C5269]">
+          Atur profil, pengingat, Google Calendar, dan privasi akun Kindy kamu.
         </p>
       </header>
 
@@ -552,7 +552,7 @@ export function SettingsView({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] disabled:opacity-55 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-6 py-2.5 text-xs font-bold text-[#FEE88C] disabled:opacity-55"
           >
             {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             <span>{saving ? "Menyimpan..." : "Simpan Pengaturan"}</span>
@@ -759,7 +759,7 @@ export function SettingsView({
           ) : (
             <a
               href="/api/gcal/connect"
-              className="inline-flex items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+              className="kindy-pill-btn inline-flex items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
             >
               <Calendar className="h-3.5 w-3.5" />
               <span>Hubungkan Google Calendar</span>

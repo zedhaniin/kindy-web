@@ -272,13 +272,13 @@ export function FocusFloatingPill() {
           aria-live="polite"
           className="fixed right-3 top-4 z-30 max-w-xs sm:right-6"
         >
-          <div className="bento-card flex items-start gap-2.5 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-happy-bg)] px-3.5 py-2.5 text-xs font-semibold text-[var(--mood-happy-fg)] shadow-md">
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-[#0F2033] bg-[#FEE88C] px-3.5 py-2.5 text-xs font-bold text-[#0F2033] shadow-[0_4px_0_#0F2033]">
             <span className="leading-relaxed">“{celebrationMsg}”</span>
             <button
               type="button"
               onClick={dismissCelebration}
               aria-label="Tutup pesan fokus"
-              className="shrink-0 cursor-pointer rounded-md p-0.5 hover:bg-bg-base/40"
+              className="shrink-0 cursor-pointer rounded-full p-0.5 hover:bg-[#F8FAFC]/60"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -305,9 +305,9 @@ export function FocusFloatingPill() {
             /* Ultra-Compact Mini Version */
             <div
               className={cn(
-                "bento-card relative flex items-center gap-1.5 overflow-hidden rounded-full bg-bg-surface py-1.5 pl-2 pr-1.5",
+                "relative flex items-center gap-1.5 overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] py-1.5 pl-2 pr-1.5 shadow-[0_4px_0_#0F2033]",
                 dragging
-                  ? "cursor-grabbing ring-2 ring-[var(--brand-primary)]/40"
+                  ? "cursor-grabbing ring-2 ring-[#006BA0]/40"
                   : "cursor-grab"
               )}
             >
@@ -388,9 +388,9 @@ export function FocusFloatingPill() {
             /* Expanded Mini Pill */
             <div
               className={cn(
-                "bento-card relative flex items-center gap-2 overflow-hidden rounded-2xl bg-bg-surface px-2.5 py-2",
+                "relative flex items-center gap-2 overflow-hidden rounded-[22px] border-2 border-[#0F2033] bg-[#F8FAFC] px-2.5 py-2 shadow-[0_5px_0_#0F2033]",
                 dragging
-                  ? "cursor-grabbing ring-2 ring-[var(--brand-primary)]/40"
+                  ? "cursor-grabbing ring-2 ring-[#006BA0]/40"
                   : "cursor-grab"
               )}
             >

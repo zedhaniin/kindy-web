@@ -11,7 +11,8 @@ import {
 } from "react";
 import {
   playBreakCompleteChime,
-  playFocusCompleteChime,
+  playFocusAlarmSequence,
+  stopFocusAlarmSequence,
   unlockFocusAudio,
 } from "@/lib/focus-audio";
 import { formatFocusClock, type FocusSessionDto } from "@/lib/focus-shared";
@@ -245,6 +246,46 @@ export function FocusTimerProvider({
       ) {
         return;
       }
+
+      if ("serviceWorker" in navigator) {
+        void navigator.serviceWorker
+          .getRegistration("/sw.js")
+          .then((reg) => {
+            if (reg) {
+              return reg.showNotification(title, {
+                body,
+                icon: "/icon.png",
+                badge: "/icon.png",
+                tag: "kindy-focus-timer",
+                requireInteraction: true,
+                data: { url: "/focus" },
+              });
+            }
+            const n = new Notification(title, {
+              body,
+              icon: "/icon.png",
+              tag: "kindy-focus-timer",
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+            };
+            return undefined;
+          })
+          .catch(() => {
+            const n = new Notification(title, {
+              body,
+              icon: "/icon.png",
+              tag: "kindy-focus-timer",
+            });
+            n.onclick = () => {
+              window.focus();
+              n.close();
+            };
+          });
+        return;
+      }
+
       const n = new Notification(title, {
         body,
         icon: "/icon.png",
@@ -328,7 +369,7 @@ export function FocusTimerProvider({
 
         if (!suppressAlerts) {
           if (!soundMutedRef.current) {
-            playFocusCompleteChime();
+            playFocusAlarmSequence();
           }
           sendOsNotification(
             "Sesi Fokus Selesai!",
@@ -765,6 +806,7 @@ export function FocusTimerProvider({
   );
 
   const startFocus = useCallback(() => {
+    stopFocusAlarmSequence();
     setCelebrationMsg(null);
     unlockFocusAudio();
 
@@ -863,6 +905,7 @@ export function FocusTimerProvider({
   }, [persistActive]);
 
   const resetTimer = useCallback(() => {
+    stopFocusAlarmSequence();
     persistActive(null);
     setMode("idle");
     setPhase("idle");
@@ -894,7 +937,7 @@ export function FocusTimerProvider({
       setRemainingMs(s.durationMinutes * 60 * 1000);
 
       if (!soundMutedRef.current) {
-        playFocusCompleteChime();
+        playFocusAlarmSequence();
       }
 
       await persistCompletedFocusToServer({
@@ -912,6 +955,7 @@ export function FocusTimerProvider({
 
   const skipBreak = useCallback(() => {
     if (stateRef.current.mode !== "break") return;
+    stopFocusAlarmSequence();
     persistActive(null);
     setMode("idle");
     setPhase("idle");
@@ -921,6 +965,7 @@ export function FocusTimerProvider({
   }, [persistActive]);
 
   const dismissCelebration = useCallback(() => {
+    stopFocusAlarmSequence();
     setCelebrationMsg(null);
   }, []);
 

@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { useFocusPip } from "@/components/focus/FocusPipProvider";
 import { useFocusTimer } from "@/components/focus/FocusTimerProvider";
-import { Mascot } from "@/components/mascot/Mascot";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import {
   formatFocusClock,
   PRESET_DURATIONS,
@@ -175,13 +175,13 @@ export function FocusWorkspace({
     : `Target ${isIdle ? durationMinutes : activeDurationMinutes} menit`;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header>
-        <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
           Focus Session
         </h1>
-        <p className="mt-1 text-sm text-text-secondary">
-          Timer berjalan lewat Web Worker lintas halaman—tetap akurat meski kamu pindah tab atau layar dikunci menyala.
+        <p className="mt-1 text-sm text-[#3C5269]">
+          Timer jalan lewat Web Worker lintas halaman—tetap akurat walau kamu buka tab lain, dengan alarm berulang &amp; notif saat selesai.
         </p>
       </header>
 
@@ -192,11 +192,11 @@ export function FocusWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="bento-card flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-happy-bg)] px-4 py-3 text-[var(--mood-happy-fg)]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#FEE88C] px-4 py-3 text-[#0F2033] shadow-[0_4px_0_#0F2033]"
           >
             <div className="flex items-center gap-3">
-              <Mascot pose="celebrate" size={56} />
-              <p className="text-xs font-semibold sm:text-sm">
+              <MoodPeekMonster mood="happy" cheering outlined size={64} />
+              <p className="text-xs font-bold sm:text-sm">
                 “{celebrationMsg}”
               </p>
             </div>
@@ -204,7 +204,7 @@ export function FocusWorkspace({
               type="button"
               onClick={dismissCelebration}
               aria-label="Tutup ucapan selamat"
-              className="cursor-pointer rounded-lg p-1"
+              className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] p-1.5 text-[#0F2033]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -214,14 +214,15 @@ export function FocusWorkspace({
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Interactive Timer Stage */}
-        <section className="bento-card flex flex-col items-center justify-between rounded-[28px] p-6 sm:p-8 lg:col-span-7">
+        <section
+          style={{ backgroundColor: isBreak ? "#C6E8D6" : "#FEE88C" }}
+          className="flex flex-col items-center justify-between rounded-[32px] border-2 border-[#0F2033] p-6 shadow-[0_6px_0_#0F2033] transition-colors sm:p-8 lg:col-span-7"
+        >
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span
               className={cn(
-                "rounded-full border border-[var(--border-soft)] px-3 py-1 font-mono text-[11px] font-semibold",
-                isBreak
-                  ? "bg-[var(--mood-calm-bg)] text-[var(--mood-calm-fg)]"
-                  : "bg-[var(--brand-pastel)] text-text-primary"
+                "rounded-full border-[1.5px] border-[#0F2033] px-3.5 py-1 font-mono text-[11px] font-bold text-[#0F2033]",
+                isBreak ? "bg-[#F8FAFC]" : "bg-[#C6E8F8]"
               )}
             >
               {phase === "paused"
@@ -243,19 +244,19 @@ export function FocusWorkspace({
                 aria-label={soundMuted ? "Nyalakan bel selesai" : "Bisukan bel selesai"}
                 title={soundMuted ? "Bel selesai dibisukan" : "Bel selesai aktif"}
                 className={cn(
-                  "bento-interactive inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-semibold",
+                  "bento-interactive inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold",
                   soundMuted
-                    ? "text-text-secondary"
-                    : "bg-bg-base text-text-primary"
+                    ? "bg-[#E4ECF4] text-[#3C5269]"
+                    : "bg-[#F8FAFC] text-[#0F2033]"
                 )}
               >
                 {soundMuted ? (
                   <VolumeX className="h-3.5 w-3.5" />
                 ) : (
-                  <Volume2 className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                  <Volume2 className="h-3.5 w-3.5 text-[#006BA0]" />
                 )}
                 <span className="hidden sm:inline">
-                  {soundMuted ? "Bisukan" : "Suara"}
+                  {soundMuted ? "Bisukan" : "Alarm"}
                 </span>
               </button>
 
@@ -272,10 +273,10 @@ export function FocusWorkspace({
                       : "Biarkan layar meredup normal"
                   }
                   className={cn(
-                    "bento-interactive inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-semibold",
+                    "bento-interactive inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold",
                     keepScreenAwake
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)] text-text-primary"
-                      : "text-text-secondary"
+                      ? "bg-[#C6E8F8] text-[#0F2033]"
+                      : "bg-[#F8FAFC] text-[#3C5269]"
                   )}
                 >
                   <MonitorCheck className="h-3.5 w-3.5" />
@@ -296,10 +297,10 @@ export function FocusWorkspace({
                       : "Buka jendela mini melayang (Picture-in-Picture)"
                   }
                   className={cn(
-                    "bento-interactive inline-flex h-8 items-center gap-1 rounded-xl px-2.5 text-[11px] font-semibold",
+                    "bento-interactive inline-flex h-8 items-center gap-1 rounded-full px-3 text-[11px] font-bold",
                     isPipOpen
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)] text-text-primary"
-                      : "text-text-secondary hover:text-text-primary"
+                      ? "bg-[#C6E8F8] text-[#0F2033]"
+                      : "bg-[#F8FAFC] text-[#0F2033]"
                   )}
                 >
                   <PictureInPicture2 className="h-3.5 w-3.5" />
@@ -309,35 +310,31 @@ export function FocusWorkspace({
             </div>
           </div>
 
-          {/* Clock Circle (Soft Neo-Brutalist Concentric Dial) */}
+          {/* Clock Circle (v4.0 Concentric Dial) */}
           <div className="my-7 flex flex-col items-center">
-            <div
-              className={cn(
-                "relative flex h-56 w-56 flex-col items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-bg-sunken shadow-[5px_6px_0_var(--neo-shadow)]",
-                isBreak && "bg-[var(--mood-calm-bg)]/45"
-              )}
-            >
+            <div className="relative flex h-60 w-60 flex-col items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#E4ECF4] shadow-[0_6px_0_#0F2033]">
               <div
                 aria-hidden="true"
                 style={{
-                  background: `conic-gradient(${isBreak ? "var(--semantic-income)" : "var(--brand-primary)"
-                    } ${progressRatio * 360}deg, transparent 0deg)`,
+                  background: `conic-gradient(${
+                    isBreak ? "#206B47" : "#006BA0"
+                  } ${progressRatio * 360}deg, transparent 0deg)`,
                 }}
-                className="pointer-events-none absolute inset-1.5 rounded-full opacity-45"
+                className="pointer-events-none absolute inset-2 rounded-full opacity-75"
               />
-              <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 border-[var(--border-ui)] bg-bg-surface">
-                <span className="font-mono text-5xl font-bold tracking-tight tabular-nums text-text-primary">
+              <div className="relative flex h-44 w-44 flex-col items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC]">
+                <span className="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-[#0F2033]">
                   {formatFocusClock(remainingMs)}
                 </span>
-                <span className="mt-1.5 text-xs font-medium text-text-secondary">
+                <span className="mt-1.5 text-xs font-bold text-[#3C5269]">
                   {targetLabel}
                 </span>
               </div>
             </div>
 
             {mode === "focus" && !canEarlyComplete && (
-              <p className="mt-3 text-center text-[11px] font-medium text-text-secondary">
-                Minimal 1 menit berjalan untuk mencatat di riwayat; di bawah 1 menit cukup tekan Batal/Reset.
+              <p className="mt-3 text-center text-[11px] font-semibold text-[#0F2033]/80">
+                Minimal 1 menit berjalan baru masuk riwayat; di bawah 1 menit cukup Batal/Reset.
               </p>
             )}
 
@@ -348,7 +345,7 @@ export function FocusWorkspace({
                 disabled={!isIdle || durationMinutes <= 1}
                 onClick={() => setDurationMinutes(durationMinutes - 5)}
                 aria-label="Kurangi 5 menit"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-primary disabled:opacity-40"
+                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -360,10 +357,10 @@ export function FocusWorkspace({
                   disabled={!isIdle}
                   onClick={() => setDurationMinutes(mins)}
                   className={cn(
-                    "cursor-pointer rounded-full border-2 px-3 py-1 font-mono text-xs font-semibold tabular-nums transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                    "cursor-pointer rounded-full border-2 border-[#0F2033] px-3 py-1 font-mono text-xs font-bold tabular-nums transition-all disabled:cursor-not-allowed disabled:opacity-50",
                     durationMinutes === mins
-                      ? "border-[var(--border-ui)] bg-[var(--accent-butter)] text-[var(--accent-butter-text)] shadow-[2px_3px_0_var(--neo-shadow)]"
-                      : "border-[var(--border-ui)] bg-bg-surface text-text-secondary shadow-[2px_2px_0_var(--neo-shadow)] hover:text-text-primary"
+                      ? "bg-[#0F2033] text-[#FEE88C] shadow-[0_3px_0_#006BA0]"
+                      : "bg-[#F8FAFC] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
                   )}
                 >
                   {mins}m
@@ -375,7 +372,7 @@ export function FocusWorkspace({
                 disabled={!isIdle || durationMinutes >= 180}
                 onClick={() => setDurationMinutes(durationMinutes + 5)}
                 aria-label="Tambah 5 menit"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-text-primary disabled:opacity-40"
+                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -388,7 +385,7 @@ export function FocusWorkspace({
               <button
                 type="button"
                 onClick={startFocus}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-7 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-8 py-3 text-sm font-bold text-[#FEE88C]"
               >
                 <Play className="h-4 w-4" />
                 <span>Mulai Fokus</span>
@@ -399,7 +396,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={pauseTimer}
-                    className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold text-text-primary"
+                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#F8FAFC] px-6 py-3 text-sm font-bold text-[#0F2033]"
                   >
                     <Pause className="h-4 w-4" />
                     <span>Jeda</span>
@@ -408,7 +405,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={resumeTimer}
-                    className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[var(--border-ui)] bg-[#0F2033] px-6 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[3px_4px_0_var(--neo-shadow-strong)] transition-transform hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-6 py-3 text-sm font-bold text-[#FEE88C]"
                   >
                     <Play className="h-4 w-4" />
                     <span>Lanjutkan</span>
@@ -419,7 +416,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={skipBreak}
-                    className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-[var(--mood-calm-bg)] px-5 py-3 text-xs font-semibold text-[var(--mood-calm-fg)]"
+                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#F8FAFC] px-5 py-3 text-xs font-bold text-[#0F2033]"
                   >
                     <FastForward className="h-4 w-4" />
                     <span>Lewati Istirahat</span>
@@ -430,16 +427,16 @@ export function FocusWorkspace({
                       <button
                         type="button"
                         onClick={() => void completeEarly()}
-                        className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl bg-[var(--mood-calm-bg)] px-4 py-3 text-xs font-semibold text-[var(--mood-calm-fg)]"
+                        className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#C6E8D6] px-5 py-3 text-xs font-bold text-[#0F2033]"
                       >
-                        <CheckCircle2 className="h-4 w-4" />
+                        <CheckCircle2 className="h-4 w-4 text-[#206B47]" />
                         <span>Selesai Lebih Awal</span>
                       </button>
                     )}
                     <button
                       type="button"
                       onClick={resetTimer}
-                      className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-3 text-xs font-semibold text-text-secondary"
+                      className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-4 py-3 text-xs font-bold text-[#3C5269]"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>{canEarlyComplete ? "Reset" : "Batal / Reset"}</span>
@@ -453,9 +450,9 @@ export function FocusWorkspace({
 
         {/* Right: Category, Linked Task, Break Duration & History */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="bento-card space-y-4 rounded-3xl p-5">
+          <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]">
             <div>
-              <p className="text-xs font-bold text-text-primary">
+              <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                 Kategori Fokus
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -468,10 +465,10 @@ export function FocusWorkspace({
                         disabled={!isIdle}
                         onClick={() => setSelectedCategory(cat.id, cat.name)}
                         className={cn(
-                          "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-65",
+                          "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3.5 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-65",
                           active
-                            ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)] text-text-primary"
-                            : "border-[var(--border-ui)] bg-bg-surface text-text-secondary"
+                            ? "bg-[#C6E8F8] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                            : "bg-[#FBF7F0] text-[#3C5269]"
                         )}
                       >
                         {cat.name}
@@ -482,7 +479,7 @@ export function FocusWorkspace({
                           disabled={!isIdle}
                           onClick={() => void handleDeleteCategory(cat.id)}
                           aria-label={`Hapus kategori ${cat.name}`}
-                          className="cursor-pointer rounded-full p-1 text-[var(--semantic-expense)] hover:bg-bg-sunken disabled:opacity-40"
+                          className="cursor-pointer rounded-full p-1 text-[#942929] hover:bg-[#F6C6C6] disabled:opacity-40"
                         >
                           <Trash2 className="h-3 w-3" />
                         </button>
@@ -499,12 +496,12 @@ export function FocusWorkspace({
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Tambah kategori kustom..."
-                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-ui)] bg-bg-surface px-3 py-1.5 text-xs text-text-primary"
+                  className="min-w-0 flex-1 rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-medium text-[#0F2033]"
                 />
                 <button
                   type="submit"
                   disabled={addingCat || !newCatName.trim()}
-                  className="bento-interactive cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary disabled:opacity-45"
+                  className="bento-interactive cursor-pointer rounded-full bg-[#FEE88C] px-4 py-1.5 text-xs font-bold text-[#0F2033] disabled:opacity-45"
                 >
                   + Tambah
                 </button>
@@ -514,7 +511,7 @@ export function FocusWorkspace({
             <div>
               <label
                 htmlFor="focus-task-link"
-                className="block text-xs font-bold text-text-primary"
+                className="block font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]"
               >
                 Tautkan ke Tugas (Opsional)
               </label>
@@ -523,7 +520,7 @@ export function FocusWorkspace({
                 disabled={!isIdle}
                 value={selectedTaskId}
                 onChange={(e) => setSelectedTaskId(e.target.value)}
-                className="mt-1.5 w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 text-xs text-text-primary disabled:opacity-65"
+                className="mt-1.5 w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-semibold text-[#0F2033] disabled:opacity-65"
               >
                 <option value="">Tanpa tautan tugas</option>
                 {todoTasks.map((t) => (
@@ -538,7 +535,7 @@ export function FocusWorkspace({
               <div>
                 <label
                   htmlFor="focus-break"
-                  className="block text-xs font-bold text-text-primary"
+                  className="block font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]"
                 >
                   Durasi Istirahat Setelah Sesi
                 </label>
@@ -547,7 +544,7 @@ export function FocusWorkspace({
                   disabled={!isIdle}
                   value={breakMinutes}
                   onChange={(e) => setBreakMinutes(Number(e.target.value))}
-                  className="mt-1.5 w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 text-xs text-text-primary disabled:opacity-65"
+                  className="mt-1.5 w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-semibold text-[#0F2033] disabled:opacity-65"
                 >
                   <option value={0}>Tanpa jeda (0 mnt)</option>
                   <option value={5}>5 menit (disarankan)</option>
@@ -557,40 +554,40 @@ export function FocusWorkspace({
               </div>
 
               {breakMinutes > 0 && (
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-bg-base px-3.5 py-2.5 text-xs">
-                  <span className="font-medium text-text-primary">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[#0F2033]/25 bg-[#FBF7F0] px-3.5 py-2.5 text-xs">
+                  <span className="font-semibold text-[#0F2033]">
                     Otomatis masuk istirahat setelah fokus
                   </span>
                   <input
                     type="checkbox"
                     checked={autoStartBreak}
                     onChange={(e) => setAutoStartBreak(e.target.checked)}
-                    className="h-4 w-4 accent-[var(--brand-primary)]"
+                    className="h-4 w-4 accent-[#006BA0]"
                   />
                 </label>
               )}
 
-              <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-bg-base px-3.5 py-2 text-[11px] text-text-secondary">
-                <Bell className="h-3.5 w-3.5 shrink-0 text-[var(--brand-primary)]" />
+              <div className="flex items-center gap-2 rounded-2xl border border-[#0F2033]/20 bg-[#FBF7F0] px-3.5 py-2 text-[11px] font-medium text-[#3C5269]">
+                <Bell className="h-3.5 w-3.5 shrink-0 text-[#006BA0]" />
                 <span>
                   {notificationPermission === "granted"
-                    ? "Notifikasi OS aktif saat sesi selesai."
+                    ? "Notifikasi OS & alarm berulang aktif saat sesi selesai."
                     : notificationPermission === "denied"
-                      ? "Notifikasi OS diblokir browser; bel & banner dalam aplikasi tetap aktif."
-                      : "Izin notifikasi OS akan diminta lembut saat kamu klik Mulai Fokus."}
+                      ? "Notifikasi OS diblokir browser; alarm audio & banner aplikasi tetap jalan."
+                      : "Izin notifikasi OS bakal diminta pelan saat kamu klik Mulai Fokus."}
                 </span>
               </div>
             </div>
           </div>
 
           {/* Recent Focus History */}
-          <div className="bento-card space-y-3 rounded-3xl p-5">
-            <h2 className="text-sm font-bold text-text-primary">
+          <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]">
+            <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
               Riwayat Sesi Terbaru
             </h2>
             {mergedSessions.length === 0 ? (
-              <p className="text-xs text-text-secondary">
-                Belum ada riwayat fokus. Mulai dari 5 atau 15 menit aja juga udah oke!
+              <p className="text-xs text-[#3C5269]">
+                Belum ada riwayat fokus. Mulai dari 5 atau 15 menit aja juga udah oke.
               </p>
             ) : (
               <ul className="max-h-56 space-y-2 overflow-y-auto">
@@ -599,17 +596,17 @@ export function FocusWorkspace({
                   return (
                     <li
                       key={s.id}
-                      className="flex items-center justify-between rounded-2xl border border-[var(--border-soft)] bg-bg-base px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between rounded-2xl border-[1.5px] border-[#0F2033]/25 bg-[#FBF7F0] px-3.5 py-2.5 text-xs"
                     >
                       <div>
-                        <p className="font-semibold text-text-primary">
-                          {cat?.name ?? "Fokus Tenang"}
+                        <p className="font-bold text-[#0F2033]">
+                          {cat?.name ?? "Fokus"}
                         </p>
-                        <p className="font-mono text-[10px] tabular-nums text-text-secondary">
+                        <p className="font-mono text-[10px] tabular-nums text-[#3C5269]">
                           {s.localDate}
                         </p>
                       </div>
-                      <span className="rounded-full border border-[var(--border-soft)] bg-[var(--mood-calm-bg)] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[var(--mood-calm-fg)]">
+                      <span className="rounded-full border border-[#0F2033] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#206B47]">
                         {s.durationMinutes} mnt
                       </span>
                     </li>

@@ -15,7 +15,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import { Mascot } from "@/components/mascot/Mascot";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import type { TaskPriority, TaskStatus } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -207,21 +207,21 @@ export function TaskWorkspace({
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
             Task
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Langkah kecil hari ini, otomatis masuk ke kalendermu jika diberi tanggal.
+          <p className="mt-1 text-sm text-[#3C5269]">
+            Langkah kecil hari ini, otomatis masuk ke kalender jika diberi tanggal.
           </p>
         </div>
 
         <button
           type="button"
           onClick={openNewForm}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform hover:-translate-y-0.5 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+          className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
         >
           <Plus className="h-4 w-4" />
           <span>Tambah Task</span>
@@ -235,14 +235,17 @@ export function TaskWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="bento-card flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-calm-bg)] px-4 py-3 text-[var(--mood-calm-fg)]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#C6E8D6] px-4 py-3 text-[#0F2033] shadow-[0_4px_0_#0F2033]"
           >
             <div className="flex items-center gap-3">
-              <Mascot
-                pose={affirmationToast.celebrate ? "celebrate" : "wave"}
-                size={52}
+              <MoodPeekMonster
+                mood={affirmationToast.celebrate ? "happy" : "calm"}
+                cheering={affirmationToast.celebrate}
+                waving={!affirmationToast.celebrate}
+                outlined
+                size={64}
               />
-              <p className="text-xs font-semibold sm:text-sm">
+              <p className="text-xs font-bold sm:text-sm">
                 “{affirmationToast.message}”
               </p>
             </div>
@@ -250,7 +253,7 @@ export function TaskWorkspace({
               type="button"
               onClick={() => setAffirmationToast(null)}
               aria-label="Tutup pesan"
-              className="cursor-pointer rounded-lg p-1 hover:bg-bg-surface/40"
+              className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] p-1.5 text-[#0F2033]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -275,14 +278,14 @@ export function TaskWorkspace({
               type="button"
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-2 rounded-full border px-4 py-2 text-xs font-semibold transition-all",
+                "inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#0F2033] px-4 py-2 text-xs font-bold transition-all",
                 active
-                  ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                  : "border-[var(--border-ui)] bg-bg-surface text-text-secondary hover:text-text-primary"
+                  ? "bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
+                  : "bg-[#F8FAFC] text-[#3C5269] hover:text-[#0F2033]"
               )}
             >
               <span>{tab.label}</span>
-              <span className="font-mono text-[11px] tabular-nums opacity-85">
+              <span className="rounded-full bg-[#FBF7F0] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#0F2033]">
                 {tab.count}
               </span>
             </button>
@@ -298,25 +301,24 @@ export function TaskWorkspace({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={handleSaveForm}
-            className="bento-card space-y-4 rounded-3xl border border-[var(--border-ui)] p-5"
+            className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-base font-bold text-text-primary">
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 {editingId ? "Edit Task" : "Task Baru"}
               </h2>
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="cursor-pointer rounded-xl p-1 text-text-secondary hover:bg-bg-sunken"
+                aria-label="Tutup form"
+                className="bento-interactive cursor-pointer rounded-full p-1.5 text-[#0F2033]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             {error && (
-              <p className="text-xs font-medium text-[var(--semantic-expense)]">
-                {error}
-              </p>
+              <p className="text-xs font-bold text-[#942929]">{error}</p>
             )}
 
             <div className="space-y-3">
@@ -327,7 +329,7 @@ export function TaskWorkspace({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Apa yang mau dikerjain? Contoh: Rangkum bab 3 biologi"
-                className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+                className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-4 py-2.5 text-sm font-bold text-[#0F2033] focus:border-[#006BA0] focus:outline-none"
               />
 
               <textarea
@@ -336,18 +338,18 @@ export function TaskWorkspace({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Catatan tambahan singkat (opsional)"
-                className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-xs text-text-primary focus:border-[var(--brand-primary)] focus:outline-none sm:text-sm"
+                className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-4 py-2.5 text-xs font-medium text-[#0F2033] focus:border-[#006BA0] focus:outline-none sm:text-sm"
               />
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-text-secondary">
+                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
                     Prioritas
                   </label>
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                    className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 text-xs font-semibold text-text-primary"
+                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 text-xs font-bold text-[#0F2033]"
                   >
                     <option value="low">Santai</option>
                     <option value="medium">Sedang</option>
@@ -356,26 +358,26 @@ export function TaskWorkspace({
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-text-secondary">
+                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
                     Tanggal Deadline (opsional)
                   </label>
                   <input
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 font-mono text-xs text-text-primary"
+                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
                   />
                 </div>
 
                 <div>
-                  <label className="mb-1 block text-[11px] font-semibold text-text-secondary">
-                    Jam (opsional)
+                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                    Jam Pengingat (opsional)
                   </label>
                   <input
                     type="time"
                     value={dueTime}
                     onChange={(e) => setDueTime(e.target.value)}
-                    className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 font-mono text-xs text-text-primary"
+                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
                   />
                 </div>
               </div>
@@ -385,14 +387,14 @@ export function TaskWorkspace({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="bento-interactive cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold text-text-secondary"
+                className="bento-interactive cursor-pointer rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#3C5269]"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>{editingId ? "Simpan Perubahan" : "Simpan Task"}</span>
@@ -404,17 +406,17 @@ export function TaskWorkspace({
 
       {/* Task List */}
       {filteredTasks.length === 0 ? (
-        <div className="bento-card flex flex-col items-center rounded-3xl p-8 text-center">
-          <Mascot pose="wave" size={110} float />
-          <h2 className="mt-3 text-base font-bold text-text-primary">
+        <div className="flex flex-col items-center rounded-[28px] border-2 border-[#0F2033] bg-[#C6E8F8] p-8 text-center shadow-[0_5px_0_#0F2033]">
+          <MoodPeekMonster waving outlined size={132} waveArcColor="#006BA0" />
+          <h2 className="mt-3 font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             {filter === "done"
               ? "Belum ada tugas yang selesai di tab ini"
               : "Daftar tugas di tab ini masih lega"}
           </h2>
-          <p className="mt-1 max-w-sm text-xs text-text-secondary">
+          <p className="mt-1 max-w-sm text-xs font-medium text-[#0F2033]/80">
             {filter === "done"
-              ? "Centang salah satu tugas kalau sudah selesai—nggak usah buru-buru."
-              : "Kalau ada satu hal kecil yang ingin kamu selesaikan, tambah aja pelan-pelan."}
+              ? "Centang salah satu tugas kalau udah beres—nggak usah buru-buru."
+              : "Kalau ada satu hal kecil yang mau diberesin, tambah aja pelan-pelan."}
           </p>
         </div>
       ) : (
@@ -426,8 +428,8 @@ export function TaskWorkspace({
               <div
                 key={task.id}
                 className={cn(
-                  "bento-card flex flex-col justify-between gap-3 rounded-3xl p-4 sm:flex-row sm:items-center",
-                  isDone && "opacity-75"
+                  "flex flex-col justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_4px_0_#0F2033] transition-opacity sm:flex-row sm:items-center",
+                  isDone && "bg-[#E4ECF4] opacity-80"
                 )}
               >
                 <div className="flex min-w-0 items-start gap-3">
@@ -438,10 +440,10 @@ export function TaskWorkspace({
                     aria-label={`Tandai ${task.title} selesai`}
                     onClick={() => void handleToggleDone(task)}
                     className={cn(
-                      "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors",
+                      "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] transition-colors",
                       isDone
-                        ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                        : "border-[var(--border-ui)] bg-bg-surface hover:bg-bg-sunken"
+                        ? "bg-[#0F2033] text-[#FEE88C]"
+                        : "bg-[#FBF7F0] hover:bg-[#FEE88C]"
                     )}
                   >
                     {isDone && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -450,14 +452,14 @@ export function TaskWorkspace({
                   <div className="min-w-0 space-y-1">
                     <p
                       className={cn(
-                        "text-sm font-semibold text-text-primary",
-                        isDone && "line-through text-text-secondary"
+                        "text-sm font-bold text-[#0F2033]",
+                        isDone && "line-through text-[#3C5269]"
                       )}
                     >
                       {task.title}
                     </p>
                     {task.description && (
-                      <p className="text-xs text-text-secondary">
+                      <p className="text-xs text-[#3C5269]">
                         {task.description}
                       </p>
                     )}
@@ -468,21 +470,21 @@ export function TaskWorkspace({
                           backgroundColor: prio.bgVar,
                           color: prio.fgVar,
                         }}
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-soft)] px-2.5 py-0.5 font-semibold"
+                        className="inline-flex items-center gap-1 rounded-full border border-[#0F2033] px-2.5 py-0.5 font-bold"
                       >
                         <SquareCheck className="h-3 w-3" />
                         <span>{prio.label}</span>
                       </span>
 
                       {task.dueDate && (
-                        <span className="inline-flex items-center gap-1 font-mono text-text-secondary tabular-nums">
+                        <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#3C5269] tabular-nums">
                           <Calendar className="h-3 w-3" />
                           <span>{task.dueDate}</span>
                         </span>
                       )}
 
                       {task.dueTime && (
-                        <span className="inline-flex items-center gap-1 font-mono text-text-secondary tabular-nums">
+                        <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#3C5269] tabular-nums">
                           <Clock className="h-3 w-3" />
                           <span>{task.dueTime.slice(0, 5)}</span>
                         </span>
@@ -491,7 +493,7 @@ export function TaskWorkspace({
                       {task.dueDate &&
                         task.dueDate < todayLocal &&
                         !isDone && (
-                          <span className="rounded-full border border-[var(--border-soft)] bg-[var(--mood-happy-bg)] px-2.5 py-0.5 font-medium text-[var(--mood-happy-fg)]">
+                          <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-bold text-[#0F2033]">
                             Masih bisa dilanjut pelan-pelan
                           </span>
                         )}
@@ -504,9 +506,9 @@ export function TaskWorkspace({
                   {!isDone && (
                     <Link
                       href={`/focus?taskId=${task.id}`}
-                      className="bento-interactive inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary"
+                      className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#C6E8F8] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
                     >
-                      <Timer className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                      <Timer className="h-3.5 w-3.5 text-[#006BA0]" />
                       <span>Fokus</span>
                     </Link>
                   )}
@@ -515,7 +517,7 @@ export function TaskWorkspace({
                     type="button"
                     onClick={() => openEditForm(task)}
                     aria-label={`Edit ${task.title}`}
-                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-secondary hover:text-text-primary"
+                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
@@ -524,7 +526,7 @@ export function TaskWorkspace({
                     type="button"
                     onClick={() => void handleDelete(task.id)}
                     aria-label={`Hapus ${task.title}`}
-                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[var(--semantic-expense)]"
+                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F6C6C6] text-[#942929]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

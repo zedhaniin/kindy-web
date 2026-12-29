@@ -9,6 +9,7 @@ import {
   habits,
   notifications,
   pushSubscriptions,
+  tasks,
   users,
 } from "@/db/schema";
 import { getLocalDateKey, getLocalHm } from "@/lib/timezone";
@@ -59,12 +60,13 @@ async function runReminderSweep(request: Request) {
     setVapidDetails(`mailto:${contactEmail}`, vapidPublic, vapidPrivate);
   }
 
-  const [allUsers, activeHabits, allSubs] = await Promise.all([
+  const [allUsers, activeHabits, dueTasksToday, allSubs] = await Promise.all([
     db.select({ id: users.id, timezone: users.timezone }).from(users),
     db
       .select()
       .from(habits)
       .where(and(eq(habits.isActive, true), isNotNull(habits.reminderTime))),
+    db.select().from(tasks).where(eq(tasks.status, "todo")),
     db.select().from(pushSubscriptions),
   ]);
 
@@ -83,6 +85,7 @@ async function runReminderSweep(request: Request) {
   // Group due items per user cleanly
   const userIdsWithSignals = new Set<string>([
     ...activeHabits.map((h) => h.userId),
+    ...dueTasksToday.map((t) => t.userId),
     ...allSubs.map((s) => s.userId),
   ]);
 
@@ -178,6 +181,34 @@ async function runReminderSweep(request: Request) {
         });
         notificationsCreated += 1;
         pendingPayloads.push({ title, body, url: "/calendar" });
+      }
+    }
+
+    const userDueTasks = dueTasksToday.filter(
+      (t) => t.userId === userId && t.dueDate === todayLocal
+    );
+    for (const tk of userDueTasks) {
+      const targetHm = tk.dueTime ? tk.dueTime.slice(0, 5) : "08:00";
+      const shortId = tk.id.replace(/-/g, "").slice(0, 16);
+      const dedupeKey = `tk_${shortId}_${todayLocal}`;
+
+      if (targetHm <= nowHm && !sentKeys.has(dedupeKey)) {
+        sentKeys.add(dedupeKey);
+        const title = `Pengingat Task: ${tk.title}`;
+        const body = tk.dueTime
+          ? `Jadwal pukul ${tk.dueTime.slice(0, 5)} hari ini. Pelan-pelan aja diberesinnya.`
+          : "Ada tugas bertanggal hari ini. Cek kalau udah sempat ya.";
+        await db.insert(notifications).values({
+          id: crypto.randomUUID(),
+          userId,
+          type: dedupeKey,
+          title,
+          body,
+          actionUrl: "/task",
+          isRead: false,
+        });
+        notificationsCreated += 1;
+        pendingPayloads.push({ title, body, url: "/task" });
       }
     }
 

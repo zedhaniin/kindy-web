@@ -14,6 +14,7 @@ import {
   Wallet as WalletIcon,
   X,
 } from "lucide-react";
+import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
 import type { WalletTxType } from "@/db/schema";
 import {
   SpendingRingCard,
@@ -254,14 +255,14 @@ export function WalletWorkspace({
   const showingExpenseRing = expenseMap.size > 0;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
             Wallet
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Catat pemasukan, pengeluaran, dan pindah saldo antar kantong dengan akurat.
+          <p className="mt-1 text-sm text-[#3C5269]">
+            Catat pemasukan, pengeluaran, dan pindah saldo antar kantong tanpa ribet.
           </p>
         </div>
 
@@ -272,14 +273,14 @@ export function WalletWorkspace({
             aria-label={
               hideAmounts ? "Tampilkan nominal" : "Sembunyikan nominal"
             }
-            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-3.5 py-2.5 text-xs font-semibold text-text-primary"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#0F2033]"
           >
             {hideAmounts ? (
               <EyeOff className="h-4 w-4" />
             ) : (
               <Eye className="h-4 w-4" />
             )}
-            <span>{hideAmounts ? "Tampilkan" : "Sembunyikan"}</span>
+            <span>{hideAmounts ? "Tampilkan" : "Samarkan"}</span>
           </button>
 
           <button
@@ -288,7 +289,7 @@ export function WalletWorkspace({
               setTxError(null);
               setTxFormOpen((p) => !p);
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
           >
             <Plus className="h-4 w-4" />
             <span>Catat Transaksi</span>
@@ -296,34 +297,49 @@ export function WalletWorkspace({
         </div>
       </header>
 
-      {/* Summary Banner (Monthly report excludes internal transfer) */}
+      {/* Summary Document Folders (Monthly report excludes internal transfer) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="bento-card rounded-3xl p-5">
-          <p className="text-xs font-semibold text-text-secondary">
-            Total Saldo Seluruh Kantong
+        <DocumentFolderCard
+          compact
+          backHex="#006BA0"
+          flapHex="#C6E8F8"
+          icon={<WalletIcon className="h-4 w-4 text-[#006BA0]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Total Saldo
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-text-primary">
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
             {mask(state.totalBalanceIdr)}
           </p>
-        </div>
+        </DocumentFolderCard>
 
-        <div className="bento-card rounded-3xl p-5">
-          <p className="text-xs font-semibold text-[var(--semantic-income)]">
-            Pemasukan Bulan Ini ({state.monthPrefix})
+        <DocumentFolderCard
+          compact
+          backHex="#206B47"
+          flapHex="#C6E8D6"
+          icon={<ArrowDownLeft className="h-4 w-4 text-[#206B47]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#206B47]">
+            Masuk ({state.monthPrefix})
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--semantic-income)]">
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#206B47]">
             +{mask(state.monthIncomeIdr)}
           </p>
-        </div>
+        </DocumentFolderCard>
 
-        <div className="bento-card rounded-3xl p-5">
-          <p className="text-xs font-semibold text-[var(--semantic-expense)]">
-            Pengeluaran Bulan Ini ({state.monthPrefix})
+        <DocumentFolderCard
+          compact
+          backHex="#942929"
+          flapHex="#F6C6C6"
+          icon={<ArrowUpRight className="h-4 w-4 text-[#942929]" />}
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#942929]">
+            Keluar ({state.monthPrefix})
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold tabular-nums text-[var(--semantic-expense)]">
+          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#942929]">
             -{mask(state.monthExpenseIdr)}
           </p>
-        </div>
+        </DocumentFolderCard>
       </section>
 
       {/* Transaction Drawer */}
@@ -486,7 +502,7 @@ export function WalletWorkspace({
               <button
                 type="submit"
                 disabled={savingTx}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
               >
                 {savingTx && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Simpan Transaksi</span>
@@ -499,13 +515,13 @@ export function WalletWorkspace({
       {/* Pockets Grid */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-base font-bold text-text-primary">
+          <h2 className="font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]">
             Kantong Tabungan ({state.pockets.length})
           </h2>
           <button
             type="button"
             onClick={() => setPocketFormOpen((p) => !p)}
-            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FEE88C] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Tambah Kantong</span>
@@ -645,14 +661,15 @@ export function WalletWorkspace({
             }
             categories={spendingCategories}
             hideAmounts={hideAmounts}
+            darkCard
             className="h-full"
           />
         </div>
 
         {/* Transactions Ledger */}
-        <section className="bento-card space-y-4 rounded-3xl p-5 lg:col-span-7">
+        <section className="bento-card space-y-4 rounded-[28px] p-5 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-base font-bold text-text-primary">
+          <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             Riwayat Transaksi
           </h2>
           <div className="flex flex-wrap gap-1.5 text-xs">
@@ -669,10 +686,10 @@ export function WalletWorkspace({
                 type="button"
                 onClick={() => setTxFilter(f.id)}
                 className={cn(
-                  "cursor-pointer rounded-full border px-3 py-1 font-semibold",
+                  "cursor-pointer rounded-full border-[1.5px] px-3 py-1 font-bold transition-colors",
                   txFilter === f.id
-                    ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                    : "border-[var(--border-ui)] bg-bg-surface text-text-secondary"
+                    ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
+                    : "border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269]"
                 )}
               >
                 {f.label}

@@ -78,7 +78,7 @@ export function SwipeNoteRow({
         "relative overflow-hidden",
         landingStyle
           ? "rounded-2xl border-[1.5px] border-[#0F2033] bg-[#E4ECF4]"
-          : "rounded-3xl border border-[var(--border-ui)] bg-bg-sunken",
+          : "rounded-2xl border-2 border-[#0F2033] bg-[#E4ECF4] shadow-[0_3px_0_#0F2033]",
         className
       )}
     >

@@ -16,7 +16,7 @@ import {
   Utensils,
   X,
 } from "lucide-react";
-import { Mascot } from "@/components/mascot/Mascot";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import {
   ActivityRingsCard,
   type KindyActivityRingItem,
@@ -207,22 +207,24 @@ export function WellnessWorkspace({
         },
   ];
 
+  const habitColors = ["#C6E8D6", "#FEE88C", "#C6E8F8", "#FED6B8"];
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
             Wellness
           </h1>
-          <p className="mt-1 text-sm text-text-secondary">
-            Jaga hal dasar harian ({todayLocal}) pelan-pelan tanpa target yang bikin stres.
+          <p className="mt-1 text-sm text-[#3C5269]">
+            Rawat kebiasaan dasar harian ({todayLocal}) pelan-pelan aja.
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setShowAdd((p) => !p)}
-          className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2.5 text-xs font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+          className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
         >
           <Plus className="h-4 w-4" />
           <span>Habit Kustom</span>
@@ -235,18 +237,19 @@ export function WellnessWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="bento-card flex items-center justify-between gap-3 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-calm-bg)] px-4 py-3 text-[var(--mood-calm-fg)]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#C6E8D6] px-4 py-3 text-[#0F2033] shadow-[0_4px_0_#0F2033]"
           >
             <div className="flex items-center gap-3">
-              <Mascot pose="celebrate" size={52} />
-              <p className="text-xs font-semibold sm:text-sm">
+              <MoodPeekMonster mood="happy" cheering outlined size={64} />
+              <p className="text-xs font-bold sm:text-sm">
                 “{affirmationToast}”
               </p>
             </div>
             <button
               type="button"
               onClick={() => setAffirmationToast(null)}
-              className="cursor-pointer rounded-lg p-1"
+              aria-label="Tutup pesan"
+              className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] p-1.5 text-[#0F2033]"
             >
               <X className="h-4 w-4" />
             </button>
@@ -262,16 +265,17 @@ export function WellnessWorkspace({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={handleCreateHabit}
-            className="bento-card space-y-3 rounded-3xl border border-[var(--border-ui)] p-5"
+            className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]"
           >
             <div className="flex items-center justify-between">
-              <h2 className="text-sm font-bold text-text-primary">
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Tambah Kebiasaan Baik Sendiri
               </h2>
               <button
                 type="button"
                 onClick={() => setShowAdd(false)}
-                className="cursor-pointer rounded-lg p-1 text-text-secondary"
+                aria-label="Tutup form"
+                className="bento-interactive cursor-pointer rounded-full p-1.5 text-[#0F2033]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -284,7 +288,7 @@ export function WellnessWorkspace({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nama habit (mis. Vitamin)"
-                className="rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs text-text-primary sm:col-span-2"
+                className="rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium text-[#0F2033] sm:col-span-2"
               />
               <div className="flex gap-2">
                 <input
@@ -293,7 +297,7 @@ export function WellnessWorkspace({
                   max={30}
                   value={targetValue}
                   onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
-                  className="w-16 rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-2.5 py-2 text-center font-mono text-xs text-text-primary"
+                  className="w-16 rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-2.5 py-2 text-center font-mono text-xs font-bold text-[#0F2033]"
                 />
                 <input
                   type="text"
@@ -301,21 +305,21 @@ export function WellnessWorkspace({
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
                   placeholder="satuan"
-                  className="min-w-0 flex-1 rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 text-xs text-text-primary"
+                  className="min-w-0 flex-1 rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 text-xs font-medium text-[#0F2033]"
                 />
               </div>
               <input
                 type="time"
                 value={reminderTime}
                 onChange={(e) => setReminderTime(e.target.value)}
-                className="rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3 py-2 font-mono text-xs text-text-primary"
+                className="rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
               />
             </div>
             <div className="flex justify-end">
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-4 py-2 text-xs font-semibold text-[#F8FAFC] dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#FEE88C] px-5 py-2 text-xs font-bold text-[#0F2033]"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Simpan Habit</span>
@@ -336,7 +340,7 @@ export function WellnessWorkspace({
 
         {/* Water Tracker Hero Card */}
         {waterHabit && (
-          <section className="bento-card grid grid-cols-1 items-center gap-5 rounded-[28px] p-6 sm:grid-cols-12 lg:col-span-7">
+          <section className="grid grid-cols-1 items-center gap-5 rounded-[28px] border-2 border-[#0F2033] bg-[#AEE2FA] p-6 shadow-[0_5px_0_#0F2033] sm:grid-cols-12 lg:col-span-7">
             <div className="flex justify-center sm:col-span-4">
               <WaterBottleGraphic
                 percent={waterPercent}
@@ -355,24 +359,24 @@ export function WellnessWorkspace({
             </div>
 
             <div className="space-y-3 text-center sm:col-span-8 sm:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 text-xs font-semibold text-text-primary">
-                <Droplets className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-1 text-xs font-bold text-[#0F2033]">
+                <Droplets className="h-3.5 w-3.5 text-[#006BA0]" />
                 <span>Water Tracker Harian</span>
               </div>
 
               <div className="flex items-baseline justify-center gap-2 sm:justify-start">
-                <span className="font-mono text-4xl font-bold tabular-nums text-text-primary">
+                <span className="font-[family-name:var(--font-titan)] text-4xl tabular-nums text-[#0F2033]">
                   {waterHabit.todayValue}
                 </span>
-                <span className="font-mono text-sm text-text-secondary tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#0F2033]/75 tabular-nums">
                   / {waterHabit.targetValue} {waterHabit.unit}
                 </span>
               </div>
 
-              <p className="text-xs leading-relaxed text-text-secondary">
+              <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
                 {waterHabit.completed
-                  ? "Target minum hari ini tercapai! Tubuhmu pasti senang."
-                  : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik atau tarik botol air, lalu tekan +1 Gelas tiap habis minum."}
+                  ? "Target minum hari ini tercapai. Keren!"
+                  : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik atau geser botolnya, lalu tap +1 Gelas."}
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:justify-start">
@@ -381,7 +385,7 @@ export function WellnessWorkspace({
                   disabled={waterHabit.todayValue <= 0}
                   onClick={() => void handleStep(waterHabit, -1)}
                   aria-label="Kurangi 1 gelas"
-                  className="bento-interactive inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-2xl text-text-primary disabled:opacity-40"
+                  className="bento-interactive inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -389,14 +393,14 @@ export function WellnessWorkspace({
                 <button
                   type="button"
                   onClick={() => void handleStep(waterHabit, 1)}
-                  className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-[#0F2033] px-5 py-3 text-sm font-semibold text-[#F8FAFC] shadow-[var(--shadow-neu-up)] transition-transform active:scale-95 dark:bg-[#64B8E8] dark:text-[#0F2033]"
+                  className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-sm font-bold text-[#FEE88C]"
                 >
                   <Plus className="h-4 w-4" />
                   <span>+1 Gelas</span>
                 </button>
 
-                <label className="inline-flex items-center gap-2 text-[11px] text-text-secondary">
-                  <Bell className="h-3 w-3" />
+                <label className="inline-flex items-center gap-2 rounded-full border border-[#0F2033]/25 bg-[#F8FAFC]/85 px-3 py-1 text-[11px] font-semibold text-[#0F2033]">
+                  <Bell className="h-3 w-3 text-[#006BA0]" />
                   <span>Pengingat:</span>
                   <input
                     type="time"
@@ -404,7 +408,7 @@ export function WellnessWorkspace({
                     onChange={(e) =>
                       void handleUpdateReminder(waterHabit, e.target.value)
                     }
-                    className="rounded-lg border border-[var(--border-soft)] bg-bg-base px-2 py-0.5 font-mono text-[11px] text-text-primary"
+                    className="bg-transparent font-mono text-[11px] font-bold text-[#0F2033] focus:outline-none"
                   />
                 </label>
               </div>
@@ -415,33 +419,28 @@ export function WellnessWorkspace({
 
       {/* Other Daily Habits (Meal, Sleep, Exercise, Custom) */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {otherHabits.map((h) => {
+        {otherHabits.map((h, idx) => {
           const Icon = HABIT_ICONS[h.type] ?? Sparkles;
+          const tintBg = habitColors[idx % habitColors.length];
           return (
             <div
               key={h.id}
-              className={cn(
-                "bento-card flex flex-col justify-between gap-4 rounded-3xl p-5",
-                h.completed && "bg-[var(--mood-calm-bg)]/45"
-              )}
+              style={{ backgroundColor: h.completed ? tintBg : "#F8FAFC" }}
+              className="flex flex-col justify-between gap-4 rounded-[26px] border-2 border-[#0F2033] p-5 shadow-[0_5px_0_#0F2033] transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <span
-                    className={cn(
-                      "inline-flex h-10 w-10 items-center justify-center rounded-2xl border",
-                      h.completed
-                        ? "border-[var(--brand-primary)] bg-[var(--mood-calm-bg)] text-[var(--mood-calm-fg)]"
-                        : "border-[var(--border-soft)] bg-bg-base text-text-primary"
-                    )}
+                    style={{ backgroundColor: tintBg }}
+                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 border-[#0F2033] text-[#0F2033]"
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                   <div>
-                    <h2 className="text-sm font-bold text-text-primary">
+                    <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                       {h.name}
                     </h2>
-                    <p className="font-mono text-xs tabular-nums text-text-secondary">
+                    <p className="font-mono text-xs font-bold tabular-nums text-[#3C5269]">
                       {h.todayValue} / {h.targetValue} {h.unit}
                     </p>
                   </div>
@@ -452,15 +451,15 @@ export function WellnessWorkspace({
                     type="button"
                     onClick={() => void handleDeleteHabit(h.id)}
                     aria-label={`Hapus ${h.name}`}
-                    className="cursor-pointer rounded-lg p-1 text-[var(--semantic-expense)]"
+                    className="cursor-pointer rounded-full p-1.5 text-[#942929] hover:bg-[#F6C6C6]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-soft)] pt-3">
-                <label className="inline-flex items-center gap-1.5 text-[11px] text-text-secondary">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0F2033]/10 pt-3">
+                <label className="inline-flex items-center gap-1.5 rounded-full border border-[#0F2033]/20 bg-[#FBF7F0] px-2.5 py-1 text-[11px] font-semibold text-[#3C5269]">
                   <Bell className="h-3 w-3" />
                   <input
                     type="time"
@@ -468,7 +467,7 @@ export function WellnessWorkspace({
                     onChange={(e) =>
                       void handleUpdateReminder(h, e.target.value)
                     }
-                    className="rounded-lg border border-[var(--border-soft)] bg-bg-base px-2 py-0.5 font-mono text-[11px] text-text-primary"
+                    className="bg-transparent font-mono text-[11px] font-bold text-[#0F2033] focus:outline-none"
                   />
                 </label>
 
@@ -478,7 +477,7 @@ export function WellnessWorkspace({
                     disabled={h.todayValue <= 0}
                     onClick={() => void handleStep(h, -1)}
                     aria-label={`Kurangi ${h.name}`}
-                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-primary disabled:opacity-40"
+                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -490,10 +489,10 @@ export function WellnessWorkspace({
                         void handleStep(h, h.completed ? -1 : 1)
                       }
                       className={cn(
-                        "bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold",
+                        "bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold",
                         h.completed
-                          ? "bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                          : "text-text-primary"
+                          ? "bg-[#0F2033] text-[#FEE88C]"
+                          : "bg-[#F8FAFC] text-[#0F2033]"
                       )}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -503,7 +502,7 @@ export function WellnessWorkspace({
                     <button
                       type="button"
                       onClick={() => void handleStep(h, 1)}
-                      className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-text-primary"
+                      className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FEE88C] px-4 py-1.5 text-xs font-bold text-[#0F2033]"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Tambah</span>

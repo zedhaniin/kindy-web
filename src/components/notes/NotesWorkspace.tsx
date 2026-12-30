@@ -210,8 +210,8 @@ export function NotesWorkspace({
             onClick={() => void handleToggleHidePreview()}
             aria-pressed={hidePreview}
             className={cn(
-              "bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#0F2033]",
-              hidePreview ? "bg-[#FEE88C]" : "bg-[#F8FAFC]"
+              "inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-bold",
+              hidePreview ? "duo-btn-butter" : "duo-btn-secondary"
             )}
           >
             {hidePreview ? (
@@ -230,7 +230,7 @@ export function NotesWorkspace({
         {/* Left: Warm Paper Editor */}
         <form
           onSubmit={handleSaveNote}
-          className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-5 shadow-[0_6px_0_#0F2033] lg:col-span-5"
+          className="duo-card space-y-4 rounded-[28px] p-5 lg:col-span-5"
         >
           <div className="flex items-center justify-between gap-2 border-b-2 border-[#FED6B8] pb-2.5">
             <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -259,7 +259,7 @@ export function NotesWorkspace({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Judul catatan..."
-            className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
+            className="duo-input w-full px-4 py-2.5 text-sm font-bold"
           />
 
           <textarea
@@ -268,14 +268,14 @@ export function NotesWorkspace({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Tulis isi pikiran atau hal penting di sini..."
-            className="kindy-input w-full resize-none p-4 text-sm leading-relaxed"
+            className="duo-input w-full resize-none p-4 text-sm leading-relaxed"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
             <select
               value={folderId}
               onChange={(e) => setFolderId(e.target.value)}
-              className="rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-bold text-[#0F2033]"
+              className="duo-input rounded-full px-3.5 py-2 text-xs font-bold"
             >
               <option value="">Tanpa Folder</option>
               {folders.map((f) => (
@@ -288,7 +288,7 @@ export function NotesWorkspace({
             <button
               type="submit"
               disabled={saving}
-              className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold disabled:opacity-60"
             >
               {saving ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -303,17 +303,17 @@ export function NotesWorkspace({
         {/* Right: Folders + Search + Notes List (Peach Color-Block Filter Panel) */}
         <div className="space-y-4 lg:col-span-7">
           {/* Folder Chips + Add Folder */}
-          <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#FED6B8] p-4 shadow-[0_5px_0_#0F2033]">
+          <div className="space-y-3 rounded-[28px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8] p-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFolderFilter("all")}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3 py-1 text-xs font-bold transition-colors",
+                    "cursor-pointer rounded-full px-3 py-1 text-xs font-bold",
                     folderFilter === "all"
-                      ? "bg-[#0F2033] text-[#FEE88C] shadow-[0_2px_0_#006BA0]"
-                      : "bg-[#F8FAFC] text-[#0F2033] hover:bg-[#FEE88C]"
+                      ? "duo-btn-primary"
+                      : "duo-btn-secondary"
                   )}
                 >
                   Semua ({notes.length})
@@ -329,10 +329,10 @@ export function NotesWorkspace({
                           : undefined
                       }
                       className={cn(
-                        "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3 py-1 text-xs font-bold text-[#0F2033] transition-colors",
+                        "cursor-pointer rounded-full px-3 py-1 text-xs font-bold",
                         folderFilter === f.id
-                          ? "shadow-[0_2px_0_#0F2033]"
-                          : "bg-[#F8FAFC] hover:bg-[#FFFDF8]"
+                          ? "border-2 border-[#0F2033]/35 border-b-[3px] border-b-[#0F2033]/45 text-[#0F2033]"
+                          : "duo-btn-secondary"
                       )}
                     >
                       {f.name}
@@ -352,7 +352,7 @@ export function NotesWorkspace({
               <button
                 type="button"
                 onClick={() => setShowFolderForm((p) => !p)}
-                className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+                className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
               >
                 <FolderPlus className="h-3.5 w-3.5 text-[#006BA0]" />
                 <span>Folder</span>
@@ -362,7 +362,7 @@ export function NotesWorkspace({
             {showFolderForm && (
               <form
                 onSubmit={handleCreateFolder}
-                className="flex flex-wrap items-center gap-2 border-t-2 border-[#0F2033]/15 pt-3"
+                className="flex flex-wrap items-center gap-2 border-t-2 border-[#D4844A]/35 pt-3"
               >
                 <input
                   type="text"
@@ -371,7 +371,7 @@ export function NotesWorkspace({
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Nama folder baru..."
-                  className="kindy-input min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                  className="duo-input min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
                 />
                 <div className="flex items-center gap-1">
                   {FOLDER_TOKENS.map((t) => (
@@ -382,9 +382,9 @@ export function NotesWorkspace({
                       style={{ backgroundColor: t.css }}
                       aria-label={`Warna ${t.label}`}
                       className={cn(
-                        "h-6 w-6 cursor-pointer rounded-full border-2 border-[#0F2033]",
+                        "h-6 w-6 cursor-pointer rounded-full border-2 border-[#7A94AC]",
                         newFolderColor === t.token
-                          ? "ring-2 ring-[#0F2033] ring-offset-1"
+                          ? "ring-2 ring-[#006BA0] ring-offset-1"
                           : "opacity-80 hover:opacity-100"
                       )}
                     />
@@ -392,7 +392,7 @@ export function NotesWorkspace({
                 </div>
                 <button
                   type="submit"
-                  className="kindy-pill-btn cursor-pointer bg-[#FEE88C] px-4 py-1.5 text-xs font-bold text-[#0F2033]"
+                  className="duo-btn-butter cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
                 >
                   Buat
                 </button>
@@ -400,7 +400,7 @@ export function NotesWorkspace({
             )}
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#0F2033]" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3C5269]" />
               <input
                 type="text"
                 value={search}
@@ -410,14 +410,14 @@ export function NotesWorkspace({
                     ? "Cari judul catatan..."
                     : "Cari judul atau isi catatan..."
                 }
-                className="kindy-input w-full rounded-full py-2 pl-9 pr-4 text-xs font-medium"
+                className="duo-input w-full rounded-full py-2 pl-9 pr-4 text-xs font-medium"
               />
             </div>
           </div>
 
           {/* Notes Grid */}
           {filteredNotes.length === 0 ? (
-            <div className="flex flex-col items-center rounded-[28px] border-2 border-[#0F2033] bg-[#FED6B8] p-8 text-center shadow-[0_5px_0_#0F2033]">
+            <div className="flex flex-col items-center rounded-[28px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8] p-8 text-center">
               <MoodPeekMonster waving outlined size={132} waveArcColor="#006BA0" />
               <p className="mt-3 font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Belum ada catatan di sini
@@ -436,7 +436,7 @@ export function NotesWorkspace({
                 return (
                   <SwipeNoteRow
                     key={note.id}
-                    landingStyle
+                    variant="soft"
                     title={note.title}
                     isPinned={note.isPinned}
                     onEdit={() => startEdit(note)}
@@ -479,14 +479,14 @@ export function NotesWorkspace({
                       )}
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t-2 border-[#0F2033]/10 pt-2 text-[11px]">
+                    <div className="mt-2.5 flex items-center justify-between border-t-2 border-[#DCE6F0] pt-2 text-[11px]">
                       <div className="flex items-center gap-1.5 truncate">
                         {folder && (
                           <span
                             style={{
                               backgroundColor: tokenToCss(folder.colorToken),
                             }}
-                            className="rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 font-bold text-[#0F2033]"
+                            className="rounded-full border-[1.5px] border-[#0F2033]/25 px-2.5 py-0.5 font-bold text-[#0F2033]"
                           >
                             {folder.name}
                           </span>
@@ -531,20 +531,20 @@ export function NotesWorkspace({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setReadingNote(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/50 p-4 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/40 p-4 backdrop-blur-[2px]"
           >
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-6 shadow-[0_6px_0_#0F2033]"
+              className="duo-card relative max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-[28px] p-6"
             >
               <button
                 type="button"
                 onClick={() => setReadingNote(null)}
                 aria-label="Tutup catatan"
-                className="bento-interactive absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                className="duo-btn-secondary absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -563,7 +563,7 @@ export function NotesWorkspace({
                 <button
                   type="button"
                   onClick={() => startEdit(readingNote)}
-                  className="kindy-pill-btn cursor-pointer bg-[#FEE88C] px-5 py-2 text-xs font-bold text-[#0F2033]"
+                  className="duo-btn-butter cursor-pointer rounded-full px-5 py-2 text-xs font-bold"
                 >
                   Edit Catatan
                 </button>

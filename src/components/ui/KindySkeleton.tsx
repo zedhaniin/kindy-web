@@ -22,7 +22,7 @@ export function HomeSkeleton() {
       className="space-y-6"
     >
       {/* Hero Pet Stage Skeleton */}
-      <div className="overflow-hidden rounded-[34px] border-2 border-[#0F2033]/20 bg-[#AEE2FA]/45 pt-5 sm:pt-7">
+      <div className="overflow-hidden rounded-[32px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#D7EFFB]/55 pt-5 sm:pt-7">
         <div className="flex flex-wrap items-center justify-between gap-3 px-5 sm:px-8">
           <div className="flex items-center gap-3">
             <Bone className="h-11 w-11 rounded-full" />
@@ -51,7 +51,7 @@ export function HomeSkeleton() {
           </div>
         </div>
 
-        <div className="rounded-t-[50%_46px] border-t-2 border-[#0F2033]/15 bg-[#FFFDF8] px-7 py-5 sm:px-8">
+        <div className="rounded-t-[50%_46px] border-t-2 border-[#DCE6F0] bg-[#FFFDF8] px-7 py-5 sm:px-8">
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
             {Array.from({ length: 6 }).map((_, i) => (
               <Bone key={i} className="h-12 rounded-2xl" />
@@ -65,7 +65,7 @@ export function HomeSkeleton() {
         {Array.from({ length: 4 }).map((_, i) => (
           <div
             key={i}
-            className="rounded-[26px] border-2 border-[#0F2033]/15 bg-[#F8FAFC] p-4"
+            className="rounded-[26px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-4"
           >
             <Bone className="mb-3 h-7 w-14 rounded-xl" />
             <Bone className="h-3 w-20 rounded-full" />
@@ -76,7 +76,7 @@ export function HomeSkeleton() {
 
       {/* 5:7 Daily Quests + Calendar Bento Skeletons */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-2.5 rounded-[28px] border-2 border-[#0F2033]/15 bg-[#FFFDF8] p-5 lg:col-span-5">
+        <div className="space-y-2.5 rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-5 lg:col-span-5">
           <div className="flex items-center justify-between pb-1">
             <Bone className="h-5 w-40 rounded-full" />
             <Bone className="h-5 w-12 rounded-full" />
@@ -87,7 +87,7 @@ export function HomeSkeleton() {
         </div>
 
         <div className="space-y-5 lg:col-span-7">
-          <div className="rounded-[28px] border-2 border-[#0F2033]/15 bg-[#F8FAFC] p-5">
+          <div className="rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-5">
             <div className="flex items-center justify-between">
               <Bone className="h-5 w-32 rounded-full" />
               <Bone className="h-7 w-24 rounded-full" />
@@ -99,7 +99,7 @@ export function HomeSkeleton() {
             </div>
           </div>
 
-          <div className="space-y-2.5 rounded-[28px] border-2 border-[#0F2033]/15 bg-[#F8FAFC] p-5">
+          <div className="space-y-2.5 rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-5">
             <Bone className="h-5 w-36 rounded-full" />
             <Bone className="h-10 w-full rounded-full" />
             <Bone className="h-10 w-full rounded-full" />
@@ -136,12 +136,12 @@ export function AppWorkspaceSkeleton() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033]/15 bg-[#F8FAFC] p-6 lg:col-span-5">
+        <div className="space-y-4 rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-6 lg:col-span-5">
           <Bone className="h-5 w-40 rounded-full" />
           <Bone className="h-44 w-full rounded-[22px]" />
           <Bone className="h-10 w-full rounded-full" />
         </div>
-        <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033]/15 bg-[#F8FAFC] p-6 lg:col-span-7">
+        <div className="space-y-3 rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8] p-6 lg:col-span-7">
           <Bone className="h-5 w-48 rounded-full" />
           <Bone className="h-16 w-full rounded-2xl" />
           <Bone className="h-16 w-full rounded-2xl" />

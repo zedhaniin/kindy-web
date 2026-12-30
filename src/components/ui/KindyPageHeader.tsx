@@ -28,7 +28,7 @@ export function KindyPageHeader({
         <p className="font-[family-name:var(--font-hand)] text-xl font-bold leading-none text-[#006BA0] sm:text-2xl">
           {eyebrow}
         </p>
-        <h1 className="mt-1 font-[family-name:var(--font-titan)] text-2xl uppercase leading-[1.06] tracking-tight text-[#0F2033] sm:text-3xl">
+        <h1 className="mt-1 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
           {title}
         </h1>
         {subtitle && (

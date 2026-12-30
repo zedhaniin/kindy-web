@@ -64,7 +64,9 @@ export function PetStreakStage({
 
   const activePose: MascotPose =
     tapPose ?? (isNegativeToday ? "comfort" : "wave");
-  const stageColor = moodMeta ? moodMeta.badgeBgVar : "#AEE2FA";
+  const stageColor = moodMeta ? moodMeta.badgeBgVar : "#D7EFFB";
+  const stageBorder = moodMeta ? moodMeta.softBorderHex : "#7EBCE0";
+  const stageLip = moodMeta ? moodMeta.softLipHex : "#4D94BE";
   const xpPercent = Math.min(
     100,
     Math.round((petState.petXp / Math.max(1, petState.petXpNeeded)) * 100)
@@ -128,17 +130,21 @@ export function PetStreakStage({
   return (
     <section
       data-tour="pet-card"
-      style={{ backgroundColor: stageColor }}
-      className="relative overflow-hidden rounded-[34px] border-2 border-[#0F2033] p-5 shadow-[0_6px_0_#0F2033] transition-colors duration-300 sm:p-7"
+      style={{
+        backgroundColor: stageColor,
+        borderColor: stageBorder,
+        borderBottomColor: stageLip,
+      }}
+      className="relative overflow-hidden rounded-[32px] border-2 border-b-[4px] p-5 transition-colors duration-300 sm:p-7"
     >
       {/* Subtle Light Wash Circles */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#F8FAFC]/30"
+        className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#FFFDF8]/35"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-10 bottom-12 h-32 w-32 rounded-full bg-[#F8FAFC]/20"
+        className="pointer-events-none absolute -left-10 bottom-12 h-32 w-32 rounded-full bg-[#FFFDF8]/25"
       />
 
       {/* Top Row: Left Pet Name + Rename | Right Streak Count */}
@@ -157,13 +163,13 @@ export function PetStreakStage({
                 onChange={(e) => setNameDraft(e.target.value)}
                 autoFocus
                 aria-label="Nama baru pet"
-                className="kindy-input w-36 rounded-full px-3 py-1 text-xs font-bold sm:w-44"
+                className="duo-input w-36 rounded-full px-3 py-1 text-xs font-bold sm:w-44"
               />
               <button
                 type="submit"
                 disabled={savingName || !nameDraft.trim()}
                 aria-label="Simpan nama pet"
-                className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#C6E8D6] text-[#0F2033] disabled:opacity-50"
+                className="duo-btn-mint inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full disabled:opacity-50"
               >
                 <Check className="h-3.5 w-3.5" />
               </button>
@@ -174,7 +180,7 @@ export function PetStreakStage({
                   setRenaming(false);
                 }}
                 aria-label="Batal rename"
-                className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -192,7 +198,7 @@ export function PetStreakStage({
                 }}
                 aria-label={`Ubah nama ${petName}`}
                 title="Ganti nama pet"
-                className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
               >
                 <Pencil className="h-3.5 w-3.5" />
               </button>
@@ -202,7 +208,7 @@ export function PetStreakStage({
 
         <div className="flex flex-wrap items-center gap-2">
           {petState.streakStatus === "frozen" && (
-            <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#0F2033] bg-[#C6E8F8] px-3 py-1 text-[11px] font-bold text-[#0F2033]">
+            <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#4BA3D6] border-b-[3px] border-b-[#2E86B8] bg-[#E4F5FE] px-3 py-1 text-[11px] font-bold text-[#0F2033]">
               <Snowflake className="h-3.5 w-3.5 text-[#006BA0]" />
               <span>Beku Aman</span>
             </span>
@@ -214,14 +220,14 @@ export function PetStreakStage({
                 type="button"
                 disabled={busyRestore}
                 onClick={() => void handleRestoreStreak()}
-                className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FEE88C] px-3 py-1 text-[11px] font-bold text-[#0F2033] disabled:opacity-55"
+                className="duo-btn-butter inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold disabled:opacity-55"
               >
                 <RefreshCw className="h-3 w-3" />
                 <span>Pulihkan ({petState.streakBrokenFrom})</span>
               </button>
             )}
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-3.5 py-1 font-mono text-xs font-extrabold tabular-nums text-[#0F2033] shadow-[0_3px_0_#0F2033]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-3.5 py-1 font-mono text-xs font-extrabold tabular-nums text-[#0F2033]">
             <Flame className="h-3.5 w-3.5 text-[#D97706]" />
             <span>{petState.currentStreak} Hari</span>
           </span>
@@ -230,7 +236,7 @@ export function PetStreakStage({
 
       {/* Center: Speech Bubble + Mascot + Small Wardrobe CTA Button */}
       <div className="relative z-10 mt-4 flex flex-col items-center text-center">
-        <KindySpeechBubble align="center" className="max-w-xs sm:max-w-sm">
+        <KindySpeechBubble variant="soft" align="center" className="max-w-xs sm:max-w-sm">
           <p className="text-xs font-bold leading-relaxed text-[#0F2033] sm:text-sm">
             “{speechText}”
           </p>
@@ -278,14 +284,14 @@ export function PetStreakStage({
         {/* Soft Ground Shadow */}
         <div
           aria-hidden="true"
-          className="-mt-3 h-3.5 w-32 rounded-full bg-[#0F2033]/15"
+          className="-mt-3 h-3.5 w-32 rounded-full bg-[#0F2033]/12"
         />
 
         {/* Compact Wardrobe CTA Pill (not full width) */}
         <div className="mt-4">
           <Link
             href="/pet"
-            className="kindy-pill-btn inline-flex items-center gap-2 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
+            className="duo-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs font-bold"
           >
             <Sparkles className="h-3.5 w-3.5" />
             <span>Lemari {petName}</span>
@@ -294,10 +300,10 @@ export function PetStreakStage({
       </div>
 
       {/* Bottom: Level + XP Progress Bar */}
-      <div className="relative z-10 mx-auto mt-5 max-w-xl space-y-1.5 rounded-2xl border-2 border-[#0F2033] bg-[#FFFDF8] px-4 py-3 shadow-[0_4px_0_#0F2033]">
+      <div className="duo-card relative z-10 mx-auto mt-5 max-w-xl space-y-1.5 rounded-2xl px-4 py-3">
         <div className="flex items-center justify-between text-xs font-bold text-[#0F2033]">
           <span className="inline-flex items-center gap-1.5">
-            <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums">
+            <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums">
               Lv {petState.petLevel}
             </span>
             <span className="text-[11px] text-[#3C5269]">
@@ -309,7 +315,7 @@ export function PetStreakStage({
           </span>
         </div>
 
-        <div className="h-3 w-full overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#E4ECF4] p-0.5">
+        <div className="h-3 w-full overflow-hidden rounded-full border-2 border-[#C4D4E4] bg-[#E4ECF4] p-0.5">
           <div
             style={{ width: `${Math.max(5, xpPercent)}%` }}
             className="h-full rounded-full bg-[#006BA0] transition-all duration-300"

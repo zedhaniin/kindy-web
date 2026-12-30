@@ -24,6 +24,7 @@ export function SwipeNoteRow({
   onDelete,
   children,
   landingStyle = false,
+  variant = "bold",
   className,
 }: {
   title: string;
@@ -33,8 +34,10 @@ export function SwipeNoteRow({
   onDelete: () => void;
   children: ReactNode;
   landingStyle?: boolean;
+  variant?: "bold" | "soft";
   className?: string;
 }) {
+  const isSoft = variant === "soft";
   const shouldReduceMotion = useReducedMotion();
   const x = useMotionValue(0);
 
@@ -76,9 +79,11 @@ export function SwipeNoteRow({
     <div
       className={cn(
         "relative overflow-hidden",
-        landingStyle
-          ? "rounded-2xl border-[1.5px] border-[#0F2033] bg-[#E4ECF4]"
-          : "rounded-2xl border-2 border-[#0F2033] bg-[#E4ECF4] shadow-[0_3px_0_#0F2033]",
+        isSoft
+          ? "rounded-2xl border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#E4ECF4]"
+          : landingStyle
+            ? "rounded-2xl border-[1.5px] border-[#0F2033] bg-[#E4ECF4]"
+            : "rounded-2xl border-2 border-[#0F2033] bg-[#E4ECF4] shadow-[0_3px_0_#0F2033]",
         className
       )}
     >
@@ -142,9 +147,11 @@ export function SwipeNoteRow({
         transition={{ type: "spring", stiffness: 360, damping: 32 }}
         className={cn(
           "relative z-10 touch-pan-y select-none cursor-grab active:cursor-grabbing",
-          landingStyle
-            ? "bg-[#F8FAFC] px-3.5 py-2.5 text-[#0F2033]"
-            : "bg-bg-surface p-4 text-text-primary"
+          isSoft
+            ? "bg-[#FFFDF8] p-4 text-[#0F2033]"
+            : landingStyle
+              ? "bg-[#F8FAFC] px-3.5 py-2.5 text-[#0F2033]"
+              : "bg-bg-surface p-4 text-text-primary"
         )}
       >
         {children}

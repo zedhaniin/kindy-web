@@ -3,13 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { createContext, useContext, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
 import {
   Bell,
   Calendar,
   Droplets,
-  Flame,
   Home,
   LayoutGrid,
   NotebookPen,
@@ -27,7 +26,6 @@ import { FocusFloatingPill } from "@/components/focus/FocusFloatingPill";
 import { FocusPipProvider } from "@/components/focus/FocusPipProvider";
 import { FocusTimerProvider } from "@/components/focus/FocusTimerProvider";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
-import { getXpNeededForLevel } from "@/lib/pet-streak-shared";
 import { cn } from "@/lib/utils";
 
 export interface AppShellUserSummary {
@@ -93,6 +91,7 @@ const MENU_SHEET_ITEMS = [
     desc: "Catatan privat & folder bebas AI",
     icon: NotebookPen,
     accentBg: "#FED6B8",
+    accentBorder: "#D4844A",
   },
   {
     href: "/calendar",
@@ -100,6 +99,7 @@ const MENU_SHEET_ITEMS = [
     desc: "Kalender mood, jadwal & pengingat",
     icon: Calendar,
     accentBg: "#C6E8F8",
+    accentBorder: "#4BA3D6",
   },
   {
     href: "/wellness",
@@ -107,6 +107,7 @@ const MENU_SHEET_ITEMS = [
     desc: "Air minum, makan, tidur & gerak",
     icon: Droplets,
     accentBg: "#C6E8D6",
+    accentBorder: "#5DA882",
   },
   {
     href: "/wallet",
@@ -114,6 +115,7 @@ const MENU_SHEET_ITEMS = [
     desc: "Pemasukan, pengeluaran & kantong",
     icon: Wallet,
     accentBg: "#FEE88C",
+    accentBorder: "#CFA019",
   },
 ] as const;
 
@@ -137,59 +139,7 @@ export function AppShell({
   const [notifs, setNotifs] =
     useState<AppShellNotificationItem[]>(initialNotifications);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
-  const [showMobileProgress, setShowMobileProgress] = useState(true);
-  const shouldReduceMotion = useReducedMotion();
-  const scrollTimerRef = useRef<number | null>(null);
-  const lastScrollYRef = useRef(0);
-  const suppressUntilRef = useRef(0);
 
-  useEffect(() => {
-    function handleScroll() {
-      const now = performance.now();
-      const currentY = window.scrollY;
-      const delta = Math.abs(currentY - lastScrollYRef.current);
-      lastScrollYRef.current = currentY;
-
-      if (now < suppressUntilRef.current) return;
-
-      if (currentY < 8) {
-        if (scrollTimerRef.current !== null) {
-          window.clearTimeout(scrollTimerRef.current);
-          scrollTimerRef.current = null;
-        }
-        setShowMobileProgress(true);
-        return;
-      }
-
-      if (delta < 2) return;
-
-      suppressUntilRef.current = now + 180;
-      setShowMobileProgress(false);
-
-      if (scrollTimerRef.current !== null) {
-        window.clearTimeout(scrollTimerRef.current);
-      }
-      scrollTimerRef.current = window.setTimeout(() => {
-        suppressUntilRef.current = performance.now() + 280;
-        setShowMobileProgress(true);
-      }, 450);
-    }
-
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      if (scrollTimerRef.current !== null) {
-        window.clearTimeout(scrollTimerRef.current);
-      }
-    };
-  }, []);
-
-  const xpNeeded = userSummary
-    ? getXpNeededForLevel(userSummary.petLevel)
-    : 50;
-  const xpPct = userSummary
-    ? Math.min(100, Math.round((userSummary.petXp / Math.max(1, xpNeeded)) * 100))
-    : 0;
   const initialLetter =
     userSummary?.fullName?.trim().charAt(0).toUpperCase() ||
     userSummary?.username?.charAt(0).toUpperCase() ||
@@ -244,7 +194,7 @@ export function AppShell({
               data-tour="main-nav"
               aria-label="Navigasi utama desktop"
               className={cn(
-                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#0F2033] bg-[#F8FAFC] py-5 transition-[width] duration-200 lg:flex",
+                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#DCE6F0] bg-[#FFFDF8] py-5 transition-[width] duration-200 lg:flex",
                 collapsed ? "w-[80px] px-2.5" : "w-[252px] px-4"
               )}
             >
@@ -266,7 +216,7 @@ export function AppShell({
                     onClick={() => setCollapsed((prev) => !prev)}
                     aria-label={collapsed ? "Lebarkan sidebar" : "Lipat sidebar"}
                     title={collapsed ? "Lebarkan sidebar" : "Lipat sidebar"}
-                    className="bento-interactive inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                    className="duo-btn-secondary inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
                   >
                     {collapsed ? (
                       <PanelLeftOpen className="h-4 w-4" />
@@ -294,11 +244,11 @@ export function AppShell({
                             href={item.href}
                             title={collapsed ? item.label : undefined}
                             className={cn(
-                              "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-bold transition-all",
+                              "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-bold transition-colors",
                               collapsed && "justify-center px-0",
                               active
-                                ? "border-2 border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                                : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033] hover:bg-[#FBF7F0] hover:text-[#0F2033] hover:shadow-[0_2px_0_#0F2033]"
+                                ? "duo-btn-butter"
+                                : "border-2 border-transparent text-[#3C5269] hover:border-[#DCE6F0] hover:bg-[#F3F7FB] hover:text-[#0F2033]"
                             )}
                           >
                             <Icon className="h-4 w-4 shrink-0" />
@@ -312,16 +262,16 @@ export function AppShell({
               </nav>
             </div>
 
-            <div className="border-t-2 border-[#0F2033] pt-3">
+            <div className="border-t-2 border-[#DCE6F0] pt-3">
               <Link
                 href="/settings"
                 title={collapsed ? "Account Settings" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-bold transition-all",
+                  "flex items-center gap-3 rounded-full px-3.5 py-2.5 text-sm font-bold transition-colors",
                   collapsed && "justify-center px-0",
                   pathname.startsWith("/settings")
-                    ? "border-2 border-[#0F2033] bg-[#C6E8F8] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                    : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033] hover:bg-[#FBF7F0] hover:text-[#0F2033] hover:shadow-[0_2px_0_#0F2033]"
+                    ? "duo-card-active rounded-full text-[#004E75]"
+                    : "border-2 border-transparent text-[#3C5269] hover:border-[#DCE6F0] hover:bg-[#F3F7FB] hover:text-[#0F2033]"
                 )}
               >
                 <Settings className="h-4 w-4 shrink-0" />
@@ -330,116 +280,62 @@ export function AppShell({
             </div>
           </aside>
 
-          {/* Mobile Sticky Colored Navbar Card (< lg) across ALL app pages */}
-          <header className="sticky top-0 z-20 rounded-b-[26px] border-x-2 border-b-2 border-[#0F2033] bg-[#006BA0] px-4 pt-3 pb-3.5 text-[#F8FAFC] shadow-[0_5px_0_#0F2033] lg:hidden">
-            <div className="flex items-center justify-between gap-2.5">
-              {/* Left: User Avatar + Profile / Brand Link */}
+          {/* Mobile Sticky Light Floating Pill Header (< lg) */}
+          <div className="sticky top-0 z-20 bg-[#FBF7F0]/88 px-3 pt-2.5 pb-1.5 backdrop-blur-sm lg:hidden">
+            <header className="duo-card mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-2">
+              {/* Left: Compact User Avatar + @username */}
               {userSummary ? (
                 <Link
                   href="/settings"
-                  className="flex min-w-0 items-center gap-2.5 hover:opacity-90"
+                  className="flex min-w-0 items-center gap-2 rounded-full pr-1 transition-opacity hover:opacity-80"
                 >
                   {userSummary.avatarUrl ? (
                     <Image
                       src={userSummary.avatarUrl}
                       alt={userSummary.fullName}
-                      width={40}
-                      height={40}
-                      className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0F2033] object-cover shadow-[0_2px_0_#0F2033]"
+                      width={32}
+                      height={32}
+                      className="h-8 w-8 shrink-0 rounded-full border-2 border-[#7A94AC] object-cover"
                     />
                   ) : (
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FEE88C] font-[family-name:var(--font-titan)] text-base text-[#0F2033] shadow-[0_2px_0_#0F2033]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#CFA019] bg-[#FEE88C] font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                       {initialLetter}
                     </span>
                   )}
-                  <div className="min-w-0">
-                    <p className="truncate font-[family-name:var(--font-fredoka)] text-sm font-bold leading-tight text-[#F8FAFC]">
-                      @{userSummary.username}
-                    </p>
-                    <p className="text-[10px] font-bold text-[#C6E8F8]">
-                      Edit Profil · Kindy
-                    </p>
-                  </div>
+                  <span className="truncate font-mono text-xs font-extrabold text-[#0F2033]">
+                    @{userSummary.username}
+                  </span>
                 </Link>
               ) : (
-                <Link href="/home" className="inline-flex items-center">
+                <Link href="/home" className="inline-flex items-center pl-1">
                   <KindyBrandMark size="sm" />
                 </Link>
               )}
 
-              {/* Right: Streak + Notification Bell + Settings */}
-              <div className="flex shrink-0 items-center gap-2">
-                {userSummary && (
-                  <Link
-                    href="/pet"
-                    aria-label={`Streak ${userSummary.currentStreak} hari`}
-                    className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-2.5 py-1 font-mono text-xs font-extrabold tabular-nums text-[#0F2033] shadow-[0_2px_0_#0F2033]"
-                  >
-                    <Flame className="h-3.5 w-3.5 text-[#D97706]" />
-                    <span>{userSummary.currentStreak}</span>
-                  </Link>
-                )}
-
+              {/* Right: Notification Bell + Settings */}
+              <div className="flex shrink-0 items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => void handleToggleNotifications()}
                   aria-label="Buka notifikasi"
-                  className="bento-interactive relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                  className="duo-btn-secondary relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
                 >
                   <Bell className="h-4 w-4" />
                   {unreadCount > 0 && (
-                    <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#0F2033] bg-[#FEE88C]" />
+                    <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-[#006BA0] bg-[#FEE88C]" />
                   )}
                 </button>
 
                 <Link
                   href="/settings"
                   aria-label="Account Settings"
-                  className="bento-interactive inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                  className="duo-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-full"
                 >
                   <Settings className="h-4 w-4" />
                 </Link>
               </div>
-            </div>
-
-            {/* Embedded Compact Level + XP Strip (collapses smoothly while scrolling, returns when stopped) */}
-            {userSummary && (
-              <motion.div
-                initial={false}
-                animate={
-                  showMobileProgress
-                    ? { height: "auto", opacity: 1 }
-                    : { height: 0, opacity: 0 }
-                }
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0 }
-                    : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
-                }
-                className="overflow-hidden"
-              >
-                <div className="mt-2.5 border-t border-[#C6E8F8]/25 pt-2">
-                  <div className="flex items-center justify-between text-[11px] font-bold">
-                    <span className="inline-flex items-center gap-1.5 text-[#F8FAFC]">
-                      <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#0F2033]">
-                        Lv {userSummary.petLevel}
-                      </span>
-                      <span className="text-[#C6E8F8]">Progres Harian</span>
-                    </span>
-                    <span className="font-mono text-[10px] font-extrabold tabular-nums text-[#F8FAFC]">
-                      {userSummary.petXp} / {xpNeeded} XP
-                    </span>
-                  </div>
-                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-0.5">
-                    <div
-                      style={{ width: `${Math.max(6, xpPct)}%` }}
-                      className="h-full rounded-full bg-[#FEE88C] transition-all duration-300"
-                    />
-                  </div>
-                </div>
-              </motion.div>
-            )}
-          </header>
+            </header>
+          </div>
 
           {/* Global Notification Panel (Desktop sidebar anchor or Mobile top-right) */}
           <AnimatePresence>
@@ -457,11 +353,11 @@ export function AppShell({
                   transition={{ duration: 0.16 }}
                   role="dialog"
                   aria-label="Pusat Notifikasi Kindy"
-                  className="fixed right-4 top-16 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_6px_0_#0F2033] lg:right-8 lg:top-20"
+                  className="duo-card fixed right-4 top-[72px] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] p-4 lg:right-8 lg:top-20"
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C]">
+                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#CFA019] bg-[#FEE88C]">
                         <Bell className="h-3.5 w-3.5 text-[#0F2033]" />
                       </span>
                       <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
@@ -472,14 +368,14 @@ export function AppShell({
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       aria-label="Tutup notifikasi"
-                      className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
+                      className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   {notifs.length === 0 ? (
-                    <div className="rounded-2xl border-2 border-dashed border-[#0F2033]/35 bg-[#FBF7F0] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
+                    <div className="rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
                       Belum ada notifikasi baru. Semuanya aman terkendali.
                     </div>
                   ) : (
@@ -487,7 +383,7 @@ export function AppShell({
                       {notifs.map((n) => (
                         <li
                           key={n.id}
-                          className="rounded-2xl border-[1.5px] border-[#0F2033] bg-[#FBF7F0] p-3 text-xs"
+                          className="rounded-2xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FBF7F0] p-3 text-xs"
                         >
                           {n.actionUrl ? (
                             <Link
@@ -523,7 +419,7 @@ export function AppShell({
 
           {/* Main Content Area */}
           <div className="flex min-w-0 flex-1 flex-col pb-28 lg:pb-10">
-            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-4 sm:px-6 lg:px-8 lg:pt-7">
+            <main className="mx-auto w-full max-w-5xl flex-1 px-4 pt-2.5 sm:px-6 lg:px-8 lg:pt-7">
               {children}
             </main>
           </div>
@@ -534,7 +430,7 @@ export function AppShell({
             aria-label="Navigasi bawah mobile"
             className="fixed inset-x-3 bottom-3.5 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden"
           >
-            <div className="grid grid-cols-5 items-end rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-2 pt-1.5 pb-1.5 shadow-[0_5px_0_#0F2033]">
+            <div className="duo-card grid grid-cols-5 items-end rounded-full px-2 pt-1.5 pb-1.5">
               {/* Slot 1: Home */}
               {(
                 [
@@ -552,9 +448,9 @@ export function AppShell({
                   >
                     <span
                       className={cn(
-                        "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-all",
+                        "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
                         active
-                          ? "border-[1.5px] border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                          ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] text-[#0F2033]"
                           : "text-[#3C5269]"
                       )}
                     >
@@ -582,10 +478,10 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform active:translate-y-0.5",
+                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-b-[4px] transition-transform active:translate-y-[2px]",
                     pathname.startsWith("/pet")
-                      ? "bg-[#FEE88C]"
-                      : "bg-[#AEE2FA]"
+                      ? "border-[#CFA019] border-b-[#A87E00] bg-[#FEE88C]"
+                      : "border-[#4BA3D6] border-b-[#006BA0] bg-[#AEE2FA]"
                   )}
                 >
                   <MoodPeekMonster outlined size={42} className="-mb-2" />
@@ -609,9 +505,9 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-all",
+                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
                     pathname.startsWith("/focus")
-                      ? "border-[1.5px] border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                      ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] text-[#0F2033]"
                       : "text-[#3C5269]"
                   )}
                 >
@@ -639,9 +535,9 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-all",
+                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
                     menuOpen || isMenuRoute
-                      ? "border-[1.5px] border-[#0F2033] bg-[#C6E8F8] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                      ? "border-2 border-[#006BA0] border-b-[3px] border-b-[#004E75] bg-[#E4F5FE] text-[#0F2033]"
                       : "text-[#3C5269]"
                   )}
                 >
@@ -661,7 +557,7 @@ export function AppShell({
             </div>
           </nav>
 
-          {/* Bottom Sheet Menu (Mobile v4.0) */}
+          {/* Bottom Sheet Menu (Mobile v4.1) */}
           <AnimatePresence>
             {menuOpen && (
               <motion.div
@@ -669,7 +565,7 @@ export function AppShell({
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 onClick={() => setMenuOpen(false)}
-                className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F2033]/45 p-3 backdrop-blur-[2px] lg:hidden"
+                className="fixed inset-0 z-50 flex items-end justify-center bg-[#0F2033]/40 p-3 backdrop-blur-[2px] lg:hidden"
               >
                 <motion.div
                   initial={{ y: 40, opacity: 0 }}
@@ -677,7 +573,7 @@ export function AppShell({
                   exit={{ y: 40, opacity: 0 }}
                   transition={{ duration: 0.22 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="w-full max-w-md rounded-[28px] border-2 border-[#0F2033] bg-[#FBF7F0] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] shadow-[0_6px_0_#0F2033]"
+                  className="duo-card w-full max-w-md rounded-[28px] bg-[#FBF7F0] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div>
@@ -692,7 +588,7 @@ export function AppShell({
                       type="button"
                       onClick={() => setMenuOpen(false)}
                       aria-label="Tutup menu"
-                      className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                      className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -706,11 +602,14 @@ export function AppShell({
                           key={item.href}
                           href={item.href}
                           onClick={() => setMenuOpen(false)}
-                          className="bento-interactive flex items-center gap-3.5 rounded-2xl bg-[#F8FAFC] p-3.5"
+                          className="duo-card flex items-center gap-3.5 rounded-2xl p-3.5 transition-colors hover:bg-[#F3F7FB]"
                         >
                           <span
-                            style={{ backgroundColor: item.accentBg }}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 border-[#0F2033] text-[#0F2033]"
+                            style={{
+                              backgroundColor: item.accentBg,
+                              borderColor: item.accentBorder,
+                            }}
+                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-[#0F2033]"
                           >
                             <Icon className="h-5 w-5" />
                           </span>
@@ -727,11 +626,11 @@ export function AppShell({
                     })}
                   </div>
 
-                  <div className="mt-4 border-t-2 border-[#0F2033] pt-3">
+                  <div className="mt-4 border-t-2 border-[#DCE6F0] pt-3">
                     <Link
                       href="/settings"
                       onClick={() => setMenuOpen(false)}
-                      className="bento-interactive flex items-center justify-between rounded-full bg-[#F8FAFC] px-4 py-3 text-sm font-bold text-[#0F2033]"
+                      className="duo-btn-secondary flex items-center justify-between rounded-full px-4 py-3 text-sm font-bold"
                     >
                       <span className="inline-flex items-center gap-2.5">
                         <Settings className="h-4 w-4 text-[#006BA0]" />

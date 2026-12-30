@@ -269,7 +269,7 @@ export function WalletWorkspace({
               aria-label={
                 hideAmounts ? "Tampilkan nominal" : "Sembunyikan nominal"
               }
-              className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#0F2033]"
+              className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold"
             >
               {hideAmounts ? (
                 <EyeOff className="h-4 w-4" />
@@ -285,7 +285,7 @@ export function WalletWorkspace({
                 setTxError(null);
                 setTxFormOpen((p) => !p);
               }}
-              className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold"
             >
               <Plus className="h-4 w-4" />
               <span>Catat Transaksi</span>
@@ -298,8 +298,11 @@ export function WalletWorkspace({
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <DocumentFolderCard
           compact
-          backHex="#006BA0"
+          variant="soft"
+          backHex="#4BA3D6"
           flapHex="#C6E8F8"
+          borderHex="#2E86B8"
+          lipHex="#1A6591"
           icon={<WalletIcon className="h-4 w-4 text-[#006BA0]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
@@ -312,8 +315,11 @@ export function WalletWorkspace({
 
         <DocumentFolderCard
           compact
-          backHex="#206B47"
+          variant="soft"
+          backHex="#5DA882"
           flapHex="#C6E8D6"
+          borderHex="#4D9470"
+          lipHex="#367555"
           icon={<ArrowDownLeft className="h-4 w-4 text-[#206B47]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#206B47]">
@@ -326,8 +332,11 @@ export function WalletWorkspace({
 
         <DocumentFolderCard
           compact
-          backHex="#C96A32"
+          variant="soft"
+          backHex="#E2965F"
           flapHex="#FED6B8"
+          borderHex="#C97942"
+          lipHex="#A05827"
           icon={<ArrowUpRight className="h-4 w-4 text-[#94471E]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#94471E]">
@@ -347,7 +356,7 @@ export function WalletWorkspace({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={handleCreateTx}
-            className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-5 shadow-[0_5px_0_#0F2033]"
+            className="duo-card space-y-4 rounded-[28px] p-5"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -357,7 +366,7 @@ export function WalletWorkspace({
                 type="button"
                 onClick={() => setTxFormOpen(false)}
                 aria-label="Tutup form"
-                className="bento-interactive cursor-pointer rounded-full p-1.5 text-[#0F2033]"
+                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -371,25 +380,32 @@ export function WalletWorkspace({
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: "income", label: "Pemasukan", activeBg: "#C6E8D6" },
-                  { id: "expense", label: "Pengeluaran", activeBg: "#FED6B8" },
-                  { id: "transfer", label: "Transfer Kantong", activeBg: "#C6E8F8" },
+                  {
+                    id: "income",
+                    label: "Pemasukan",
+                    activeClass: "duo-btn-mint",
+                  },
+                  {
+                    id: "expense",
+                    label: "Pengeluaran",
+                    activeClass: "duo-btn-peach",
+                  },
+                  {
+                    id: "transfer",
+                    label: "Transfer Kantong",
+                    activeClass: "duo-card-active text-[#004E75]",
+                  },
                 ] as const
               ).map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => setTxType(item.id)}
-                  style={
-                    txType === item.id
-                      ? { backgroundColor: item.activeBg }
-                      : undefined
-                  }
                   className={cn(
-                    "cursor-pointer rounded-full border-2 border-[#0F2033] px-3 py-2 text-xs font-bold text-[#0F2033] transition-all",
+                    "cursor-pointer rounded-full px-3 py-2 text-xs font-bold",
                     txType === item.id
-                      ? "shadow-[0_3px_0_#0F2033]"
-                      : "bg-[#F8FAFC] text-[#3C5269]"
+                      ? item.activeClass
+                      : "duo-btn-secondary text-[#3C5269]"
                   )}
                 >
                   {item.label}
@@ -410,7 +426,7 @@ export function WalletWorkspace({
                   value={amountInput}
                   onChange={(e) => setAmountInput(e.target.value)}
                   placeholder="Contoh: 50000"
-                  className="kindy-input w-full px-3.5 py-2 font-mono text-sm font-bold tabular-nums"
+                  className="duo-input w-full px-3.5 py-2 font-mono text-sm font-bold tabular-nums"
                 />
               </div>
 
@@ -421,7 +437,7 @@ export function WalletWorkspace({
                 <select
                   value={pocketId}
                   onChange={(e) => setPocketId(e.target.value)}
-                  className="kindy-input w-full px-3 py-2 text-xs font-bold"
+                  className="duo-input w-full px-3 py-2 text-xs font-bold"
                 >
                   {state.pockets.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -439,7 +455,7 @@ export function WalletWorkspace({
                   <select
                     value={toPocketId}
                     onChange={(e) => setToPocketId(e.target.value)}
-                    className="kindy-input w-full px-3 py-2 text-xs font-bold"
+                    className="duo-input w-full px-3 py-2 text-xs font-bold"
                   >
                     {state.pockets.map((p) => (
                       <option key={p.id} value={p.id}>
@@ -456,7 +472,7 @@ export function WalletWorkspace({
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="kindy-input w-full px-3 py-2 text-xs font-bold"
+                    className="duo-input w-full px-3 py-2 text-xs font-bold"
                   >
                     {WALLET_CATEGORIES.map((c) => (
                       <option key={c} value={c}>
@@ -475,7 +491,7 @@ export function WalletWorkspace({
                   type="date"
                   value={txDate}
                   onChange={(e) => setTxDate(e.target.value)}
-                  className="kindy-input w-full px-3 py-2 font-mono text-xs font-bold"
+                  className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
                 />
               </div>
             </div>
@@ -486,21 +502,21 @@ export function WalletWorkspace({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               placeholder="Catatan singkat transaksi (opsional)"
-              className="kindy-input w-full px-4 py-2 text-xs font-medium"
+              className="duo-input w-full px-4 py-2 text-xs font-medium"
             />
 
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setTxFormOpen(false)}
-                className="bento-interactive cursor-pointer rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#3C5269]"
+                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={savingTx}
-                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
+                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
               >
                 {savingTx && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Simpan Transaksi</span>
@@ -519,7 +535,7 @@ export function WalletWorkspace({
           <button
             type="button"
             onClick={() => setPocketFormOpen((p) => !p)}
-            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FEE88C] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+            className="duo-btn-butter inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
           >
             <Plus className="h-3.5 w-3.5" />
             <span>Tambah Kantong</span>
@@ -535,7 +551,7 @@ export function WalletWorkspace({
         {pocketFormOpen && (
           <form
             onSubmit={handleCreatePocket}
-            className="flex flex-wrap items-center gap-2.5 rounded-[24px] border-2 border-[#0F2033] bg-[#FFFDF8] p-4 shadow-[0_4px_0_#0F2033]"
+            className="duo-card flex flex-wrap items-center gap-2.5 rounded-[24px] p-4"
           >
             <input
               type="text"
@@ -544,7 +560,7 @@ export function WalletWorkspace({
               value={pocketName}
               onChange={(e) => setPocketName(e.target.value)}
               placeholder="Nama kantong (mis. Beli Buku)"
-              className="kindy-input min-w-[160px] flex-1 px-3 py-2 text-xs font-bold"
+              className="duo-input min-w-[160px] flex-1 px-3 py-2 text-xs font-bold"
             />
             <input
               type="number"
@@ -552,7 +568,7 @@ export function WalletWorkspace({
               value={pocketTarget}
               onChange={(e) => setPocketTarget(e.target.value)}
               placeholder="Target Rp (opsional)"
-              className="kindy-input w-40 px-3 py-2 font-mono text-xs font-bold"
+              className="duo-input w-40 px-3 py-2 font-mono text-xs font-bold"
             />
             <div className="flex items-center gap-1">
               {POCKET_COLORS.map((c) => (
@@ -563,9 +579,9 @@ export function WalletWorkspace({
                   style={{ backgroundColor: c.css }}
                   aria-label={`Warna ${c.label}`}
                   className={cn(
-                    "h-6 w-6 cursor-pointer rounded-full border-2 border-[#0F2033]",
+                    "h-6 w-6 cursor-pointer rounded-full border-2 border-[#7A94AC]",
                     pocketColor === c.token
-                      ? "ring-2 ring-[#0F2033] ring-offset-1"
+                      ? "ring-2 ring-[#006BA0] ring-offset-1"
                       : "opacity-80 hover:opacity-100"
                   )}
                 />
@@ -574,7 +590,7 @@ export function WalletWorkspace({
             <button
               type="submit"
               disabled={savingPocket}
-              className="kindy-pill-btn cursor-pointer bg-[#FEE88C] px-4 py-2 text-xs font-bold text-[#0F2033]"
+              className="duo-btn-butter cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
             >
               Buat
             </button>
@@ -597,11 +613,11 @@ export function WalletWorkspace({
               <div
                 key={p.id}
                 style={{ backgroundColor: pocketBgCss(p.colorToken) }}
-                className="flex flex-col justify-between rounded-[28px] border-2 border-[#0F2033] p-4 shadow-[0_5px_0_#0F2033]"
+                className="flex flex-col justify-between rounded-[28px] border-2 border-[#0F2033]/20 border-b-[4px] border-b-[#0F2033]/30 p-4"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC]">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]/25 bg-[#FFFDF8]">
                       <WalletIcon className="h-3.5 w-3.5 text-[#0F2033]" />
                     </span>
                     <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
@@ -630,7 +646,7 @@ export function WalletWorkspace({
                         <span>Target {mask(p.targetAmountIdr)}</span>
                         <span>{pct}%</span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-0.5">
+                      <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#0F2033]/25 bg-[#FFFDF8] p-0.5">
                         <div
                           style={{ width: `${pct}%` }}
                           className="h-full rounded-full bg-[#006BA0]"
@@ -649,6 +665,7 @@ export function WalletWorkspace({
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SpendingRingCard
+            variant="soft"
             title={
               showingExpenseRing
                 ? `Aktivitas Pengeluaran (${state.monthPrefix})`
@@ -667,7 +684,7 @@ export function WalletWorkspace({
         </div>
 
         {/* Transactions Ledger */}
-        <section className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] lg:col-span-7">
+        <section className="duo-card space-y-4 rounded-[28px] p-5 lg:col-span-7">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             Riwayat Transaksi
@@ -686,10 +703,8 @@ export function WalletWorkspace({
                 type="button"
                 onClick={() => setTxFilter(f.id)}
                 className={cn(
-                  "cursor-pointer rounded-full border-[1.5px] px-3 py-1 font-bold transition-colors",
-                  txFilter === f.id
-                    ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
-                    : "border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269]"
+                  "cursor-pointer rounded-full px-3 py-1 font-bold",
+                  txFilter === f.id ? "duo-btn-butter" : "duo-btn-secondary"
                 )}
               >
                 {f.label}
@@ -703,7 +718,7 @@ export function WalletWorkspace({
             Belum ada catatan transaksi di filter ini.
           </p>
         ) : (
-            <ul className="divide-y-2 divide-[#0F2033]/10">
+            <ul className="divide-y-2 divide-[#DCE6F0]">
               {visibleTx.map((tx) => {
                 const sourceName = pocketNameById.get(tx.pocketId) ?? "Kantong";
                 const destName = tx.toPocketId
@@ -742,7 +757,7 @@ export function WalletWorkspace({
                     <div className="flex min-w-0 items-center gap-3">
                       <span
                         style={{ color: semanticColor, backgroundColor: iconBg }}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]"
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]/20"
                       >
                         <Icon className="h-4 w-4" />
                       </span>

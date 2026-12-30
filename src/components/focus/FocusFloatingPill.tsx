@@ -272,7 +272,7 @@ export function FocusFloatingPill() {
           aria-live="polite"
           className="fixed right-3 top-4 z-30 max-w-xs sm:right-6"
         >
-          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-[#0F2033] bg-[#FEE88C] px-3.5 py-2.5 text-xs font-bold text-[#0F2033] shadow-[0_4px_0_#0F2033]">
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] px-3.5 py-2.5 text-xs font-bold text-[#0F2033]">
             <span className="leading-relaxed">“{celebrationMsg}”</span>
             <button
               type="button"
@@ -305,7 +305,7 @@ export function FocusFloatingPill() {
             /* Ultra-Compact Mini Version */
             <div
               className={cn(
-                "relative flex items-center gap-1.5 overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] py-1.5 pl-2 pr-1.5 shadow-[0_4px_0_#0F2033]",
+                "duo-card relative flex items-center gap-1.5 overflow-hidden rounded-full py-1.5 pl-2 pr-1.5",
                 dragging
                   ? "cursor-grabbing ring-2 ring-[#006BA0]/40"
                   : "cursor-grab"
@@ -353,7 +353,7 @@ export function FocusFloatingPill() {
                 aria-label={
                   phase === "running" ? "Jeda fokus" : "Lanjutkan fokus"
                 }
-                className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-text-primary"
+                className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
               >
                 {phase === "running" ? (
                   <Pause className="h-3 w-3" />
@@ -367,7 +367,7 @@ export function FocusFloatingPill() {
                 onClick={handleToggleCompact}
                 aria-label="Perbesar mini pill"
                 title="Tampilkan kontrol lengkap"
-                className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-text-secondary hover:text-text-primary"
+                className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#3C5269]"
               >
                 <Maximize2 className="h-3 w-3" />
               </button>
@@ -388,7 +388,7 @@ export function FocusFloatingPill() {
             /* Expanded Mini Pill */
             <div
               className={cn(
-                "relative flex items-center gap-2 overflow-hidden rounded-[22px] border-2 border-[#0F2033] bg-[#F8FAFC] px-2.5 py-2 shadow-[0_5px_0_#0F2033]",
+                "duo-card relative flex items-center gap-2 overflow-hidden rounded-[22px] px-2.5 py-2",
                 dragging
                   ? "cursor-grabbing ring-2 ring-[#006BA0]/40"
                   : "cursor-grab"
@@ -444,7 +444,7 @@ export function FocusFloatingPill() {
                 aria-label={
                   phase === "running" ? "Jeda fokus" : "Lanjutkan fokus"
                 }
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-primary"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl"
               >
                 {phase === "running" ? (
                   <Pause className="h-3.5 w-3.5" />
@@ -459,7 +459,7 @@ export function FocusFloatingPill() {
                   onClick={skipBreak}
                   aria-label="Lewati istirahat"
                   title="Lewati istirahat"
-                  className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-secondary hover:text-text-primary"
+                  className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[#3C5269]"
                 >
                   <FastForward className="h-3.5 w-3.5" />
                 </button>
@@ -478,10 +478,10 @@ export function FocusFloatingPill() {
                       : "Buka Mini-Player (PiP)"
                   }
                   className={cn(
-                    "bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl",
+                    "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl",
                     isPipOpen
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)] text-text-primary"
-                      : "text-text-secondary hover:text-text-primary"
+                      ? "duo-card-active text-[#004E75]"
+                      : "duo-btn-secondary text-[#3C5269]"
                   )}
                 >
                   <PictureInPicture2 className="h-3.5 w-3.5" />
@@ -493,7 +493,7 @@ export function FocusFloatingPill() {
                 onClick={handleToggleCompact}
                 aria-label="Perkecil mini pill"
                 title="Minimize pill"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-text-secondary hover:text-text-primary"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl text-[#3C5269]"
               >
                 <Minimize2 className="h-3.5 w-3.5" />
               </button>

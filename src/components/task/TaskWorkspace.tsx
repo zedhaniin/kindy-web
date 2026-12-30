@@ -36,25 +36,38 @@ type TaskFilter = "today" | "upcoming" | "done" | "all";
 
 const PRIORITY_META: Record<
   TaskPriority,
-  { label: string; bgVar: string; fgVar: string; rowHex: string }
+  {
+    label: string;
+    bgVar: string;
+    fgVar: string;
+    rowHex: string;
+    borderHex: string;
+    lipHex: string;
+  }
 > = {
   low: {
     label: "Santai",
     bgVar: "var(--mood-calm-bg)",
     fgVar: "var(--mood-calm-fg)",
     rowHex: "#C6E8F8",
+    borderHex: "#4BA3D6",
+    lipHex: "#2E86B8",
   },
   medium: {
     label: "Sedang",
     bgVar: "var(--mood-happy-bg)",
     fgVar: "var(--mood-happy-fg)",
     rowHex: "#FEE88C",
+    borderHex: "#CFA019",
+    lipHex: "#A87E00",
   },
   high: {
     label: "Penting",
     bgVar: "var(--mood-energized-bg)",
     fgVar: "var(--mood-energized-fg)",
     rowHex: "#FED6B8",
+    borderHex: "#D4844A",
+    lipHex: "#A85B26",
   },
 };
 
@@ -220,7 +233,7 @@ export function TaskWorkspace({
           <button
             type="button"
             onClick={openNewForm}
-            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+            className="duo-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Task</span>
@@ -235,7 +248,7 @@ export function TaskWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#C6E8D6] px-4 py-3 text-[#0F2033] shadow-[0_4px_0_#0F2033]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] px-4 py-3 text-[#0F2033]"
           >
             <div className="flex items-center gap-3">
               <MoodPeekMonster
@@ -253,7 +266,7 @@ export function TaskWorkspace({
               type="button"
               onClick={() => setAffirmationToast(null)}
               aria-label="Tutup pesan"
-              className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] p-1.5 text-[#0F2033]"
+              className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -278,10 +291,8 @@ export function TaskWorkspace({
               type="button"
               onClick={() => setFilter(tab.id)}
               className={cn(
-                "inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-[#0F2033] px-4 py-2 text-xs font-bold transition-all",
-                active
-                  ? "bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                  : "bg-[#F8FAFC] text-[#3C5269] hover:text-[#0F2033]"
+                "inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-bold",
+                active ? "duo-btn-butter" : "duo-btn-secondary"
               )}
             >
               <span>{tab.label}</span>
@@ -301,7 +312,7 @@ export function TaskWorkspace({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={handleSaveForm}
-            className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]"
+            className="duo-card space-y-4 rounded-[28px] p-5"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -311,7 +322,7 @@ export function TaskWorkspace({
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup form"
-                className="bento-interactive cursor-pointer rounded-full p-1.5 text-[#0F2033]"
+                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -329,7 +340,7 @@ export function TaskWorkspace({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Apa yang mau dikerjain? Contoh: Rangkum bab 3 biologi"
-                className="kindy-input w-full bg-[#FBF7F0] px-4 py-2.5 text-sm font-bold"
+                className="duo-input w-full px-4 py-2.5 text-sm font-bold"
               />
 
               <textarea
@@ -338,7 +349,7 @@ export function TaskWorkspace({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Catatan tambahan singkat (opsional)"
-                className="kindy-input w-full bg-[#FBF7F0] px-4 py-2.5 text-xs font-medium sm:text-sm"
+                className="duo-input w-full px-4 py-2.5 text-xs font-medium sm:text-sm"
               />
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -349,7 +360,7 @@ export function TaskWorkspace({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 text-xs font-bold"
+                    className="duo-input w-full px-3 py-2 text-xs font-bold"
                   >
                     <option value="low">Santai</option>
                     <option value="medium">Sedang</option>
@@ -365,7 +376,7 @@ export function TaskWorkspace({
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold"
+                    className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
                   />
                 </div>
 
@@ -377,7 +388,7 @@ export function TaskWorkspace({
                     type="time"
                     value={dueTime}
                     onChange={(e) => setDueTime(e.target.value)}
-                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold"
+                    className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
                   />
                 </div>
               </div>
@@ -387,14 +398,14 @@ export function TaskWorkspace({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="bento-interactive cursor-pointer rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#3C5269]"
+                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
+                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>{editingId ? "Simpan Perubahan" : "Simpan Task"}</span>
@@ -406,7 +417,7 @@ export function TaskWorkspace({
 
       {/* Task List */}
       {filteredTasks.length === 0 ? (
-        <div className="flex flex-col items-center rounded-[28px] border-2 border-[#0F2033] bg-[#C6E8F8] p-8 text-center shadow-[0_5px_0_#0F2033]">
+        <div className="flex flex-col items-center rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-8 text-center">
           <MoodPeekMonster waving outlined size={132} waveArcColor="#006BA0" />
           <h2 className="mt-3 font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             {filter === "done"
@@ -429,9 +440,11 @@ export function TaskWorkspace({
                 key={task.id}
                 style={{
                   backgroundColor: isDone ? "#C6E8D6" : prio.rowHex,
+                  borderColor: isDone ? "#5DA882" : prio.borderHex,
+                  borderBottomColor: isDone ? "#3D8561" : prio.lipHex,
                 }}
                 className={cn(
-                  "flex flex-col justify-between gap-3 rounded-[26px] border-2 border-[#0F2033] p-4 shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center",
+                  "flex flex-col justify-between gap-3 rounded-[26px] border-2 border-b-[4px] p-4 transition-colors sm:flex-row sm:items-center",
                   isDone && "opacity-90"
                 )}
               >
@@ -443,10 +456,10 @@ export function TaskWorkspace({
                     aria-label={`Tandai ${task.title} selesai`}
                     onClick={() => void handleToggleDone(task)}
                     className={cn(
-                      "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] transition-colors",
+                      "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-colors",
                       isDone
-                        ? "bg-[#0F2033] text-[#FEE88C]"
-                        : "bg-[#F8FAFC] hover:bg-[#FEE88C]"
+                        ? "border-[#3D8561] bg-[#206B47] text-[#FFFDF8]"
+                        : "border-[#7A94AC] bg-[#FFFDF8] hover:border-[#006BA0]"
                     )}
                   >
                     {isDone && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -468,20 +481,20 @@ export function TaskWorkspace({
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#C4D4E4] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
                         <SquareCheck className="h-3 w-3 text-[#006BA0]" />
                         <span>{prio.label}</span>
                       </span>
 
                       {task.dueDate && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033]/35 bg-[#F8FAFC]/80 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FFFDF8]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Calendar className="h-3 w-3" />
                           <span>{task.dueDate}</span>
                         </span>
                       )}
 
                       {task.dueTime && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033]/35 bg-[#F8FAFC]/80 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FFFDF8]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Clock className="h-3 w-3" />
                           <span>{task.dueTime.slice(0, 5)}</span>
                         </span>
@@ -490,7 +503,7 @@ export function TaskWorkspace({
                       {task.dueDate &&
                         task.dueDate < todayLocal &&
                         !isDone && (
-                          <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                          <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
                             Masih bisa dilanjut pelan-pelan
                           </span>
                         )}
@@ -498,8 +511,8 @@ export function TaskWorkspace({
                   </div>
                 </div>
 
-                {/* Lightweight Pill Action Bar (No heavy shadow spam per row) */}
-                <div className="inline-flex shrink-0 items-center gap-1 self-end rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-1 sm:self-center">
+                {/* Lightweight Pill Action Bar */}
+                <div className="inline-flex shrink-0 items-center gap-1 self-end rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] p-1 sm:self-center">
                   {!isDone && (
                     <Link
                       href={`/focus?taskId=${task.id}`}

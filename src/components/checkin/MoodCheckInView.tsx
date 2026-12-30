@@ -120,9 +120,13 @@ export function MoodCheckInView({
 
   return (
     <div
-      style={{ backgroundColor: moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar }}
+      style={{
+        backgroundColor: moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar,
+        borderColor: activeMoodMeta.softBorderHex,
+        borderBottomColor: activeMoodMeta.softLipHex,
+      }}
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden rounded-[36px] border-2 border-[#0F2033] text-[#0F2033] shadow-[0_6px_0_#0F2033]",
+        "relative flex flex-col justify-between overflow-hidden rounded-[32px] border-2 border-b-[4px] text-[#0F2033] transition-colors duration-300",
         isModal
           ? "max-h-[92vh] w-full max-w-xl overflow-y-auto"
           : "min-h-[calc(100vh-7rem)] w-full"
@@ -152,13 +156,13 @@ export function MoodCheckInView({
       {/* Top Header + Cancel */}
       <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033] shadow-[0_2px_0_#0F2033]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
             CHECK-IN HARIAN · +15 XP
           </span>
           <p className="mt-2 font-[family-name:var(--font-hand)] text-lg font-bold leading-none text-[#006BA0] sm:text-xl">
             cek perasaanmu bentar
           </p>
-          <h1 className="mt-0.5 font-[family-name:var(--font-titan)] text-2xl uppercase leading-[1.06] tracking-tight text-[#0F2033] sm:text-3xl">
+          <h1 className="mt-0.5 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
             Lagi Ngerasa Gimana?
           </h1>
         </div>
@@ -166,7 +170,7 @@ export function MoodCheckInView({
           <button
             type="button"
             onClick={onCancel}
-            className="bento-interactive shrink-0 cursor-pointer rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+            className="duo-btn-secondary shrink-0 cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold"
           >
             Nanti dulu
           </button>
@@ -176,6 +180,7 @@ export function MoodCheckInView({
       {/* Centered Dynamic Speech Bubble + Large 2D Monster */}
       <div className="relative z-10 flex flex-1 flex-col items-center justify-end px-4 pt-4">
         <KindySpeechBubble
+          variant="soft"
           align="center"
           className="mb-2.5 max-w-[320px] text-center"
         >
@@ -196,7 +201,7 @@ export function MoodCheckInView({
       </div>
 
       {/* Bottom Interactive Dock: Spring Slider + Tags + Note + Save */}
-      <div className="relative z-20 mx-3 mb-3 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_4px_0_#0F2033] sm:mx-5 sm:mb-5 sm:p-5">
+      <div className="duo-card relative z-20 mx-3 mb-3 rounded-[28px] p-4 sm:mx-5 sm:mb-5 sm:p-5">
         <div className="mb-2 flex items-center justify-between gap-2">
           <label
             htmlFor="checkin-mood-slider"
@@ -207,8 +212,9 @@ export function MoodCheckInView({
               style={{
                 backgroundColor: activeMoodMeta.badgeBgVar,
                 color: activeMoodMeta.badgeFgVar,
+                borderColor: activeMoodMeta.softBorderHex,
               }}
-              className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 text-[11px] font-bold"
+              className="inline-flex items-center gap-1 rounded-full border-[1.5px] px-2.5 py-0.5 text-[11px] font-bold"
             >
               <ActiveMoodIcon aria-hidden="true" className="h-3 w-3" />
               <span>{activeMoodMeta.label}</span>
@@ -221,7 +227,7 @@ export function MoodCheckInView({
 
         {/* Spring Mood Slider */}
         <div className="relative py-2.5">
-          <div className="relative mx-[2.5%] h-3.5 overflow-hidden rounded-full border-2 border-[#0F2033] bg-[#E4ECF4]">
+          <div className="relative mx-[2.5%] h-3.5 overflow-hidden rounded-full border-2 border-[#7A94AC] bg-[#E4ECF4]">
             <motion.div
               initial={false}
               animate={{
@@ -243,7 +249,7 @@ export function MoodCheckInView({
                 style={{ left: `${(idx / 6) * 100}%` }}
                 className={cn(
                   "absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full transition-colors duration-200",
-                  idx <= moodIndex ? "bg-[#F8FAFC]" : "bg-[#0F2033]/35"
+                  idx <= moodIndex ? "bg-[#F8FAFC]" : "bg-[#7A94AC]/55"
                 )}
               />
             ))}
@@ -253,13 +259,15 @@ export function MoodCheckInView({
               animate={{
                 left: `${(moodIndex / 6) * 100}%`,
                 backgroundColor: activeMoodMeta.badgeBgVar,
+                borderColor: activeMoodMeta.softBorderHex,
+                borderBottomColor: activeMoodMeta.softLipHex,
               }}
               transition={
                 shouldReduceMotion
                   ? { duration: 0.1 }
                   : { type: "spring", stiffness: 340, damping: 26 }
               }
-              className="absolute top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#0F2033] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+              className="absolute top-1/2 z-10 flex h-7 w-7 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-b-[3px] text-[#0F2033]"
             >
               <ActiveMoodIcon aria-hidden="true" className="h-3.5 w-3.5" />
             </motion.div>
@@ -301,7 +309,7 @@ export function MoodCheckInView({
                   className={cn(
                     "inline-flex h-8 w-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105",
                     active
-                      ? "border-[1.5px] border-[#0F2033] bg-[#0F2033] text-[#FEE88C] shadow-[0_2px_0_#006BA0]"
+                      ? "border-2 border-[#005885] border-b-[3px] border-b-[#004266] bg-[#006BA0] text-[#FFFDF8]"
                       : "text-[#3C5269] group-hover:bg-[#E4ECF4] group-hover:text-[#0F2033]"
                   )}
                 >
@@ -325,7 +333,7 @@ export function MoodCheckInView({
         </div>
 
         {/* Optional Context Tags + Short Note */}
-        <div className="mt-3.5 space-y-2.5 border-t-2 border-[#0F2033]/10 pt-3">
+        <div className="mt-3.5 space-y-2.5 border-t-2 border-[#DCE6F0] pt-3">
           <div className="flex flex-wrap gap-1.5">
             {MOOD_CONTEXT_TAGS.map((tag) => {
               const active = selectedTags.includes(tag);
@@ -336,10 +344,10 @@ export function MoodCheckInView({
                   aria-pressed={active}
                   onClick={() => toggleTag(tag)}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] px-3 py-1 text-[11px] font-bold transition-colors",
+                    "cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-colors",
                     active
-                      ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
-                      : "border-[#0F2033]/55 bg-[#FBF7F0] text-[#0F2033] hover:border-[#0F2033] hover:bg-[#E4ECF4]"
+                      ? "duo-btn-butter"
+                      : "border-2 border-[#DCE6F0] bg-[#FBF7F0] text-[#3C5269] hover:border-[#7A94AC] hover:text-[#0F2033]"
                   )}
                 >
                   {tag}
@@ -354,7 +362,7 @@ export function MoodCheckInView({
             value={noteShort}
             onChange={(e) => setNoteShort(e.target.value)}
             placeholder="Ada catatan singkat hari ini? (opsional)"
-            className="kindy-input w-full bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium placeholder:text-[#3C5269]/65 sm:text-sm"
+            className="duo-input w-full px-3.5 py-2 text-xs font-medium placeholder:text-[#3C5269]/65 sm:text-sm"
           />
         </div>
 
@@ -366,7 +374,7 @@ export function MoodCheckInView({
           type="button"
           disabled={saving}
           onClick={() => void handleSave()}
-          className="kindy-pill-btn mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3 text-sm font-bold text-[#FEE88C] disabled:cursor-not-allowed disabled:opacity-55"
+          className="duo-btn-primary mt-3.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-55"
         >
           {saving && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{saving ? "Menyimpan..." : "Simpan Mood Hari Ini"}</span>

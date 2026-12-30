@@ -374,7 +374,7 @@ export function CalendarWorkspace({
           <p className="font-[family-name:var(--font-hand)] text-xl font-bold leading-none text-[#006BA0] sm:text-2xl">
             jadwal &amp; mood
           </p>
-          <h1 className="mt-1 font-[family-name:var(--font-titan)] text-2xl uppercase leading-[1.06] tracking-tight text-[#0F2033] sm:text-3xl">
+          <h1 className="mt-1 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
             Kalender Saya
           </h1>
           <p className="mt-1.5 text-xs font-medium text-[#3C5269] sm:text-sm">
@@ -383,7 +383,7 @@ export function CalendarWorkspace({
         </div>
 
         {/* Center: Day | Week | Month Capsule Switcher */}
-        <div className="inline-flex self-start rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] p-1 shadow-[0_3px_0_#0F2033] lg:self-auto">
+        <div className="duo-card inline-flex self-start rounded-full p-1 lg:self-auto">
           {(
             [
               { id: "day", label: "Hari" },
@@ -396,9 +396,9 @@ export function CalendarWorkspace({
               type="button"
               onClick={() => setViewMode(v.id)}
               className={cn(
-                "cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-all",
+                "cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-colors",
                 viewMode === v.id
-                  ? "bg-[#0F2033] text-[#FEE88C]"
+                  ? "bg-[#006BA0] text-[#FFFDF8]"
                   : "text-[#3C5269] hover:text-[#0F2033]"
               )}
             >
@@ -409,7 +409,7 @@ export function CalendarWorkspace({
 
         {/* Right: Quick Stats + Add Event CTA */}
         <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-4 border-r-2 border-[#0F2033]/15 pr-4">
+          <div className="flex items-center gap-4 border-r-2 border-[#DCE6F0] pr-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wider text-[#3C5269]">
                 Acara Minggu
@@ -431,7 +431,7 @@ export function CalendarWorkspace({
           <button
             type="button"
             onClick={() => openNewEventAt(selectedDate)}
-            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+            className="duo-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold"
           >
             <Plus className="h-4 w-4" />
             <span>Tambah Acara</span>
@@ -447,7 +447,7 @@ export function CalendarWorkspace({
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             onSubmit={handleCreateEvent}
-            className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-5 shadow-[0_5px_0_#0F2033]"
+            className="duo-card space-y-3 rounded-[28px] p-5"
           >
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -457,7 +457,7 @@ export function CalendarWorkspace({
                 type="button"
                 onClick={() => setFormOpen(false)}
                 aria-label="Tutup form"
-                className="bento-interactive cursor-pointer rounded-full p-1.5 text-[#0F2033]"
+                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -474,7 +474,7 @@ export function CalendarWorkspace({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Judul acara (mis. Belajar bareng / Janji dokter)"
-              className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
+              className="duo-input w-full px-4 py-2.5 text-sm font-bold"
             />
 
             <input
@@ -483,7 +483,7 @@ export function CalendarWorkspace({
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Catatan singkat acara (opsional)"
-              className="kindy-input w-full px-4 py-2 text-xs font-medium"
+              className="duo-input w-full px-4 py-2 text-xs font-medium"
             />
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
@@ -492,9 +492,9 @@ export function CalendarWorkspace({
                 required
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="kindy-input px-3 py-2 font-mono text-xs font-bold"
+                className="duo-input px-3 py-2 font-mono text-xs font-bold"
               />
-              <label className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#0F2033]/35 bg-[#F8FAFC] px-3 py-2 text-xs font-bold text-[#0F2033]">
+              <label className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3 py-2 text-xs font-bold text-[#0F2033]">
                 <input
                   type="checkbox"
                   checked={isAllDay}
@@ -509,13 +509,13 @@ export function CalendarWorkspace({
                     type="time"
                     value={startTime}
                     onChange={(e) => setStartTime(e.target.value)}
-                    className="kindy-input px-3 py-2 font-mono text-xs font-bold"
+                    className="duo-input px-3 py-2 font-mono text-xs font-bold"
                   />
                   <input
                     type="time"
                     value={endTime}
                     onChange={(e) => setEndTime(e.target.value)}
-                    className="kindy-input px-3 py-2 font-mono text-xs font-bold"
+                    className="duo-input px-3 py-2 font-mono text-xs font-bold"
                   />
                 </>
               )}
@@ -524,7 +524,7 @@ export function CalendarWorkspace({
                 value={reminderMinutesBefore}
                 onChange={(e) => setReminderMinutesBefore(e.target.value)}
                 className={cn(
-                  "kindy-input px-3 py-2 text-xs font-bold",
+                  "duo-input px-3 py-2 text-xs font-bold",
                   isAllDay && "sm:col-span-3"
                 )}
               >
@@ -540,14 +540,14 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="bento-interactive cursor-pointer rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#3C5269]"
+                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
+                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Simpan Acara</span>
@@ -562,7 +562,7 @@ export function CalendarWorkspace({
         {/* LEFT COLUMN: Mini Month Picker + Task Checklist + Mood & All-Day */}
         <aside className="space-y-4 lg:col-span-4">
           {/* 1. Mini Month Picker Card (Sky Pastel Color-Block) */}
-          <div className="rounded-[28px] border-2 border-[#0F2033] bg-[#AEE2FA] p-4 shadow-[0_5px_0_#0F2033]">
+          <div className="rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-4">
             <div className="mb-3 flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 {formatMonthTitle(activeMonth)}
@@ -572,7 +572,7 @@ export function CalendarWorkspace({
                   type="button"
                   onClick={() => shiftMonth(-1)}
                   aria-label="Bulan sebelumnya"
-                  className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                  className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
                 >
                   <ChevronLeft className="h-3.5 w-3.5" />
                 </button>
@@ -580,7 +580,7 @@ export function CalendarWorkspace({
                   type="button"
                   onClick={() => shiftMonth(1)}
                   aria-label="Bulan berikutnya"
-                  className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                  className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
                 >
                   <ChevronRight className="h-3.5 w-3.5" />
                 </button>
@@ -616,10 +616,10 @@ export function CalendarWorkspace({
                       "relative flex h-9 cursor-pointer flex-col items-center justify-center rounded-full font-mono text-xs font-bold tabular-nums transition-all",
                       !cell.inMonth && "opacity-35",
                       isSelected
-                        ? "border-2 border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                        ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] text-[#0F2033]"
                         : inActiveWeek
-                          ? "bg-[#F8FAFC]/55 text-[#0F2033]"
-                          : "text-[#0F2033] hover:bg-[#F8FAFC]/45",
+                          ? "bg-[#FFFDF8]/65 text-[#0F2033]"
+                          : "text-[#0F2033] hover:bg-[#FFFDF8]/50",
                       isToday && !isSelected && "ring-2 ring-[#006BA0]"
                     )}
                   >
@@ -631,7 +631,7 @@ export function CalendarWorkspace({
                             ? MOOD_MAP[moodRow.mood].badgeBgVar
                             : "#006BA0",
                         }}
-                        className="mt-0.5 h-1.5 w-1.5 rounded-full border border-[#0F2033]"
+                        className="mt-0.5 h-1.5 w-1.5 rounded-full border border-[#004E75]"
                       />
                     )}
                   </button>
@@ -640,15 +640,15 @@ export function CalendarWorkspace({
             </div>
           </div>
 
-          {/* 2. Checklist Tugas Card (like "My Calendar · Checklist" in reference) */}
-          <div className="rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-4 shadow-[0_5px_0_#0F2033]">
+          {/* 2. Checklist Tugas Card */}
+          <div className="duo-card rounded-[28px] p-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                 Checklist Tugas
               </h3>
               <Link
                 href="/task"
-                className="bento-interactive inline-flex items-center gap-1 rounded-full bg-[#C6E8D6] px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]"
+                className="duo-btn-mint inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
               >
                 <Plus className="h-3 w-3" />
                 <span>Task</span>
@@ -656,11 +656,11 @@ export function CalendarWorkspace({
             </div>
 
             {checklistTasks.length === 0 ? (
-              <p className="mt-3 rounded-2xl border border-dashed border-[#0F2033]/25 bg-[#FBF7F0] p-3 text-xs font-medium text-[#3C5269]">
+              <p className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-3 text-xs font-medium text-[#3C5269]">
                 Belum ada tugas bertanggal di sekitar tanggal ini.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-[#0F2033]/10">
+              <ul className="mt-3 divide-y divide-[#DCE6F0]">
                 {checklistTasks.map((t) => {
                   const done = t.status === "done";
                   return (
@@ -672,10 +672,10 @@ export function CalendarWorkspace({
                       >
                         <span
                           className={cn(
-                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] transition-colors",
+                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                             done
-                              ? "bg-[#0F2033] text-[#FEE88C]"
-                              : "bg-[#F8FAFC]"
+                              ? "border-[#3D8561] bg-[#206B47] text-[#FFFDF8]"
+                              : "border-[#7A94AC] bg-[#FFFDF8]"
                           )}
                         >
                           {done && <Check className="h-3 w-3" />}
@@ -699,8 +699,8 @@ export function CalendarWorkspace({
             )}
           </div>
 
-          {/* 3. Mood & All-Day Agenda Summary Card (like "Other Calendar" in reference) */}
-          <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_5px_0_#0F2033]">
+          {/* 3. Mood & All-Day Agenda Summary Card */}
+          <div className="duo-card space-y-3 rounded-[28px] p-4">
             <div className="flex items-center justify-between">
               <h3 className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                 Mood &amp; Info ({selectedDate.slice(5)})
@@ -708,7 +708,7 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 onClick={() => openNewEventAt(selectedDate)}
-                className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#FEE88C] px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]"
+                className="duo-btn-butter inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold"
               >
                 <CalendarPlus className="h-3 w-3" />
                 <span>Acara</span>
@@ -720,9 +720,15 @@ export function CalendarWorkspace({
                 style={{
                   backgroundColor: selectedMood
                     ? MOOD_MAP[selectedMood.mood].badgeBgVar
-                    : "#E4ECF4",
+                    : "#F2F7FB",
+                  borderColor: selectedMood
+                    ? MOOD_MAP[selectedMood.mood].softBorderHex
+                    : "#DCE6F0",
+                  borderBottomColor: selectedMood
+                    ? MOOD_MAP[selectedMood.mood].softLipHex
+                    : "#C4D4E4",
                 }}
-                className="flex items-center gap-3 rounded-2xl border-2 border-[#0F2033] p-3"
+                className="flex items-center gap-3 rounded-2xl border-2 border-b-[3px] p-3"
               >
                 {selectedMood ? (
                   <>
@@ -758,7 +764,7 @@ export function CalendarWorkspace({
                     .map((ev) => (
                       <li
                         key={ev.id}
-                        className="flex items-center justify-between gap-2 rounded-xl border border-[#0F2033] bg-[#C6E8D6] px-3 py-2 text-xs font-bold text-[#0F2033]"
+                        className="flex items-center justify-between gap-2 rounded-xl border-2 border-[#5DA882] border-b-[3px] border-b-[#3D8561] bg-[#C6E8D6] px-3 py-2 text-xs font-bold text-[#0F2033]"
                       >
                         <button
                           type="button"
@@ -775,7 +781,7 @@ export function CalendarWorkspace({
         </aside>
 
         {/* RIGHT COLUMN: Time-Grid Schedule (Week / Day) OR Color+Face Mood Grid (Month) */}
-        <section className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_6px_0_#0F2033] sm:p-5 lg:col-span-8">
+        <section className="duo-card rounded-[28px] p-4 sm:p-5 lg:col-span-8">
           {/* Right Stage Controls */}
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
             <div>
@@ -790,10 +796,10 @@ export function CalendarWorkspace({
                   aria-pressed={showMoodLayer}
                   onClick={() => setShowMoodLayer((p) => !p)}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 font-bold",
+                    "cursor-pointer rounded-full border-2 px-2.5 py-0.5 font-bold transition-colors",
                     showMoodLayer
-                      ? "bg-[#FEE88C] text-[#0F2033]"
-                      : "bg-[#E4ECF4] text-[#3C5269]"
+                      ? "border-[#CFA019] bg-[#FEE88C] text-[#0F2033]"
+                      : "border-[#DCE6F0] bg-[#EBF1F6] text-[#3C5269]"
                   )}
                 >
                   Mood
@@ -803,10 +809,10 @@ export function CalendarWorkspace({
                   aria-pressed={showTaskLayer}
                   onClick={() => setShowTaskLayer((p) => !p)}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 font-bold",
+                    "cursor-pointer rounded-full border-2 px-2.5 py-0.5 font-bold transition-colors",
                     showTaskLayer
-                      ? "bg-[#C6E8F8] text-[#0F2033]"
-                      : "bg-[#E4ECF4] text-[#3C5269]"
+                      ? "border-[#4BA3D6] bg-[#C6E8F8] text-[#0F2033]"
+                      : "border-[#DCE6F0] bg-[#EBF1F6] text-[#3C5269]"
                   )}
                 >
                   Tugas
@@ -816,10 +822,10 @@ export function CalendarWorkspace({
                   aria-pressed={showEventLayer}
                   onClick={() => setShowEventLayer((p) => !p)}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 font-bold",
+                    "cursor-pointer rounded-full border-2 px-2.5 py-0.5 font-bold transition-colors",
                     showEventLayer
-                      ? "bg-[#C6E8D6] text-[#206B47]"
-                      : "bg-[#E4ECF4] text-[#3C5269]"
+                      ? "border-[#5DA882] bg-[#C6E8D6] text-[#206B47]"
+                      : "border-[#DCE6F0] bg-[#EBF1F6] text-[#3C5269]"
                   )}
                 >
                   Acara
@@ -831,7 +837,7 @@ export function CalendarWorkspace({
               <button
                 type="button"
                 onClick={() => selectDateAndSyncMonth(todayLocal)}
-                className="bento-interactive cursor-pointer rounded-full bg-[#FEE88C] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+                className="duo-btn-butter cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold"
               >
                 Hari Ini
               </button>
@@ -839,7 +845,7 @@ export function CalendarWorkspace({
                 type="button"
                 onClick={() => shiftMainStage(-1)}
                 aria-label="Sebelumnya"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
@@ -847,7 +853,7 @@ export function CalendarWorkspace({
                 type="button"
                 onClick={() => shiftMainStage(1)}
                 aria-label="Berikutnya"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
@@ -893,22 +899,37 @@ export function CalendarWorkspace({
                       style={{
                         backgroundColor: moodMeta
                           ? moodMeta.badgeBgVar
-                          : "#E4ECF4",
+                          : "#F2F7FB",
+                        borderColor: isSelected
+                          ? "#006BA0"
+                          : isToday
+                            ? "#4BA3D6"
+                            : moodMeta
+                              ? moodMeta.softBorderHex
+                              : "#DCE6F0",
+                        borderBottomWidth: isSelected || isToday ? "4px" : "3px",
+                        borderBottomColor: isSelected
+                          ? "#004E75"
+                          : isToday
+                            ? "#2E86B8"
+                            : moodMeta
+                              ? moodMeta.softLipHex
+                              : "#C4D4E4",
                       }}
                       className={cn(
-                        "flex min-h-[72px] cursor-pointer flex-col items-center justify-between rounded-2xl border-2 px-1 py-1.5 text-xs transition-all",
-                        !cell.inMonth && "opacity-40",
-                        isSelected
-                          ? "border-[#0F2033] bg-[#FEE88C] shadow-[0_3px_0_#0F2033]"
-                          : isToday
-                            ? "border-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                            : moodMeta
-                              ? "border-[#0F2033]"
-                              : "border-[#0F2033]/30 hover:border-[#0F2033]"
+                        "flex min-h-[72px] cursor-pointer flex-col items-center justify-between rounded-2xl border-2 px-1 py-1.5 text-xs transition-colors",
+                        !cell.inMonth && "opacity-40"
                       )}
                     >
                       <div className="flex w-full items-center justify-between px-1">
-                        <span className="font-mono text-[10px] font-extrabold tabular-nums text-[#0F2033]">
+                        <span
+                          className={cn(
+                            "font-mono text-[10px] font-extrabold tabular-nums",
+                            isToday
+                              ? "rounded-full bg-[#006BA0] px-1.5 text-[#FFFDF8]"
+                              : "text-[#0F2033]"
+                          )}
+                        >
                           {cell.day}
                         </span>
                         {(dayTasks.length > 0 || dayEvents.length > 0) && (
@@ -938,7 +959,7 @@ export function CalendarWorkspace({
                             className="shrink-0"
                           />
                         ) : (
-                          <span className="font-mono text-xs font-bold text-[#3C5269]/60">
+                          <span className="font-mono text-xs font-bold text-[#3C5269]/55">
                             —
                           </span>
                         )}
@@ -950,7 +971,7 @@ export function CalendarWorkspace({
             </div>
           ) : (
             /* WEEK / DAY VIEW: TimeFrame Hourly Time-Grid */
-            <div className="overflow-x-auto rounded-[22px] border-2 border-[#0F2033] bg-[#FFFDF8]">
+            <div className="overflow-x-auto rounded-[22px] border-2 border-[#DCE6F0] bg-[#FFFDF8]">
               <div
                 className={cn(
                   viewMode === "week" ? "min-w-[660px]" : "min-w-full"
@@ -958,12 +979,12 @@ export function CalendarWorkspace({
               >
                 {/* Sticky Column Day Headers + Mood Expressions */}
                 <div
-                  className="grid border-b-2 border-[#0F2033] bg-[#FBF7F0]"
+                  className="grid border-b-2 border-[#DCE6F0] bg-[#FBF7F0]"
                   style={{
                     gridTemplateColumns: `64px repeat(${timeGridDays.length}, minmax(0, 1fr))`,
                   }}
                 >
-                  <div className="flex items-center justify-center border-r-2 border-[#0F2033]/25 py-3 font-mono text-[10px] font-extrabold text-[#3C5269]">
+                  <div className="flex items-center justify-center border-r-2 border-[#DCE6F0] py-3 font-mono text-[10px] font-extrabold text-[#3C5269]">
                     {shortTzLabel(timezone)}
                   </div>
 
@@ -977,8 +998,8 @@ export function CalendarWorkspace({
                         type="button"
                         onClick={() => selectDateAndSyncMonth(dk)}
                         className={cn(
-                          "flex cursor-pointer flex-col items-center justify-center gap-0.5 border-r border-[#0F2033]/10 py-2.5 last:border-r-0 transition-colors",
-                          isSel && "bg-[#FEE88C]/65"
+                          "flex cursor-pointer flex-col items-center justify-center gap-0.5 border-r border-[#DCE6F0] py-2.5 last:border-r-0 transition-colors",
+                          isSel && "bg-[#E4F5FE]"
                         )}
                       >
                         <div className="flex items-center gap-1">
@@ -986,7 +1007,7 @@ export function CalendarWorkspace({
                             className={cn(
                               "font-mono text-sm font-extrabold tabular-nums",
                               isTd
-                                ? "rounded-full border border-[#0F2033] bg-[#0F2033] px-2 py-0.5 text-xs text-[#FEE88C]"
+                                ? "rounded-full bg-[#006BA0] px-2 py-0.5 text-xs text-[#FFFDF8]"
                                 : "text-[#0F2033]"
                             )}
                           >
@@ -1011,12 +1032,12 @@ export function CalendarWorkspace({
 
                 {/* All-Day / Untimed Tasks Banner Row */}
                 <div
-                  className="grid border-b border-[#0F2033]/15 bg-[#F8FAFC]"
+                  className="grid border-b border-[#DCE6F0] bg-[#F8FAFC]"
                   style={{
                     gridTemplateColumns: `64px repeat(${timeGridDays.length}, minmax(0, 1fr))`,
                   }}
                 >
-                  <div className="flex items-center justify-center border-r-2 border-[#0F2033]/15 px-1 py-1.5 text-[9px] font-bold uppercase text-[#3C5269]">
+                  <div className="flex items-center justify-center border-r-2 border-[#DCE6F0] px-1 py-1.5 text-[9px] font-bold uppercase text-[#3C5269]">
                     Harian
                   </div>
                   {timeGridDays.map((dk) => {
@@ -1029,14 +1050,14 @@ export function CalendarWorkspace({
                     return (
                       <div
                         key={`allday-${dk}`}
-                        className="min-h-[30px] space-y-1 border-r border-[#0F2033]/10 p-1 last:border-r-0"
+                        className="min-h-[30px] space-y-1 border-r border-[#DCE6F0] p-1 last:border-r-0"
                       >
                         {allDayEvs.map((ev) => (
                           <button
                             key={ev.id}
                             type="button"
                             onClick={() => setActiveEventModal(ev)}
-                            className="block w-full cursor-pointer truncate rounded-lg border border-[#0F2033] bg-[#C6E8D6] px-1.5 py-0.5 text-left text-[10px] font-bold text-[#0F2033]"
+                            className="block w-full cursor-pointer truncate rounded-lg border border-[#5DA882] bg-[#C6E8D6] px-1.5 py-0.5 text-left text-[10px] font-bold text-[#0F2033]"
                           >
                             {ev.title}
                           </button>
@@ -1046,7 +1067,7 @@ export function CalendarWorkspace({
                             key={t.id}
                             href="/task"
                             className={cn(
-                              "flex items-center gap-1 truncate rounded-lg border border-[#0F2033]/40 bg-[#E4ECF4] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F2033]",
+                              "flex items-center gap-1 truncate rounded-lg border border-[#C4D4E4] bg-[#EBF1F6] px-1.5 py-0.5 text-[10px] font-semibold text-[#0F2033]",
                               t.status === "done" && "line-through opacity-55"
                             )}
                           >
@@ -1068,12 +1089,12 @@ export function CalendarWorkspace({
                   }}
                 >
                   {/* Hour Labels Column */}
-                  <div className="border-r-2 border-[#0F2033]/25 bg-[#FBF7F0]">
+                  <div className="border-r-2 border-[#DCE6F0] bg-[#FBF7F0]">
                     {HOURS.map((hr) => (
                       <div
                         key={hr}
                         style={{ height: `${HOUR_HEIGHT}px` }}
-                        className="flex items-start justify-center border-b border-[#0F2033]/20 pt-1 font-mono text-[10px] font-bold tabular-nums text-[#3C5269]"
+                        className="flex items-start justify-center border-b border-[#DCE6F0] pt-1 font-mono text-[10px] font-bold tabular-nums text-[#3C5269]"
                       >
                         {String(hr).padStart(2, "0")}:00
                       </div>
@@ -1098,8 +1119,8 @@ export function CalendarWorkspace({
                       <div
                         key={`col-${dk}`}
                         className={cn(
-                          "relative border-r border-[#0F2033]/10 last:border-r-0",
-                          isSel && "bg-[#FEE88C]/12"
+                          "relative border-r border-[#DCE6F0] last:border-r-0",
+                          isSel && "bg-[#E4F5FE]/30"
                         )}
                       >
                         {/* Clickable Hourly Slots */}
@@ -1110,7 +1131,7 @@ export function CalendarWorkspace({
                             onClick={() => openNewEventAt(dk, hr)}
                             title={`Tambah acara ${dk} pukul ${String(hr).padStart(2, "0")}:00`}
                             style={{ height: `${HOUR_HEIGHT}px` }}
-                            className="block w-full cursor-pointer border-b border-[#0F2033]/20 transition-colors hover:bg-[#AEE2FA]/25"
+                            className="block w-full cursor-pointer border-b border-[#DCE6F0] transition-colors hover:bg-[#E4F5FE]"
                           />
                         ))}
 
@@ -1143,7 +1164,7 @@ export function CalendarWorkspace({
                                 height: `${heightPx}px`,
                                 backgroundColor: bgTint,
                               }}
-                              className="absolute inset-x-1 z-10 flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0F2033] p-2 text-left shadow-[0_3px_0_#0F2033] transition-transform hover:-translate-y-0.5"
+                              className="absolute inset-x-1 z-10 flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border-2 border-[#0F2033]/20 border-b-[3px] border-b-[#0F2033]/30 p-2 text-left transition-all hover:brightness-[0.98]"
                             >
                               <div className="min-w-0">
                                 <p className="truncate text-[11px] font-extrabold text-[#0F2033]">
@@ -1174,7 +1195,7 @@ export function CalendarWorkspace({
                               href="/task"
                               style={{ top: `${topPx}px` }}
                               className={cn(
-                                "absolute inset-x-1 z-10 flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-2 py-1 text-[10px] font-bold text-[#0F2033] shadow-[0_2px_0_#0F2033]",
+                                "absolute inset-x-1 z-10 flex items-center gap-1.5 rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-2 py-1 text-[10px] font-bold text-[#0F2033]",
                                 t.status === "done" && "line-through opacity-55"
                               )}
                             >
@@ -1203,26 +1224,26 @@ export function CalendarWorkspace({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setActiveEventModal(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/50 p-4 backdrop-blur-[2px]"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/40 p-4 backdrop-blur-[2px]"
           >
             <motion.div
               initial={{ scale: 0.94, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-md space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-6 shadow-[0_6px_0_#0F2033]"
+              className="duo-card relative w-full max-w-md space-y-4 rounded-[28px] p-6"
             >
               <button
                 type="button"
                 onClick={() => setActiveEventModal(null)}
                 aria-label="Tutup detail acara"
-                className="bento-interactive absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                className="duo-btn-secondary absolute right-4 top-4 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
               </button>
 
               <div className="pr-8">
-                <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033] bg-[#C6E8F8] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F2033]">
+                <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#4BA3D6] bg-[#C6E8F8] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F2033]">
                   <Bell className="h-3 w-3" />
                   {activeEventModal.localDate} ·{" "}
                   {activeEventModal.isAllDay
@@ -1252,7 +1273,7 @@ export function CalendarWorkspace({
                   })}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#FEE88C] px-3.5 py-2 text-xs font-bold text-[#0F2033]"
+                  className="duo-btn-butter inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
                 >
                   <ExternalLink className="h-3.5 w-3.5" />
                   <span>+ Google Calendar</span>
@@ -1261,7 +1282,7 @@ export function CalendarWorkspace({
                 <button
                   type="button"
                   onClick={() => handleDownloadIcs(activeEventModal)}
-                  className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-2 text-xs font-bold text-[#0F2033]"
+                  className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>Unduh .ics</span>
@@ -1270,7 +1291,7 @@ export function CalendarWorkspace({
                 <button
                   type="button"
                   onClick={() => void handleDeleteEvent(activeEventModal.id)}
-                  className="bento-interactive ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F6C6C6] px-3.5 py-2 text-xs font-bold text-[#942929]"
+                  className="duo-btn-coral ml-auto inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-2 text-xs font-bold"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
                   <span>Hapus</span>

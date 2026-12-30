@@ -23,14 +23,17 @@ export function ActivityRingsCard({
   title = "Ring Wellness Hari Ini",
   subtitle = "Ringkasan progres pelan-pelan—tanpa tekanan.",
   compact = false,
+  variant = "bold",
   className,
 }: {
   rings: KindyActivityRingItem[];
   title?: string;
   subtitle?: string;
   compact?: boolean;
+  variant?: "bold" | "soft";
   className?: string;
 }) {
+  const isSoft = variant === "soft";
   const uid = useId().replace(/:/g, "");
   const shouldReduceMotion = useReducedMotion();
   const [hoveredId, setHoveredId] = useState<string | null>(null);
@@ -60,8 +63,12 @@ export function ActivityRingsCard({
       className={cn(
         "flex items-center gap-4",
         compact
-          ? "flex-row rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-3"
-          : "flex-col rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] sm:flex-row sm:gap-6",
+          ? isSoft
+            ? "duo-card flex-row rounded-2xl p-3"
+            : "flex-row rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-3"
+          : isSoft
+            ? "duo-card flex-col rounded-[28px] p-5 sm:flex-row sm:gap-6"
+            : "flex-col rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] sm:flex-row sm:gap-6",
         className
       )}
     >
@@ -201,18 +208,26 @@ export function ActivityRingsCard({
                 onFocus={() => setHoveredId(ring.id)}
                 onBlur={() => setHoveredId(null)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border-[1.5px] border-[#0F2033] text-left text-[#0F2033] transition-colors",
-                  compact
-                    ? "bg-[#FBF7F0] px-2.5 py-1.5 text-[11px]"
-                    : "bg-[#FBF7F0] px-3 py-1.5 text-xs",
-                  active && "bg-[#FEE88C] shadow-[0_2px_0_#0F2033]"
+                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-full text-left text-[#0F2033] transition-colors",
+                  compact ? "px-2.5 py-1.5 text-[11px]" : "px-3 py-1.5 text-xs",
+                  isSoft
+                    ? active
+                      ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C]"
+                      : "border-2 border-[#DCE6F0] bg-[#FBF7F0]"
+                    : cn(
+                        "border-[1.5px] border-[#0F2033] bg-[#FBF7F0]",
+                        active && "bg-[#FEE88C] shadow-[0_2px_0_#0F2033]"
+                      )
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: ring.color }}
-                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#0F2033]"
+                    className={cn(
+                      "h-2.5 w-2.5 shrink-0 rounded-full border",
+                      isSoft ? "border-[#0F2033]/25" : "border-[#0F2033]"
+                    )}
                   />
                   <span className="truncate font-bold">{ring.label}</span>
                 </span>

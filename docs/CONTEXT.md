@@ -12,22 +12,22 @@
 ## 2. Peta Struktur `src/` dan `public/`
 - **App Routes (`src/app/`):**
   - Publik & Auth: `/` (`page.tsx`), `/login`, `/register`, `/verify-otp`, `/forgot-password`, `/onboarding`, `/manifest.webmanifest` (`manifest.ts`), `/icon.png`
-  - App Shell (`(app)/layout.tsx`): `/home`, `/dashboard` (redirect `/home`), `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings`
+  - App Shell (`(app)/layout.tsx`): `/home`, `/pet` (`PetWardrobeWorkspace`), `/dashboard` (redirect `/home`), `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings` (+ skeleton `loading.tsx` di rute utama)
 - **API Routes (`src/app/api/`):**
   - Auth & Akun: `auth/{login,register,logout,verify-otp,resend-otp,forgot-password,google,google/callback,onboarding,tour}`, `account/{export,delete}`, `settings`
   - Fitur: `mood`, `pet`, `tasks`, `tasks/[id]`, `calendar`, `calendar/[id]`, `focus/{categories,sessions}`, `note-folders`, `note-folders/[id]`, `notes`, `notes/[id]`, `wellness`, `wallet/pockets`, `wallet/pockets/[id]`, `wallet/transactions`, `wallet/transactions/[id]`, `notifications`
   - Integrasi: `gcal`, `gcal/{connect,callback}`, `push/subscribe`, `cron/reminders`, `cloudinary/sign`, `faq-feedback`
-- **Database (`src/db/`):** `index.ts` (pool TiDB), `schema.ts` (21 tabel), `seed-v2.ts` (`npm run db:seed`)
+- **Database (`src/db/`):** `index.ts` (pool TiDB `connectTimeout: 20000`, `idleTimeout: 30000`, `keepAlive`, `withDbRetry`), `schema.ts` (21 tabel), `seed-v2.ts` (`npm run db:seed`)
 - **Utilities (`src/lib/`):** `auth.ts`, `email.ts`, `otp.ts`, `timezone.ts`, `moods.ts`, `affirmations.ts`, `streak.ts`, `pet-streak.ts`, `pet-streak-shared.ts`, `home.ts`, `calendar.ts`, `wellness.ts`, `wallet.ts`, `wallet-shared.ts`, `focus-shared.ts`, `focus-audio.ts`, `focus-tab-ux.ts`, `faq-data.ts`, `cloudinary.ts`, `crypto.ts`, `gcal-sync.ts`, `utils.ts`
 - **Komponen Utama (`src/components/`):**
-  - Global & Brand: `ui/DocumentFolderCard.tsx`, `layout/AppShell.tsx`, `theme/ThemeProvider.tsx`, `brand/{KindyBrandMark,KindyPreloader,PloppBackdropShapes}.tsx`
+  - Global & Brand: `ui/{DocumentFolderCard,KindyPageHeader,KindySkeleton}.tsx`, `layout/AppShell.tsx`, `theme/ThemeProvider.tsx`, `brand/{KindyBrandMark,KindyPreloader,PloppBackdropShapes}.tsx`
   - Landing Page (`/`): `landing/{LandingClientExperience,LandingNavbar,LandingHero,LandingFeatureBento,LandingInfoSections}.tsx`
-  - Maskot: `mascot/{Mascot,MoodPeekMonster,KindySpeechBubble}.tsx`
-  - Auth & Onboarding: `auth/{AuthSplitShell,AuthFlowShell,AuthVisualStage,LoginForm,RegisterForm,LogoutButton}.tsx`, `onboarding/OnboardingCarousel.tsx`
+  - Maskot & Pet: `mascot/{Mascot,MoodPeekMonster,KindySpeechBubble}.tsx`, `pet/{PetWardrobeWorkspace,PetAccessories}.tsx`
+  - Auth & Onboarding: `auth/{AuthSplitShell,AuthFlowShell,AuthVisualStage,LoginForm,RegisterForm,LogoutButton}.tsx`, `onboarding/OnboardingCarousel.tsx`, `reactbits/CodeSlots.tsx`
   - Workspace Fitur: `checkin/{CheckInRouteClient,MoodCheckInView}.tsx`, `home/{HomeDashboard,PetStreakStage,BreathingModal,SpotlightTour}.tsx`, `calendar/CalendarWorkspace.tsx`, `task/TaskWorkspace.tsx`, `focus/{FocusTimerProvider,FocusPipProvider,FocusFloatingPill,FocusWorkspace}.tsx`, `notes/{NotesWorkspace,SwipeNoteRow}.tsx`, `wellness/{WellnessWorkspace,WaterBottleGraphic,ActivityRingsCard}.tsx`, `wallet/{WalletWorkspace,SpendingRingCard}.tsx`, `settings/SettingsView.tsx`
 - **Pemakaian Aset Maskot (`.webp` vs 2D SVG):**
-  - **2D SVG (`<MoodPeekMonster />`, `<KindyBrandMark />`, `<KindySpeechBubble />`):** Landing Page (`/`), seluruh Auth, `KindyPreloader`, `/onboarding`, `/check-in`, `BreathingModal`, `/calendar` mood boxes, Mini Kalender `/home`, serta empty-state & toast di `/task`, `/notes`, `/focus`, dan `/wellness`.
-  - **Statis `.webp` (`<Mascot />` dari `public/mascot/monster/{hero,wave,peek,comfort,celebrate}.webp`):** Khusus karakter **Pet Streak** di `/home` (`PetStreakStage.tsx`, dengan overlay aksesoris SVG drag-and-drop).
+  - **2D SVG (`<MoodPeekMonster />`, `<KindyBrandMark />`, `<KindySpeechBubble />`):** Landing Page (`/`), seluruh Auth, `KindyPreloader`, `/onboarding`, `/check-in`, `BreathingModal`, `/calendar` mood boxes, Mini Kalender `/home`, medali tengah dock mobile, emblem header `/pet`, serta empty-state & toast di `/task`, `/notes`, `/focus`, dan `/wellness`.
+  - **Statis `.webp` (`<Mascot />` dari `public/mascot/monster/{hero,wave,peek,comfort,celebrate}.webp`):** Khusus karakter **Pet Streak** di `/home` (`PetStreakStage.tsx`) dan `/pet` (`PetWardrobeWorkspace.tsx`, dengan overlay aksesoris SVG drag-and-drop).
 - **Aset & Worker (`public/`):** `mascot/monster/{hero,wave,peek,comfort,celebrate}.webp`, `workers/focus-timer.worker.js`, `sw.js`, `images/kindy-logo.svg`
 
 ## 3. Database, Auth & Daftar Nama Environment Variables
@@ -42,21 +42,20 @@
 
 ## 4. Komponen Global, Provider & Micro-Interaction Kunci
 - **`ThemeProvider` (`src/app/layout.tsx`):** Memuat 5 Google Fonts (`Plus_Jakarta_Sans`, `JetBrains_Mono`, `Titan_One`, `Fredoka`, `Caveat`), mengunci aplikasi ke **Light-Only Warm Cream (`#FBF7F0`)** + `<Analytics />`.
-- **`AppShell` (`src/app/(app)/layout.tsx`):** Sidebar kiri lipat desktop + Floating Pill Dock mobile + **Lonceng Notifikasi Global** (terhubung `/api/notifications`) + `FocusTimerProvider` → `FocusPipProvider` + `FocusFloatingPill` lintas rute.
-- **Engine Pet Streak & Misi Harian (`src/lib/pet-streak.ts` & `/api/pet`):** 5 misi harian ter-shuffle per hari (Check-In + 4 misi acak berhadiah XP + makanan/minuman), kurva level 1–50 (`50 * (bracket)` XP), beku aman 1–3 hari, tombol **Pulihkan Streak** untuk bolong >3 hari dengan kuota bulanan `3/4/5` sesuai level, feed camilan/minuman, serta drag-and-drop aksesoris kelipatan 5 level.
-- **Komponen Micro-Interaction (`v4.0`):**
+- **`AppShell` (`src/app/(app)/layout.tsx`):** Sidebar kiri lipat desktop (`Home`, `Lemari Kindy`, fitur produktivitas/keseharian, `Account Settings`) + Mobile Floating Pill Topbar 1 baris (`#FFFDF8`, avatar + `@username`, Bell, Settings) + Floating 5-Slot Mobile Dock (dengan medali tengah `Kindy` → `/pet`) + **Lonceng Notifikasi Global** (terhubung `/api/notifications`) + `FocusTimerProvider` → `FocusPipProvider` + `FocusFloatingPill` lintas rute.
+- **Engine Pet Streak & Misi Harian (`src/lib/pet-streak.ts` & `/api/pet`):** 5 misi harian ter-shuffle per hari (Check-In + 4 misi acak berhadiah XP + makanan/minuman), kurva level 1–50 (`50 * (bracket)` XP), beku aman 1–3 hari, tombol **Pulihkan Streak** untuk bolong >3 hari dengan kuota bulanan `3/4/5` sesuai level, feed camilan/minuman, serta drag-and-drop aksesoris kelipatan 5 level di `/pet` (`PetWardrobeWorkspace`).
+- **Komponen & Fisika Interaksi (`v4.0`):**
+  - `KindyPageHeader` & `KindySkeleton`: header workspace seragam (`Caveat` + `Titan One`) & skeleton shimmer (`kindy-skeleton`).
+  - **2D → 3D Depth (`globals.css`):** `.bento-interactive`, `.kindy-pill-btn`, dan `.kindy-input` (serta `CodeSlots`) mulai datar 2D saat diam, terangkat 3D saat hover/fokus (`#006BA0` depth untuk input), tanpa *overlay* biru pada tombol solid maupun double focus ring.
   - `DocumentFolderCard`: kartu folder tab bertelinga S-curve di `/`, `/home`, dan `/wallet`.
-  - `WaterBottleGraphic`: simulasi gelombang cairan slosh 1D, meniskus, gelembung, tap `+1` + drag vertikal (`onDragPercent`/`onCommitPercent`).
-  - `ActivityRingsCard`: ring konsentris ala *Apple Activity Card* di Slide 0 `/` dan `/wellness`.
-  - `SpendingRingCard`: cincin kategori interaktif berpegas redaman di Slide 6 `/` dan `/wallet`.
-  - `SwipeNoteRow`: baris catatan geser kiri/kanan (*Sematkan*, *Hapus*, *Edit*) di Slide 5 `/` dan `/notes`.
+  - `WaterBottleGraphic`, `ActivityRingsCard`, `SpendingRingCard`, `SwipeNoteRow`: micro-interaction interaktif di `/` dan workspace terkait.
 
 ## 5. Status Halaman & Fitur Terkini
 | Halaman | Status Design v4.0 | Catatan Aktual |
 | :--- | :--- | :--- |
-| `/` (Landing) | **Selesai (v4.0 Penuh)** | Intro curtain (`INTRO_HOLD_MS=2000`), Navbar collapse ke logo tengah, Hero Fan Cards (`01–03`), Cover-Flow Liquid Carousel 7 fitur (panah samping, judul atas, Mood Slider spring + layered ripples), Chunky Sky Dome (`GSAP` + `Lenis`), 3 `DocumentFolderCard`, FAQ Master-Detail + `/api/faq-feedback`, Footer Smile Dome + morphing `"Kembali ke atas ↑"` |
-| `/login`, `/register`, `/verify-otp`, `/forgot-password`, `/onboarding` | **Selesai (v4.0 Penuh)** | Light-Only `#FBF7F0`, `Fredoka`/`Titan One`, solid shadow, `CodeSlots`, & 2D `<MoodPeekMonster />` di seluruh slide & preloader |
-| `/home` & `/check-in` | **Selesai (v4.0 Penuh)** | Spring Mood Slider + ripple di `/check-in`; Pet Streak (`PetStreakStage` 3D `.webp` + feed + drag-drop aksesoris + kuota bulanan `3/4/5`), 5 Misi Harian, 4 `DocumentFolderCard`, Mini Kalender kotak warna + wajah 2D, & `BreathingModal` 2D |
+| `/` (Landing) | **Selesai (v4.0 Penuh)** | Intro curtain (`INTRO_HOLD_MS=2000`), Navbar collapse ke logo tengah, Hero Fan Cards (`01–03`), Cover-Flow Liquid Carousel 7 fitur (panah samping, judul atas, Mood Slider spring + layered ripples), Chunky Sky Dome (`GSAP` + `Lenis`), 3 `DocumentFolderCard`, FAQ Master-Detail & accordion animasi + `/api/faq-feedback`, Footer Smile Dome + morphing `"Kembali ke atas ↑"` |
+| `/login`, `/register`, `/verify-otp`, `/forgot-password`, `/onboarding` | **Selesai (v4.0 Penuh)** | Light-Only `#FBF7F0`, `Fredoka`/`Titan One`, input `.kindy-input` & `CodeSlots` (2D → depth saat fokus), tombol `.kindy-pill-btn`, & 2D `<MoodPeekMonster />` di seluruh slide & preloader |
+| `/home`, `/pet`, & `/check-in` | **Selesai (v4.0 Penuh)** | `/home`: top bar personal + Bell desktop, Pet Card ringkas (`PetStreakStage` 3D `.webp` + rename + CTA `/pet`), Kalender Mingguan kotak warna + wajah 2D, 4 `DocumentFolderCard`, & preview `Tugas Terbaru` + `Acara Mendatang`. `/pet`: panggung langit/bukit, kartu Streak kalender, Bekal kanan (`+15 XP`), tab `Misi Harian` (5 quest) ↔ `Wardrobe` drag-drop. `/check-in`: Spring Mood Slider + ripple + `BreathingModal` 2D |
 | `/wellness`, `/wallet`, `/notes` | **Selesai (v4.0 Penuh)** | Water slosh `#AEE2FA` + habit pastel & toast 2D; Wallet 3 `DocumentFolderCard` + `SpendingRingCard` darkCard; Notes kertas `#FFFDF8` + `SwipeNoteRow` + empty state 2D |
 | `/focus`, `/task`, `/calendar`, `/settings` | **Selesai (v4.0 Penuh)** | Focus stage Butter/Mint + alarm 3× berulang & SW notification; Task pastel + empty/toast 2D + task reminders di `/api/cron/reminders`; Calendar kotak warna & wajah 2D + dropdown `reminderMinutesBefore`; Settings Light-Only |
 

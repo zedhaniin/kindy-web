@@ -112,9 +112,9 @@ export function SpotlightTour({
 
       {/* Floating Popover Card */}
       <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md sm:bottom-10">
-        <div className="rounded-[28px] border-2 border-[#0F2033] bg-[#FBF7F0] p-5 shadow-[0_6px_0_#0F2033]">
+        <div className="duo-card rounded-[28px] bg-[#FBF7F0] p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
+            <span className="rounded-full border-2 border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
               LANGKAH {stepIdx + 1} / {TOUR_STEPS.length}
             </span>
             <button
@@ -139,7 +139,7 @@ export function SpotlightTour({
               type="button"
               disabled={stepIdx === 0}
               onClick={() => setStepIdx((i) => Math.max(0, i - 1))}
-              className="bento-interactive inline-flex cursor-pointer items-center gap-1 rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033] disabled:cursor-not-allowed disabled:opacity-40"
+              className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-2 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-40"
             >
               <ChevronLeft className="h-3.5 w-3.5" />
               <span>Kembali</span>
@@ -154,7 +154,7 @@ export function SpotlightTour({
                   setStepIdx((i) => i + 1);
                 }
               }}
-              className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1 bg-[#0F2033] px-5 py-2 text-xs font-bold text-[#FEE88C]"
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1 rounded-full px-5 py-2 text-xs font-bold"
             >
               <span>{isLast ? "Selesai" : "Lanjut"}</span>
               {!isLast && <ChevronRight className="h-3.5 w-3.5" />}

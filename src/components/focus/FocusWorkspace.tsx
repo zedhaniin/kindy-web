@@ -190,7 +190,7 @@ export function FocusWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#FEE88C] px-4 py-3 text-[#0F2033] shadow-[0_4px_0_#0F2033]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] px-4 py-3 text-[#0F2033]"
           >
             <div className="flex items-center gap-3">
               <MoodPeekMonster mood="happy" cheering outlined size={64} />
@@ -202,7 +202,7 @@ export function FocusWorkspace({
               type="button"
               onClick={dismissCelebration}
               aria-label="Tutup ucapan selamat"
-              className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] p-1.5 text-[#0F2033]"
+              className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
             >
               <X className="h-4 w-4" />
             </button>
@@ -211,16 +211,22 @@ export function FocusWorkspace({
       </AnimatePresence>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Interactive Timer Stage (Matching Landing Slide 04) */}
+        {/* Left: Interactive Timer Stage */}
         <section
-          style={{ backgroundColor: isBreak ? "#C6E8D6" : "#FEE88C" }}
-          className="flex flex-col items-center justify-between rounded-[36px] border-2 border-[#0F2033] p-6 shadow-[0_6px_0_#0F2033] transition-colors sm:p-8 lg:col-span-7"
+          style={{
+            backgroundColor: isBreak ? "#C6E8D6" : "#FEE88C",
+            borderColor: isBreak ? "#5DA882" : "#CFA019",
+            borderBottomColor: isBreak ? "#3D8561" : "#A87E00",
+          }}
+          className="flex flex-col items-center justify-between rounded-[32px] border-2 border-b-[4px] p-6 transition-colors sm:p-8 lg:col-span-7"
         >
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span
               className={cn(
-                "rounded-full border-[1.5px] border-[#0F2033] px-3.5 py-1 font-mono text-[11px] font-bold text-[#0F2033]",
-                isBreak ? "bg-[#F8FAFC]" : "bg-[#C6E8F8]"
+                "rounded-full border-2 px-3.5 py-1 font-mono text-[11px] font-bold text-[#0F2033]",
+                isBreak
+                  ? "border-[#5DA882] bg-[#FFFDF8]"
+                  : "border-[#4BA3D6] bg-[#C6E8F8]"
               )}
             >
               {phase === "paused"
@@ -235,7 +241,7 @@ export function FocusWorkspace({
             </span>
 
             {/* Single Grouped Utility Bar: Audio Mute, Wake Lock, PiP */}
-            <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] p-1 shadow-[0_3px_0_#0F2033]">
+            <div className="duo-card inline-flex items-center gap-1 rounded-full p-1">
               <button
                 type="button"
                 onClick={() => setSoundMuted(!soundMuted)}
@@ -297,7 +303,7 @@ export function FocusWorkspace({
                   className={cn(
                     "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors",
                     isPipOpen
-                      ? "bg-[#0F2033] text-[#FEE88C]"
+                      ? "bg-[#006BA0] text-[#FFFDF8]"
                       : "text-[#0F2033] hover:bg-[#E4ECF4]"
                   )}
                 >
@@ -308,9 +314,9 @@ export function FocusWorkspace({
             </div>
           </div>
 
-          {/* Clock Dial with Crisp SVG Progress Ring (Matching Landing Slide 04) */}
+          {/* Clock Dial with Crisp SVG Progress Ring */}
           <div className="my-7 flex flex-col items-center">
-            <div className="relative flex h-60 w-60 flex-col items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] shadow-[0_6px_0_#0F2033]">
+            <div className="duo-card relative flex h-60 w-60 flex-col items-center justify-center rounded-full border-b-[5px]">
               <svg
                 viewBox="0 0 120 120"
                 aria-hidden="true"
@@ -347,7 +353,7 @@ export function FocusWorkspace({
                 <span className="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-[#0F2033]">
                   {formatFocusClock(remainingMs)}
                 </span>
-                <span className="mt-1.5 rounded-full border border-[#0F2033]/25 bg-[#FBF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#3C5269]">
+                <span className="mt-1.5 rounded-full border border-[#DCE6F0] bg-[#FBF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#3C5269]">
                   {targetLabel}
                 </span>
               </div>
@@ -366,7 +372,7 @@ export function FocusWorkspace({
                 disabled={!isIdle || durationMinutes <= 1}
                 onClick={() => setDurationMinutes(durationMinutes - 5)}
                 aria-label="Kurangi 5 menit"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
@@ -378,10 +384,10 @@ export function FocusWorkspace({
                   disabled={!isIdle}
                   onClick={() => setDurationMinutes(mins)}
                   className={cn(
-                    "cursor-pointer rounded-full border-2 border-[#0F2033] px-3 py-1 font-mono text-xs font-bold tabular-nums transition-all disabled:cursor-not-allowed disabled:opacity-50",
+                    "cursor-pointer rounded-full px-3 py-1 font-mono text-xs font-bold tabular-nums disabled:cursor-not-allowed disabled:opacity-50",
                     durationMinutes === mins
-                      ? "bg-[#0F2033] text-[#FEE88C] shadow-[0_3px_0_#006BA0]"
-                      : "bg-[#F8FAFC] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                      ? "duo-btn-primary"
+                      : "duo-btn-secondary"
                   )}
                 >
                   {mins}m
@@ -393,7 +399,7 @@ export function FocusWorkspace({
                 disabled={!isIdle || durationMinutes >= 180}
                 onClick={() => setDurationMinutes(durationMinutes + 5)}
                 aria-label="Tambah 5 menit"
-                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] disabled:opacity-40"
+                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -406,7 +412,7 @@ export function FocusWorkspace({
               <button
                 type="button"
                 onClick={startFocus}
-                className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-8 py-3 text-sm font-bold text-[#FEE88C]"
+                className="duo-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-8 py-3 text-sm font-bold"
               >
                 <Play className="h-4 w-4" />
                 <span>Mulai Fokus</span>
@@ -417,7 +423,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={pauseTimer}
-                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#F8FAFC] px-6 py-3 text-sm font-bold text-[#0F2033]"
+                    className="duo-btn-secondary inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
                   >
                     <Pause className="h-4 w-4" />
                     <span>Jeda</span>
@@ -426,7 +432,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={resumeTimer}
-                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-6 py-3 text-sm font-bold text-[#FEE88C]"
+                    className="duo-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-6 py-3 text-sm font-bold"
                   >
                     <Play className="h-4 w-4" />
                     <span>Lanjutkan</span>
@@ -437,7 +443,7 @@ export function FocusWorkspace({
                   <button
                     type="button"
                     onClick={skipBreak}
-                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#F8FAFC] px-5 py-3 text-xs font-bold text-[#0F2033]"
+                    className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold"
                   >
                     <FastForward className="h-4 w-4" />
                     <span>Lewati Istirahat</span>
@@ -448,7 +454,7 @@ export function FocusWorkspace({
                       <button
                         type="button"
                         onClick={() => void completeEarly()}
-                        className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#C6E8D6] px-5 py-3 text-xs font-bold text-[#0F2033]"
+                        className="duo-btn-mint inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold"
                       >
                         <CheckCircle2 className="h-4 w-4 text-[#206B47]" />
                         <span>Selesai Lebih Awal</span>
@@ -457,7 +463,7 @@ export function FocusWorkspace({
                     <button
                       type="button"
                       onClick={resetTimer}
-                      className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-4 py-3 text-xs font-bold text-[#3C5269]"
+                      className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-3 text-xs font-bold text-[#3C5269]"
                     >
                       <RotateCcw className="h-4 w-4" />
                       <span>{canEarlyComplete ? "Reset" : "Batal / Reset"}</span>
@@ -471,7 +477,7 @@ export function FocusWorkspace({
 
         {/* Right: Category, Linked Task, Break Duration & History */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]">
+          <div className="duo-card space-y-4 rounded-[28px] p-5">
             <div>
               <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                 Kategori Fokus
@@ -486,10 +492,8 @@ export function FocusWorkspace({
                         disabled={!isIdle}
                         onClick={() => setSelectedCategory(cat.id, cat.name)}
                         className={cn(
-                          "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3.5 py-1.5 text-xs font-bold transition-colors disabled:cursor-not-allowed disabled:opacity-65",
-                          active
-                            ? "bg-[#C6E8F8] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
-                            : "bg-[#FBF7F0] text-[#3C5269]"
+                          "cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-65",
+                          active ? "duo-card-active text-[#004E75]" : "duo-btn-secondary text-[#3C5269]"
                         )}
                       >
                         {cat.name}
@@ -517,12 +521,12 @@ export function FocusWorkspace({
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
                   placeholder="Tambah kategori kustom..."
-                  className="kindy-input min-w-0 flex-1 rounded-full bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-medium"
+                  className="duo-input min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
                 />
                 <button
                   type="submit"
                   disabled={addingCat || !newCatName.trim()}
-                  className="bento-interactive cursor-pointer rounded-full bg-[#FEE88C] px-4 py-1.5 text-xs font-bold text-[#0F2033] disabled:opacity-45"
+                  className="duo-btn-butter cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold disabled:opacity-45"
                 >
                   + Tambah
                 </button>
@@ -541,7 +545,7 @@ export function FocusWorkspace({
                 disabled={!isIdle}
                 value={selectedTaskId}
                 onChange={(e) => setSelectedTaskId(e.target.value)}
-                className="kindy-input mt-1.5 w-full bg-[#FBF7F0] px-3.5 py-2 text-xs font-semibold disabled:opacity-65"
+                className="duo-input mt-1.5 w-full px-3.5 py-2 text-xs font-semibold disabled:opacity-65"
               >
                 <option value="">Tanpa tautan tugas</option>
                 {todoTasks.map((t) => (
@@ -572,10 +576,8 @@ export function FocusWorkspace({
                         disabled={!isIdle}
                         onClick={() => setBreakMinutes(opt.mins)}
                         className={cn(
-                          "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] py-1.5 font-mono text-[11px] font-bold tabular-nums transition-all disabled:cursor-not-allowed disabled:opacity-60",
-                          active
-                            ? "bg-[#0F2033] text-[#FEE88C] shadow-[0_2px_0_#006BA0]"
-                            : "bg-[#FBF7F0] text-[#0F2033] hover:bg-[#C6E8D6]"
+                          "cursor-pointer rounded-full py-1.5 font-mono text-[11px] font-bold tabular-nums disabled:cursor-not-allowed disabled:opacity-60",
+                          active ? "duo-btn-primary" : "duo-btn-secondary"
                         )}
                       >
                         {opt.label}
@@ -586,7 +588,7 @@ export function FocusWorkspace({
               </div>
 
               {breakMinutes > 0 && (
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2.5 text-xs">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3.5 py-2.5 text-xs">
                   <span className="font-semibold text-[#0F2033]">
                     Otomatis masuk istirahat setelah fokus
                   </span>
@@ -599,7 +601,7 @@ export function FocusWorkspace({
                 </label>
               )}
 
-              <div className="flex items-center gap-2 rounded-2xl border-[1.5px] border-[#0F2033]/55 bg-[#FBF7F0] px-3.5 py-2 text-[11px] font-medium text-[#3C5269]">
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3.5 py-2 text-[11px] font-medium text-[#3C5269]">
                 <Bell className="h-3.5 w-3.5 shrink-0 text-[#006BA0]" />
                 <span>
                   {notificationPermission === "granted"
@@ -613,17 +615,17 @@ export function FocusWorkspace({
           </div>
 
           {/* Recent Focus History (Sky Pastel Color-Block) */}
-          <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#C6E8F8] p-5 shadow-[0_5px_0_#0F2033]">
+          <div className="space-y-3 rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Riwayat Sesi Terbaru
               </h2>
-              <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
+              <span className="rounded-full border-2 border-[#7EBCE0] bg-[#FFFDF8] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
                 {mergedSessions.length} sesi
               </span>
             </div>
             {mergedSessions.length === 0 ? (
-              <p className="rounded-2xl border-[1.5px] border-dashed border-[#0F2033]/40 bg-[#F8FAFC] p-3.5 text-xs font-medium text-[#3C5269]">
+              <p className="rounded-2xl border-2 border-dashed border-[#7EBCE0] bg-[#FFFDF8] p-3.5 text-xs font-medium text-[#3C5269]">
                 Belum ada riwayat fokus. Mulai dari 5 atau 15 menit aja juga udah oke.
               </p>
             ) : (
@@ -633,7 +635,7 @@ export function FocusWorkspace({
                   return (
                     <li
                       key={s.id}
-                      className="flex items-center justify-between rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3.5 py-2.5 text-xs shadow-[0_2px_0_#0F2033]"
+                      className="flex items-center justify-between rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FFFDF8] px-3.5 py-2.5 text-xs"
                     >
                       <div>
                         <p className="font-bold text-[#0F2033]">
@@ -643,7 +645,7 @@ export function FocusWorkspace({
                           {s.localDate}
                         </p>
                       </div>
-                      <span className="rounded-full border border-[#0F2033] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#206B47]">
+                      <span className="rounded-full border border-[#5DA882] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#206B47]">
                         {s.durationMinutes} mnt
                       </span>
                     </li>

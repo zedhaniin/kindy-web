@@ -84,6 +84,7 @@ export function SpendingRingCard({
   hideAmounts = false,
   darkCard = false,
   compact = false,
+  variant = "bold",
   className,
 }: {
   title?: string;
@@ -92,8 +93,10 @@ export function SpendingRingCard({
   hideAmounts?: boolean;
   darkCard?: boolean;
   compact?: boolean;
+  variant?: "bold" | "soft";
   className?: string;
 }) {
+  const isSoft = variant === "soft";
   const safeCategories = useMemo(
     () =>
       categories.filter((c) => c.amount > 0).length > 0
@@ -312,8 +315,12 @@ export function SpendingRingCard({
         compact
           ? ""
           : darkCard
-            ? "rounded-[28px] border-2 border-[#0F2033] bg-[#0F2033] p-5 text-[#F8FAFC] shadow-[0_6px_0_#006BA0]"
-            : "rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]",
+            ? isSoft
+              ? "rounded-[28px] border-2 border-[#1E3A54] border-b-[4px] border-b-[#07131F] bg-[#0F2033] p-5 text-[#F8FAFC]"
+              : "rounded-[28px] border-2 border-[#0F2033] bg-[#0F2033] p-5 text-[#F8FAFC] shadow-[0_6px_0_#006BA0]"
+            : isSoft
+              ? "duo-card rounded-[28px] p-5"
+              : "rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]",
         className
       )}
     >

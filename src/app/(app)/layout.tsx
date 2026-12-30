@@ -47,20 +47,22 @@ export default async function AppLayout({
   ).length;
 
   return (
-    <AppShell
-      userId={user.id}
-      userSummary={{
-        username: user.username,
-        fullName: user.fullName,
-        avatarUrl: user.avatarUrl,
-        currentStreak: user.currentStreak,
-        petLevel: user.petLevel,
-        petXp: user.petXp,
-      }}
-      initialNotifications={initialNotifications}
-      initialUnreadCount={initialUnreadCount}
-    >
-      {children}
-    </AppShell>
+    <div className="kindy-app min-h-screen bg-[#FBF7F0] text-[#0F2033]">
+      <AppShell
+        userId={user.id}
+        userSummary={{
+          username: user.username,
+          fullName: user.fullName,
+          avatarUrl: user.avatarUrl,
+          currentStreak: user.currentStreak,
+          petLevel: user.petLevel,
+          petXp: user.petXp,
+        }}
+        initialNotifications={initialNotifications}
+        initialUnreadCount={initialUnreadCount}
+      >
+        {children}
+      </AppShell>
+    </div>
   );
 }

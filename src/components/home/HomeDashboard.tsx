@@ -220,57 +220,60 @@ export function HomeDashboard(props: HomeDashboardProps) {
         data-tour="header-actions"
         className="flex items-start justify-between gap-3 sm:items-center"
       >
-        <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-3.5">
+        <div className="flex min-w-0 items-center gap-3.5">
           <Link
             href="/settings"
-            className="bento-interactive hidden w-fit items-center gap-2 rounded-full bg-[#F8FAFC] py-1 pr-3.5 pl-1.5 lg:inline-flex"
+            aria-label={`Profil @${props.user.username}`}
+            title={`Profil @${props.user.username}`}
+            className="duo-btn-secondary hidden h-12 w-12 shrink-0 items-center justify-center rounded-full p-0.5 lg:inline-flex"
           >
             {props.user.avatarUrl ? (
               <Image
                 src={props.user.avatarUrl}
                 alt={props.user.fullName}
-                width={34}
-                height={34}
-                className="h-8 w-8 rounded-full border-[1.5px] border-[#0F2033] object-cover"
+                width={44}
+                height={44}
+                className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <span className="flex h-8 w-8 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#FEE88C] font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 {initialLetter}
               </span>
             )}
-            <span className="font-mono text-xs font-extrabold text-[#0F2033]">
-              @{props.user.username}
-            </span>
           </Link>
 
           <div className="min-w-0">
-            <h1 className="truncate font-[family-name:var(--font-titan)] text-xl uppercase leading-[1.08] tracking-tight text-[#0F2033] sm:text-2xl">
+            <h1 className="truncate font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
               {props.greeting}
             </h1>
-            <p className="mt-0.5 text-xs font-semibold text-[#3C5269]">
-              {formatShortIndoDate(props.todayLocal)}
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs font-semibold text-[#3C5269]">
+              <span className="font-mono font-extrabold text-[#006BA0]">
+                @{props.user.username}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>{formatShortIndoDate(props.todayLocal)}</span>
             </p>
           </div>
         </div>
 
-        {/* Desktop Notification Bell (Mobile already has the sticky bar bell) */}
+        {/* Desktop Notification Bell (Mobile already has the sticky pill bar bell) */}
         <button
           type="button"
           onClick={toggleNotifications}
           aria-label="Buka notifikasi"
           title="Notifikasi & Pengingat"
-          className="bento-interactive relative hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033] lg:inline-flex"
+          className="duo-btn-secondary relative hidden h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full lg:inline-flex"
         >
           <Bell className="h-4 w-4" />
           {unreadCount > 0 && (
-            <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#0F2033] bg-[#FEE88C]" />
+            <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#006BA0] bg-[#FEE88C]" />
           )}
         </button>
       </header>
 
       {/* Non-diagnostic Gentle Reminder after >= 4 heavy consecutive days */}
       {props.showHeavyMoodReminder && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#C6E8D6] px-5 py-4 text-[#0F2033] shadow-[0_4px_0_#0F2033]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] px-5 py-4 text-[#0F2033]">
           <div className="flex items-start gap-3">
             <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-[#206B47]" />
             <div className="text-xs leading-relaxed sm:text-sm">
@@ -286,7 +289,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
           <button
             type="button"
             onClick={() => setBreathingOpen(true)}
-            className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
+            className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
           >
             Napas Sebentar
           </button>
@@ -306,7 +309,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
       {/* 3. Kalender Mingguan Gallery Preview (Weekly only + Cek Mood + Direct ke /calendar) */}
       <section
         data-tour="mini-calendar"
-        className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]"
+        className="duo-card p-5"
       >
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           <div>
@@ -324,12 +327,16 @@ export function HomeDashboard(props: HomeDashboardProps) {
               onClick={() => setCheckInOpen(true)}
               style={
                 todayMoodMeta
-                  ? { backgroundColor: todayMoodMeta.badgeBgVar }
+                  ? {
+                      backgroundColor: todayMoodMeta.badgeBgVar,
+                      borderColor: todayMoodMeta.softBorderHex,
+                      borderBottomColor: todayMoodMeta.softLipHex,
+                    }
                   : undefined
               }
               className={cn(
-                "bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold text-[#0F2033]",
-                !todayMoodMeta && "bg-[#FEE88C]"
+                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-b-[4px] px-3.5 py-1.5 text-xs font-bold text-[#0F2033] transition-all active:translate-y-[2px] active:border-b-[2px]",
+                !todayMoodMeta && "duo-btn-butter"
               )}
             >
               <Smile className="h-3.5 w-3.5" />
@@ -342,9 +349,9 @@ export function HomeDashboard(props: HomeDashboardProps) {
 
             <Link
               href="/calendar"
-              className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#C6E8F8] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+              className="duo-btn-secondary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
             >
-              <CalendarIcon className="h-3.5 w-3.5" />
+              <CalendarIcon className="h-3.5 w-3.5 text-[#006BA0]" />
               <span>Buka Kalender →</span>
             </Link>
           </div>
@@ -357,7 +364,18 @@ export function HomeDashboard(props: HomeDashboardProps) {
               <div
                 key={d.dateKey}
                 style={{
-                  backgroundColor: m ? m.badgeBgVar : "#E4ECF4",
+                  backgroundColor: m ? m.badgeBgVar : "#F2F7FB",
+                  borderColor: d.isToday
+                    ? "#006BA0"
+                    : m
+                      ? m.softBorderHex
+                      : "#DCE6F0",
+                  borderBottomWidth: d.isToday ? "4px" : "3px",
+                  borderBottomColor: d.isToday
+                    ? "#004E75"
+                    : m
+                      ? m.softLipHex
+                      : "#C4D4E4",
                 }}
                 title={
                   m
@@ -369,14 +387,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                     ? `${d.dateKey}: Mood ${m.label}`
                     : `${d.dateKey}: Kosong`
                 }
-                className={cn(
-                  "flex flex-col items-center justify-between rounded-2xl border-2 px-1 py-2.5 transition-transform",
-                  d.isToday
-                    ? "border-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                    : m
-                      ? "border-[#0F2033]"
-                      : "border-[#0F2033]/25"
-                )}
+                className="flex flex-col items-center justify-between rounded-2xl border-2 px-1 py-2.5 transition-colors"
               >
                 <div className="text-center leading-tight">
                   <span
@@ -391,7 +402,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                     className={cn(
                       "mt-0.5 inline-block font-mono text-xs font-extrabold tabular-nums",
                       d.isToday
-                        ? "rounded-full bg-[#0F2033] px-1.5 py-0.5 text-[#FEE88C]"
+                        ? "rounded-full bg-[#006BA0] px-1.5 py-0.5 text-[#F8FAFC]"
                         : "text-[#0F2033]"
                     )}
                   >
@@ -408,7 +419,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                       className="shrink-0"
                     />
                   ) : (
-                    <span className="font-mono text-xs font-bold text-[#3C5269]/60">
+                    <span className="font-mono text-xs font-bold text-[#3C5269]/55">
                       —
                     </span>
                   )}
@@ -419,45 +430,64 @@ export function HomeDashboard(props: HomeDashboardProps) {
         </div>
       </section>
 
-      {/* 4. 4 Document-Folder Overview Metrics */}
+      {/* 4. 4 Document-Folder Overview Metrics (v4.1 soft same-hue borders & lips) */}
       <section
         data-tour="bento-previews"
         className="grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4"
       >
         <DocumentFolderCard
           compact
-          backHex="#206B47"
+          variant="soft"
+          backHex="#5DA882"
           flapHex="#C6E8D6"
+          borderHex="#4D9470"
+          lipHex="#367555"
           href="/task"
           icon={<SquareCheck className="h-3.5 w-3.5 text-[#206B47]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
             Tugas Aktif
           </p>
-          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-xl tabular-nums text-[#206B47] sm:text-2xl">
-            {openTasksCount} Tugas
+          <p className="mt-0.5 flex items-baseline gap-1.5 text-[#206B47]">
+            <span className="font-[family-name:var(--font-titan)] text-xl tabular-nums sm:text-2xl">
+              {openTasksCount}
+            </span>
+            <span className="font-[family-name:var(--font-fredoka)] text-base font-bold sm:text-lg">
+              Tugas
+            </span>
           </p>
         </DocumentFolderCard>
 
         <DocumentFolderCard
           compact
-          backHex="#D99B00"
+          variant="soft"
+          backHex="#E8B838"
           flapHex="#FEE88C"
+          borderHex="#CFA019"
+          lipHex="#A87E00"
           href="/focus"
-          icon={<Timer className="h-3.5 w-3.5 text-[#B45309]" />}
+          icon={<Timer className="h-3.5 w-3.5 text-[#9A5B00]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
             Fokus Hari Ini
           </p>
-          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-xl tabular-nums text-[#0F2033] sm:text-2xl">
-            {props.focusMinutesToday} mnt
+          <p className="mt-0.5 flex items-baseline gap-1 text-[#0F2033]">
+            <span className="font-[family-name:var(--font-titan)] text-xl tabular-nums sm:text-2xl">
+              {props.focusMinutesToday}
+            </span>
+            <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold sm:text-base">
+              mnt
+            </span>
           </p>
         </DocumentFolderCard>
 
         <DocumentFolderCard
           compact
-          backHex="#006BA0"
+          variant="soft"
+          backHex="#4BA3D6"
           flapHex="#C6E8F8"
+          borderHex="#2E86B8"
+          lipHex="#1A6591"
           href="/wellness"
           icon={<Droplets className="h-3.5 w-3.5 text-[#006BA0]" />}
         >
@@ -479,7 +509,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
               }}
               aria-label="Tambah 1 gelas air"
               title="+1 Gelas Air"
-              className="bento-interactive inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#006BA0]"
+              className="duo-btn-secondary inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#006BA0]"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -488,8 +518,11 @@ export function HomeDashboard(props: HomeDashboardProps) {
 
         <DocumentFolderCard
           compact
-          backHex="#94471E"
+          variant="soft"
+          backHex="#E2965F"
           flapHex="#FED6B8"
+          borderHex="#C97942"
+          lipHex="#A05827"
           href="/wallet"
           icon={<Wallet className="h-3.5 w-3.5 text-[#94471E]" />}
         >
@@ -516,7 +549,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                   ? "Tampilkan nominal saldo"
                   : "Sembunyikan nominal saldo"
               }
-              className="bento-interactive inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+              className="duo-btn-secondary inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full"
             >
               {hideWallet ? (
                 <EyeOff className="h-3.5 w-3.5" />
@@ -531,21 +564,21 @@ export function HomeDashboard(props: HomeDashboardProps) {
       {/* 5. Side-by-Side Preview: Tugas Terbaru + Acara Mendatang */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         {/* Left: Tugas Terbaru */}
-        <section className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]">
+        <section className="duo-card p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
               Tugas Terbaru
             </h2>
             <Link
               href="/task"
-              className="bento-interactive rounded-full bg-[#FBF7F0] px-3 py-1 text-xs font-bold text-[#006BA0]"
+              className="duo-btn-secondary rounded-full px-3 py-1 text-xs font-bold text-[#006BA0]"
             >
               Kelola Task →
             </Link>
           </div>
 
           {homeTasks.length === 0 ? (
-            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#0F2033]/25 bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
+            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
               Belum ada tugas aktif. Tambah satu hal ringan di halaman Task
               kapan sempat.
             </div>
@@ -553,14 +586,20 @@ export function HomeDashboard(props: HomeDashboardProps) {
             <ul className="mt-3 space-y-2">
               {homeTasks.map((task, i) => {
                 const done = task.status === "done";
-                const rowBgs = ["#C6E8F8", "#FEE88C", "#C6E8D6"];
+                const rowStyles = [
+                  { bg: "#E4F5FE", border: "#4BA3D6", lip: "#2E86B8" },
+                  { bg: "#FEE88C", border: "#CFA019", lip: "#A87E00" },
+                  { bg: "#C6E8D6", border: "#5DA882", lip: "#3D8561" },
+                ][i % 3];
                 return (
                   <li
                     key={task.id}
                     style={{
-                      backgroundColor: done ? "#E4ECF4" : rowBgs[i % 3],
+                      backgroundColor: done ? "#EBF1F6" : rowStyles.bg,
+                      borderColor: done ? "#C4D4E4" : rowStyles.border,
+                      borderBottomColor: done ? "#9EB2C7" : rowStyles.lip,
                     }}
-                    className="flex items-center justify-between gap-2.5 rounded-full border-2 border-[#0F2033] px-3.5 py-2 text-xs font-bold text-[#0F2033]"
+                    className="flex items-center justify-between gap-2.5 rounded-full border-2 border-b-[3px] px-3.5 py-2 text-xs font-bold text-[#0F2033]"
                   >
                     <button
                       type="button"
@@ -572,10 +611,10 @@ export function HomeDashboard(props: HomeDashboardProps) {
                     >
                       <span
                         className={cn(
-                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]",
+                          "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
                           done
-                            ? "bg-[#0F2033] text-[#FEE88C]"
-                            : "bg-[#F8FAFC]"
+                            ? "border-[#004E75] bg-[#006BA0] text-[#FFFDF8]"
+                            : "border-[#7A94AC] bg-[#FFFDF8]"
                         )}
                       >
                         {done && <Check className="h-3 w-3" />}
@@ -602,42 +641,56 @@ export function HomeDashboard(props: HomeDashboardProps) {
         </section>
 
         {/* Right: Acara Mendatang */}
-        <section className="rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]">
+        <section className="duo-card p-5">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
               Acara Mendatang
             </h2>
             <Link
               href="/calendar"
-              className="bento-interactive rounded-full bg-[#C6E8F8] px-3 py-1 text-xs font-bold text-[#0F2033]"
+              className="duo-btn-secondary rounded-full px-3 py-1 text-xs font-bold text-[#006BA0]"
             >
               Semua Acara →
             </Link>
           </div>
 
           {props.upcomingEvents.length === 0 ? (
-            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#0F2033]/25 bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
+            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
               Belum ada acara terjadwal dalam waktu dekat. Ketuk jam di
               Kalender untuk menambahkan agenda baru.
             </div>
           ) : (
             <ul className="mt-3 space-y-2">
               {props.upcomingEvents.map((ev, idx) => {
-                const tint = ["#FED6B8", "#C6E8D6", "#FEE88C"][idx % 3];
+                const evStyle = [
+                  { bg: "#FED6B8", border: "#D4844A", lip: "#A85B26" },
+                  { bg: "#C6E8D6", border: "#5DA882", lip: "#3D8561" },
+                  { bg: "#FEE88C", border: "#CFA019", lip: "#A87E00" },
+                ][idx % 3];
                 return (
                   <li key={ev.id}>
                     <Link
                       href="/calendar"
-                      style={{ backgroundColor: tint }}
-                      className="flex items-center justify-between gap-3 rounded-2xl border-2 border-[#0F2033] px-3.5 py-2.5 text-xs font-bold text-[#0F2033] transition-transform hover:-translate-y-0.5"
+                      style={{
+                        backgroundColor: evStyle.bg,
+                        borderColor: evStyle.border,
+                        borderBottomColor: evStyle.lip,
+                      }}
+                      className="flex items-center justify-between gap-3 rounded-2xl border-2 border-b-[3px] px-3.5 py-2.5 text-xs font-bold text-[#0F2033] transition-all hover:brightness-[0.98] active:translate-y-[1px]"
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
-                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC]">
+                        <span
+                          style={{ borderColor: evStyle.border }}
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-[#FFFDF8]"
+                        >
                           <Clock className="h-3.5 w-3.5 text-[#006BA0]" />
                         </span>
                         <span className="truncate">{ev.title}</span>
                       </div>
-                      <span className="shrink-0 rounded-full border border-[#0F2033] bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
+                      <span
+                        style={{ borderColor: evStyle.border }}
+                        className="shrink-0 rounded-full border bg-[#FFFDF8] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]"
+                      >
                         {ev.localDate.slice(5)} ·{" "}
                         {ev.isAllDay ? "Seharian" : ev.startTime}
                       </span>

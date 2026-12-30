@@ -10,6 +10,8 @@ export interface MoodConfigItem {
   badgeFgVar: string;
   glowVar: string;
   glowHexLight: string;
+  softBorderHex: string;
+  softLipHex: string;
   isNegative: boolean;
   validationCopy: string;
 }
@@ -25,6 +27,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-happy-fg)",
     glowVar: "var(--glow-happy)",
     glowHexLight: "#FEE88C",
+    softBorderHex: "#CFA019",
+    softLipHex: "#A87E00",
     isNegative: false,
     validationCopy: "Ikut seneng lihat kamu bahagia hari ini!",
   },
@@ -38,6 +42,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-calm-fg)",
     glowVar: "var(--glow-calm)",
     glowHexLight: "#C6E8D6",
+    softBorderHex: "#5DA882",
+    softLipHex: "#3D8561",
     isNegative: false,
     validationCopy: "Enak banget ya rasanya lagi adem gini.",
   },
@@ -51,6 +57,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-energized-fg)",
     glowVar: "var(--glow-energized)",
     glowHexLight: "#FED6B8",
+    softBorderHex: "#D4844A",
+    softLipHex: "#A85B26",
     isNegative: false,
     validationCopy: "Gas pelan-pelan, energimu lagi keren banget!",
   },
@@ -64,6 +72,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-neutral-fg)",
     glowVar: "var(--glow-neutral)",
     glowHexLight: "#E2EAF0",
+    softBorderHex: "#94A3B8",
+    softLipHex: "#64748B",
     isNegative: false,
     validationCopy: "Lagi B aja ya? Hari yang biasa juga aman kok.",
   },
@@ -77,6 +87,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-sad-fg)",
     glowVar: "var(--glow-sad)",
     glowHexLight: "#C6E8F8",
+    softBorderHex: "#6F93B8",
+    softLipHex: "#4E7094",
     isNegative: true,
     validationCopy: "Gapapa kok kalau hari ini terasa berat.",
   },
@@ -90,6 +102,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-anxious-fg)",
     glowVar: "var(--glow-anxious)",
     glowHexLight: "#C6E8D6",
+    softBorderHex: "#9E82BD",
+    softLipHex: "#7A5D9C",
     isNegative: true,
     validationCopy: "Pelan-pelan dulu, tarik napas bareng yuk.",
   },
@@ -103,6 +117,8 @@ export const MOOD_LIST: MoodConfigItem[] = [
     badgeFgVar: "var(--mood-angry-fg)",
     glowVar: "var(--glow-angry)",
     glowHexLight: "#C6E8F8",
+    softBorderHex: "#D47A7A",
+    softLipHex: "#AC5252",
     isNegative: true,
     validationCopy: "Wajar kok kalau lagi kesel. Di sini aman.",
   },

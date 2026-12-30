@@ -6,28 +6,28 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 const TOUR_STEPS = [
   {
     target: "pet-card",
-    title: "1. Pet Streak & Aksesoris",
-    body: "Ketuk pet biar menyapa, kasih camilan/minuman buat tambah XP, dan drag aksesoris ke atas pet sesuai levelmu.",
-  },
-  {
-    target: "header-actions",
-    title: "2. 5 Misi Harian",
-    body: "Selesaikan misi ringan tiap hari (acak tiap tanggal) buat naikin level pet. Bolong 1–3 hari aman membeku, dan kamu punya kuota pulihkan bulanan!",
+    title: "1. Pet Streak & Lemari Kindy",
+    body: "Ketuk pet biar menyapa, ubah namanya lewat ikon pensil, atau buka Lemari Kindy untuk ganti aksesoris, kasih camilan & cek misi harian!",
   },
   {
     target: "mini-calendar",
-    title: "3. Kalender Mood",
-    body: "Tiap kotak tanggal berubah warna dan ekspresi sesuai mood hari itu. Klik Buka Kalender untuk jadwal & deadline lengkap.",
+    title: "2. Kalender Mingguan & Mood",
+    body: "Lihat galeri mood 7 hari terakhir atau tekan tombol Cek Mood kapan pun mau memperbarui suasana hatimu.",
   },
   {
     target: "bento-previews",
-    title: "4. Ringkasan Fitur",
-    body: "Akses cepat ke Task, Focus Timer, Wellness, dan Wallet langsung dari beranda—semuanya ringan dan privat.",
+    title: "3. Ringkasan Folder Fitur",
+    body: "Akses cepat ke Task, Focus Timer, tambah minum di Wellness, dan Saldo Wallet langsung dari beranda.",
+  },
+  {
+    target: "header-actions",
+    title: "4. Profil & Notifikasi",
+    body: "Klik pill @username untuk atur akunmu, dan cek lonceng notifikasi untuk pengingat jadwal maupun tugas.",
   },
   {
     target: "main-nav",
     title: "5. Navigasi Utama",
-    body: "Pindah ke fitur lain lewat menu bawah di HP (ada tombol Menu untuk kalender, wellness & wallet) atau sidebar di desktop.",
+    body: "Pindah ke fitur lain lewat menu bawah di HP (ikon pet di tengah langsung ke Lemari Kindy) atau sidebar di desktop.",
   },
 ] as const;
 

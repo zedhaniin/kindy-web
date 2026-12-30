@@ -1,19 +1,22 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   Bell,
   Calendar,
   Droplets,
+  Flame,
   Home,
   LayoutGrid,
   NotebookPen,
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
+  Sparkles,
   SquareCheck,
   Timer,
   Wallet,
@@ -23,7 +26,18 @@ import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
 import { FocusFloatingPill } from "@/components/focus/FocusFloatingPill";
 import { FocusPipProvider } from "@/components/focus/FocusPipProvider";
 import { FocusTimerProvider } from "@/components/focus/FocusTimerProvider";
+import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { getXpNeededForLevel } from "@/lib/pet-streak-shared";
 import { cn } from "@/lib/utils";
+
+export interface AppShellUserSummary {
+  username: string;
+  fullName: string;
+  avatarUrl: string | null;
+  currentStreak: number;
+  petLevel: number;
+  petXp: number;
+}
 
 export interface AppShellNotificationItem {
   id: string;
@@ -34,10 +48,25 @@ export interface AppShellNotificationItem {
   createdAt: string;
 }
 
+const AppNotificationContext = createContext<{
+  unreadCount: number;
+  toggleNotifications: () => void;
+}>({
+  unreadCount: 0,
+  toggleNotifications: () => {},
+});
+
+export function useAppNotifications() {
+  return useContext(AppNotificationContext);
+}
+
 const DESKTOP_GROUPS = [
   {
     label: "Utama",
-    items: [{ href: "/home", label: "Home", icon: Home }],
+    items: [
+      { href: "/home", label: "Home", icon: Home },
+      { href: "/pet", label: "Lemari Kindy", icon: Sparkles },
+    ],
   },
   {
     label: "Produktivitas",
@@ -57,14 +86,14 @@ const DESKTOP_GROUPS = [
   },
 ] as const;
 
-const MOBILE_PRIMARY = [
-  { href: "/home", label: "Home", icon: Home },
-  { href: "/task", label: "Task", icon: SquareCheck },
-  { href: "/focus", label: "Focus", icon: Timer },
-  { href: "/notes", label: "Notes", icon: NotebookPen },
-] as const;
-
 const MENU_SHEET_ITEMS = [
+  {
+    href: "/notes",
+    label: "Notes",
+    desc: "Catatan privat & folder bebas AI",
+    icon: NotebookPen,
+    accentBg: "#FED6B8",
+  },
   {
     href: "/calendar",
     label: "Calendar",
@@ -90,11 +119,13 @@ const MENU_SHEET_ITEMS = [
 
 export function AppShell({
   userId,
+  userSummary,
   initialNotifications = [],
   initialUnreadCount = 0,
   children,
 }: {
   userId: string;
+  userSummary?: AppShellUserSummary;
   initialNotifications?: AppShellNotificationItem[];
   initialUnreadCount?: number;
   children: React.ReactNode;
@@ -106,8 +137,66 @@ export function AppShell({
   const [notifs, setNotifs] =
     useState<AppShellNotificationItem[]>(initialNotifications);
   const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [showMobileProgress, setShowMobileProgress] = useState(true);
+  const shouldReduceMotion = useReducedMotion();
+  const scrollTimerRef = useRef<number | null>(null);
+  const lastScrollYRef = useRef(0);
+  const suppressUntilRef = useRef(0);
+
+  useEffect(() => {
+    function handleScroll() {
+      const now = performance.now();
+      const currentY = window.scrollY;
+      const delta = Math.abs(currentY - lastScrollYRef.current);
+      lastScrollYRef.current = currentY;
+
+      if (now < suppressUntilRef.current) return;
+
+      if (currentY < 8) {
+        if (scrollTimerRef.current !== null) {
+          window.clearTimeout(scrollTimerRef.current);
+          scrollTimerRef.current = null;
+        }
+        setShowMobileProgress(true);
+        return;
+      }
+
+      if (delta < 2) return;
+
+      suppressUntilRef.current = now + 180;
+      setShowMobileProgress(false);
+
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+      scrollTimerRef.current = window.setTimeout(() => {
+        suppressUntilRef.current = performance.now() + 280;
+        setShowMobileProgress(true);
+      }, 450);
+    }
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (scrollTimerRef.current !== null) {
+        window.clearTimeout(scrollTimerRef.current);
+      }
+    };
+  }, []);
+
+  const xpNeeded = userSummary
+    ? getXpNeededForLevel(userSummary.petLevel)
+    : 50;
+  const xpPct = userSummary
+    ? Math.min(100, Math.round((userSummary.petXp / Math.max(1, xpNeeded)) * 100))
+    : 0;
+  const initialLetter =
+    userSummary?.fullName?.trim().charAt(0).toUpperCase() ||
+    userSummary?.username?.charAt(0).toUpperCase() ||
+    "K";
 
   const isMenuRoute =
+    pathname.startsWith("/notes") ||
     pathname.startsWith("/calendar") ||
     pathname.startsWith("/wellness") ||
     pathname.startsWith("/wallet") ||
@@ -139,44 +228,38 @@ export function AppShell({
   }
 
   return (
-    <FocusTimerProvider userId={userId}>
-      <FocusPipProvider>
-        <div className="flex min-h-screen w-full flex-col bg-[#FBF7F0] text-[#0F2033] lg:flex-row">
-          {/* Desktop Collapsible Sidebar (>= lg) */}
-          <aside
-            data-tour="main-nav"
-            aria-label="Navigasi utama desktop"
-            className={cn(
-              "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#0F2033] bg-[#F8FAFC] py-5 transition-[width] duration-200 lg:flex",
-              collapsed ? "w-[80px] px-2.5" : "w-[252px] px-4"
-            )}
-          >
-            <div className="space-y-6">
-              <div
-                className={cn(
-                  "flex items-center gap-2",
-                  collapsed ? "flex-col justify-center" : "justify-between px-1"
-                )}
-              >
-                {!collapsed && (
-                  <Link href="/home" className="inline-flex items-center">
-                    <KindyBrandMark size="sm" />
-                  </Link>
-                )}
-
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => void handleToggleNotifications()}
-                    aria-label="Buka notifikasi"
-                    title="Notifikasi & Pengingat"
-                    className="bento-interactive relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
-                  >
-                    <Bell className="h-4 w-4" />
-                    {unreadCount > 0 && (
-                      <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#0F2033] bg-[#FEE88C]" />
-                    )}
-                  </button>
+    <AppNotificationContext.Provider
+      value={{
+        unreadCount,
+        toggleNotifications: () => {
+          void handleToggleNotifications();
+        },
+      }}
+    >
+      <FocusTimerProvider userId={userId}>
+        <FocusPipProvider>
+          <div className="flex min-h-screen w-full flex-col bg-[#FBF7F0] text-[#0F2033] lg:flex-row">
+            {/* Desktop Collapsible Sidebar (>= lg) */}
+            <aside
+              data-tour="main-nav"
+              aria-label="Navigasi utama desktop"
+              className={cn(
+                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#0F2033] bg-[#F8FAFC] py-5 transition-[width] duration-200 lg:flex",
+                collapsed ? "w-[80px] px-2.5" : "w-[252px] px-4"
+              )}
+            >
+              <div className="space-y-6">
+                <div
+                  className={cn(
+                    "flex items-center gap-2",
+                    collapsed ? "flex-col justify-center" : "justify-between px-1"
+                  )}
+                >
+                  {!collapsed && (
+                    <Link href="/home" className="inline-flex items-center">
+                      <KindyBrandMark size="sm" />
+                    </Link>
+                  )}
 
                   <button
                     type="button"
@@ -192,7 +275,6 @@ export function AppShell({
                     )}
                   </button>
                 </div>
-              </div>
 
               <nav className="space-y-5">
                 {DESKTOP_GROUPS.map((group) => (
@@ -216,7 +298,7 @@ export function AppShell({
                               collapsed && "justify-center px-0",
                               active
                                 ? "border-2 border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                                : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033]/25 hover:bg-[#FBF7F0] hover:text-[#0F2033]"
+                                : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033] hover:bg-[#FBF7F0] hover:text-[#0F2033] hover:shadow-[0_2px_0_#0F2033]"
                             )}
                           >
                             <Icon className="h-4 w-4 shrink-0" />
@@ -230,7 +312,7 @@ export function AppShell({
               </nav>
             </div>
 
-            <div className="border-t-2 border-[#0F2033]/15 pt-3">
+            <div className="border-t-2 border-[#0F2033] pt-3">
               <Link
                 href="/settings"
                 title={collapsed ? "Account Settings" : undefined}
@@ -239,7 +321,7 @@ export function AppShell({
                   collapsed && "justify-center px-0",
                   pathname.startsWith("/settings")
                     ? "border-2 border-[#0F2033] bg-[#C6E8F8] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                    : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033]/25 hover:bg-[#FBF7F0] hover:text-[#0F2033]"
+                    : "border-2 border-transparent text-[#3C5269] hover:border-[#0F2033] hover:bg-[#FBF7F0] hover:text-[#0F2033] hover:shadow-[0_2px_0_#0F2033]"
                 )}
               >
                 <Settings className="h-4 w-4 shrink-0" />
@@ -248,32 +330,115 @@ export function AppShell({
             </div>
           </aside>
 
-          {/* Mobile Sticky Top Utility Bar (< lg) with Global Bell */}
-          <header className="sticky top-0 z-20 flex items-center justify-between border-b-2 border-[#0F2033]/15 bg-[#FBF7F0]/90 px-4 py-3 backdrop-blur-sm lg:hidden">
-            <Link href="/home" className="inline-flex items-center">
-              <KindyBrandMark size="sm" />
-            </Link>
+          {/* Mobile Sticky Colored Navbar Card (< lg) across ALL app pages */}
+          <header className="sticky top-0 z-20 rounded-b-[26px] border-x-2 border-b-2 border-[#0F2033] bg-[#006BA0] px-4 pt-3 pb-3.5 text-[#F8FAFC] shadow-[0_5px_0_#0F2033] lg:hidden">
+            <div className="flex items-center justify-between gap-2.5">
+              {/* Left: User Avatar + Profile / Brand Link */}
+              {userSummary ? (
+                <Link
+                  href="/settings"
+                  className="flex min-w-0 items-center gap-2.5 hover:opacity-90"
+                >
+                  {userSummary.avatarUrl ? (
+                    <Image
+                      src={userSummary.avatarUrl}
+                      alt={userSummary.fullName}
+                      width={40}
+                      height={40}
+                      className="h-10 w-10 shrink-0 rounded-full border-2 border-[#0F2033] object-cover shadow-[0_2px_0_#0F2033]"
+                    />
+                  ) : (
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FEE88C] font-[family-name:var(--font-titan)] text-base text-[#0F2033] shadow-[0_2px_0_#0F2033]">
+                      {initialLetter}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-[family-name:var(--font-fredoka)] text-sm font-bold leading-tight text-[#F8FAFC]">
+                      @{userSummary.username}
+                    </p>
+                    <p className="text-[10px] font-bold text-[#C6E8F8]">
+                      Edit Profil · Kindy
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <Link href="/home" className="inline-flex items-center">
+                  <KindyBrandMark size="sm" />
+                </Link>
+              )}
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => void handleToggleNotifications()}
-                aria-label="Buka notifikasi"
-                className="bento-interactive relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
-              >
-                <Bell className="h-4 w-4" />
-                {unreadCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#0F2033] bg-[#FEE88C]" />
+              {/* Right: Streak + Notification Bell + Settings */}
+              <div className="flex shrink-0 items-center gap-2">
+                {userSummary && (
+                  <Link
+                    href="/pet"
+                    aria-label={`Streak ${userSummary.currentStreak} hari`}
+                    className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-2.5 py-1 font-mono text-xs font-extrabold tabular-nums text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                  >
+                    <Flame className="h-3.5 w-3.5 text-[#D97706]" />
+                    <span>{userSummary.currentStreak}</span>
+                  </Link>
                 )}
-              </button>
-              <Link
-                href="/settings"
-                aria-label="Account Settings"
-                className="bento-interactive inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
-              >
-                <Settings className="h-4 w-4" />
-              </Link>
+
+                <button
+                  type="button"
+                  onClick={() => void handleToggleNotifications()}
+                  aria-label="Buka notifikasi"
+                  className="bento-interactive relative inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                >
+                  <Bell className="h-4 w-4" />
+                  {unreadCount > 0 && (
+                    <span className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full border border-[#0F2033] bg-[#FEE88C]" />
+                  )}
+                </button>
+
+                <Link
+                  href="/settings"
+                  aria-label="Account Settings"
+                  className="bento-interactive inline-flex h-9 w-9 items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+              </div>
             </div>
+
+            {/* Embedded Compact Level + XP Strip (collapses smoothly while scrolling, returns when stopped) */}
+            {userSummary && (
+              <motion.div
+                initial={false}
+                animate={
+                  showMobileProgress
+                    ? { height: "auto", opacity: 1 }
+                    : { height: 0, opacity: 0 }
+                }
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0 }
+                    : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                }
+                className="overflow-hidden"
+              >
+                <div className="mt-2.5 border-t border-[#C6E8F8]/25 pt-2">
+                  <div className="flex items-center justify-between text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 text-[#F8FAFC]">
+                      <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2 py-0.5 font-mono text-[10px] font-extrabold text-[#0F2033]">
+                        Lv {userSummary.petLevel}
+                      </span>
+                      <span className="text-[#C6E8F8]">Progres Harian</span>
+                    </span>
+                    <span className="font-mono text-[10px] font-extrabold tabular-nums text-[#F8FAFC]">
+                      {userSummary.petXp} / {xpNeeded} XP
+                    </span>
+                  </div>
+                  <div className="mt-1.5 h-2.5 w-full overflow-hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-0.5">
+                    <div
+                      style={{ width: `${Math.max(6, xpPct)}%` }}
+                      className="h-full rounded-full bg-[#FEE88C] transition-all duration-300"
+                    />
+                  </div>
+                </div>
+              </motion.div>
+            )}
           </header>
 
           {/* Global Notification Panel (Desktop sidebar anchor or Mobile top-right) */}
@@ -292,7 +457,7 @@ export function AppShell({
                   transition={{ duration: 0.16 }}
                   role="dialog"
                   aria-label="Pusat Notifikasi Kindy"
-                  className="fixed right-4 top-16 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_6px_0_#0F2033] lg:left-[264px] lg:right-auto lg:top-5"
+                  className="fixed right-4 top-16 z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_6px_0_#0F2033] lg:right-8 lg:top-20"
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
@@ -307,14 +472,14 @@ export function AppShell({
                       type="button"
                       onClick={() => setNotifOpen(false)}
                       aria-label="Tutup notifikasi"
-                      className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
+                      className="bento-interactive inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
                   </div>
 
                   {notifs.length === 0 ? (
-                    <div className="rounded-2xl border-[1.5px] border-dashed border-[#0F2033]/25 bg-[#FBF7F0] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
+                    <div className="rounded-2xl border-2 border-dashed border-[#0F2033]/35 bg-[#FBF7F0] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
                       Belum ada notifikasi baru. Semuanya aman terkendali.
                     </div>
                   ) : (
@@ -363,14 +528,20 @@ export function AppShell({
             </main>
           </div>
 
-          {/* Mobile Floating Pill Dock (< lg) */}
+          {/* Mobile Floating 5-Slot Dock with Raised Center Mascot Emblems (< lg) */}
           <nav
             data-tour="main-nav"
             aria-label="Navigasi bawah mobile"
-            className="fixed inset-x-3 bottom-4 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden"
+            className="fixed inset-x-3 bottom-3.5 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden"
           >
-            <div className="grid grid-cols-5 items-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-2 py-1.5 shadow-[0_5px_0_#0F2033]">
-              {MOBILE_PRIMARY.map((item) => {
+            <div className="grid grid-cols-5 items-end rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-2 pt-1.5 pb-1.5 shadow-[0_5px_0_#0F2033]">
+              {/* Slot 1: Home */}
+              {(
+                [
+                  { href: "/home", label: "Home", icon: Home },
+                  { href: "/task", label: "Task", icon: SquareCheck },
+                ] as const
+              ).map((item) => {
                 const Icon = item.icon;
                 const active = pathname.startsWith(item.href);
                 return (
@@ -403,6 +574,62 @@ export function AppShell({
                 );
               })}
 
+              {/* Slot 3 (Center): Raised Circular Pet Medallion */}
+              <Link
+                href="/pet"
+                aria-label="Buka Lemari Kindy"
+                className="flex flex-col items-center justify-end gap-0.5"
+              >
+                <span
+                  className={cn(
+                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform active:translate-y-0.5",
+                    pathname.startsWith("/pet")
+                      ? "bg-[#FEE88C]"
+                      : "bg-[#AEE2FA]"
+                  )}
+                >
+                  <MoodPeekMonster outlined size={42} className="-mb-2" />
+                </span>
+                <span
+                  className={cn(
+                    "text-[10px] leading-tight",
+                    pathname.startsWith("/pet")
+                      ? "font-extrabold text-[#0F2033]"
+                      : "font-semibold text-[#3C5269]"
+                  )}
+                >
+                  Kindy
+                </span>
+              </Link>
+
+              {/* Slot 4: Focus */}
+              <Link
+                href="/focus"
+                className="flex flex-col items-center justify-center gap-0.5 py-0.5"
+              >
+                <span
+                  className={cn(
+                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-all",
+                    pathname.startsWith("/focus")
+                      ? "border-[1.5px] border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
+                      : "text-[#3C5269]"
+                  )}
+                >
+                  <Timer className="h-4 w-4" />
+                </span>
+                <span
+                  className={cn(
+                    "text-[10px] leading-tight",
+                    pathname.startsWith("/focus")
+                      ? "font-extrabold text-[#0F2033]"
+                      : "font-semibold text-[#3C5269]"
+                  )}
+                >
+                  Focus
+                </span>
+              </Link>
+
+              {/* Slot 5: Menu Sheet */}
               <button
                 type="button"
                 onClick={() => setMenuOpen(true)}
@@ -500,7 +727,7 @@ export function AppShell({
                     })}
                   </div>
 
-                  <div className="mt-4 border-t-2 border-[#0F2033]/15 pt-3">
+                  <div className="mt-4 border-t-2 border-[#0F2033] pt-3">
                     <Link
                       href="/settings"
                       onClick={() => setMenuOpen(false)}
@@ -520,7 +747,8 @@ export function AppShell({
 
           <FocusFloatingPill />
         </div>
-      </FocusPipProvider>
-    </FocusTimerProvider>
+        </FocusPipProvider>
+      </FocusTimerProvider>
+    </AppNotificationContext.Provider>
   );
 }

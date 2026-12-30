@@ -107,7 +107,7 @@ export function LoginForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
         </div>
 
@@ -127,7 +127,7 @@ export function LoginForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Masukkan password"
-              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 pr-11 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+              className="kindy-input min-h-[46px] w-full px-4 py-3 pr-11 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
             <button
               type="button"

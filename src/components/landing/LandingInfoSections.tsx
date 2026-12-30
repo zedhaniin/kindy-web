@@ -183,7 +183,9 @@ export function LandingClosingAndFaq({
 }) {
   const moodMeta = MOOD_MAP[sharedMood];
   const shouldReduceMotion = useReducedMotion();
-  const [selectedKey, setSelectedKey] = useState<string>(FAQ_ITEMS[0].key);
+  const [selectedKey, setSelectedKey] = useState<string | null>(
+    FAQ_ITEMS[0].key
+  );
   const [mobileOpenKey, setMobileOpenKey] = useState<string | null>(
     FAQ_ITEMS[0].key
   );
@@ -218,8 +220,9 @@ export function LandingClosingAndFaq({
     }).catch(() => { });
   }
 
-  const activeFaq =
-    FAQ_ITEMS.find((item) => item.key === selectedKey) ?? FAQ_ITEMS[0];
+  const activeFaq = selectedKey
+    ? FAQ_ITEMS.find((item) => item.key === selectedKey) ?? null
+    : null;
 
   return (
     <>
@@ -329,16 +332,20 @@ export function LandingClosingAndFaq({
                 className="space-y-2 md:col-span-5"
               >
                 {FAQ_ITEMS.map((item) => {
-                  const active = item.key === activeFaq.key;
+                  const active = activeFaq?.key === item.key;
                   return (
                     <button
                       key={item.key}
                       type="button"
                       role="tab"
                       aria-selected={active}
-                      onClick={() => setSelectedKey(item.key)}
+                      onClick={() =>
+                        setSelectedKey((curr) =>
+                          curr === item.key ? null : item.key
+                        )
+                      }
                       className={cn(
-                        "group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left text-sm font-bold transition-colors",
+                        "group flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] px-4 py-3 text-left text-sm font-bold transition-all",
                         active
                           ? "border-[#0F2033] bg-[#C6E8F8] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
                           : "border-[#0F2033]/20 bg-[#F8FAFC] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
@@ -348,9 +355,9 @@ export function LandingClosingAndFaq({
                       <ArrowRight
                         aria-hidden="true"
                         className={cn(
-                          "h-4 w-4 shrink-0 transition-transform",
+                          "h-4 w-4 shrink-0 transition-transform duration-200",
                           active
-                            ? "translate-x-0 opacity-100"
+                            ? "translate-x-0 rotate-90 opacity-100"
                             : "-translate-x-1 opacity-40 group-hover:translate-x-0 group-hover:opacity-100"
                         )}
                       />
@@ -359,36 +366,72 @@ export function LandingClosingAndFaq({
                 })}
               </div>
 
-              <div className="rounded-3xl border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_5px_0_#0F2033] sm:p-7 md:col-span-7">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={activeFaq.key}
-                    initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={shouldReduceMotion ? undefined : { opacity: 0, y: -4 }}
-                    transition={{ duration: 0.16 }}
-                  >
-                    <span className="inline-flex rounded-full border border-[#0F2033] bg-[#FEE88C] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
-                      {activeFaq.category} · {activeFaq.updatedLabel}
-                    </span>
-                    <h4 className="mt-3 text-lg font-bold leading-snug text-[#0F2033] sm:text-xl">
-                      {activeFaq.q}
-                    </h4>
+              <motion.div
+                layout={!shouldReduceMotion}
+                transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                className="overflow-hidden rounded-3xl border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_5px_0_#0F2033] sm:p-7 md:col-span-7"
+              >
+                <AnimatePresence mode="wait" initial={false}>
+                  {activeFaq ? (
+                    <motion.div
+                      key={activeFaq.key}
+                      initial={
+                        shouldReduceMotion
+                          ? false
+                          : { opacity: 0, y: 10, scale: 0.985 }
+                      }
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={
+                        shouldReduceMotion
+                          ? undefined
+                          : { opacity: 0, y: -8, scale: 0.985 }
+                      }
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0 }
+                          : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+                      }
+                    >
+                      <span className="inline-flex rounded-full border border-[#0F2033] bg-[#FEE88C] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
+                        {activeFaq.category} · {activeFaq.updatedLabel}
+                      </span>
+                      <h4 className="mt-3 text-lg font-bold leading-snug text-[#0F2033] sm:text-xl">
+                        {activeFaq.q}
+                      </h4>
 
-                    <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-[#3C5269] sm:text-[15px]">
-                      {activeFaq.paragraphs.map((p, idx) => (
-                        <p key={idx}>{p}</p>
-                      ))}
-                    </div>
+                      <div className="mt-4 space-y-3.5 text-sm leading-relaxed text-[#3C5269] sm:text-[15px]">
+                        {activeFaq.paragraphs.map((p, idx) => (
+                          <p key={idx}>{p}</p>
+                        ))}
+                      </div>
 
-                    <FaqHelpfulBar
-                      item={activeFaq}
-                      voted={votes[activeFaq.key]}
-                      onVote={handleVote}
-                    />
-                  </motion.div>
+                      <FaqHelpfulBar
+                        item={activeFaq}
+                        voted={votes[activeFaq.key]}
+                        onVote={handleVote}
+                      />
+                    </motion.div>
+                  ) : (
+                    <motion.div
+                      key="faq-collapsed"
+                      initial={shouldReduceMotion ? false : { opacity: 0, y: 6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={shouldReduceMotion ? undefined : { opacity: 0, y: -6 }}
+                      transition={
+                        shouldReduceMotion ? { duration: 0 } : { duration: 0.18 }
+                      }
+                      className="py-10 text-center"
+                    >
+                      <p className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+                        Pertanyaan ditutup dulu
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[#3C5269]">
+                        Klik salah satu pertanyaan di kiri buat lihat jawabannya.
+                      </p>
+                    </motion.div>
+                  )}
                 </AnimatePresence>
-              </div>
+              </motion.div>
             </div>
 
             {/* Mobile Accordion */}
@@ -398,7 +441,10 @@ export function LandingClosingAndFaq({
                 return (
                   <div
                     key={item.key}
-                    className="overflow-hidden rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC]"
+                    className={cn(
+                      "overflow-hidden rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] transition-shadow duration-200",
+                      isOpen && "shadow-[0_4px_0_#0F2033]"
+                    )}
                   >
                     <button
                       type="button"
@@ -408,7 +454,10 @@ export function LandingClosingAndFaq({
                           curr === item.key ? null : item.key
                         )
                       }
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left"
+                      className={cn(
+                        "flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors",
+                        isOpen ? "bg-[#C6E8F8]/65" : "hover:bg-[#FBF7F0]"
+                      )}
                     >
                       <span className="text-xs font-bold leading-snug text-[#0F2033] sm:text-sm">
                         {item.q}
@@ -421,23 +470,46 @@ export function LandingClosingAndFaq({
                         )}
                       />
                     </button>
-                    {isOpen && (
-                      <div className="border-t border-[#0F2033]/15 px-4 pt-3 pb-4">
-                        <span className="inline-flex rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F2033]">
-                          {item.category} · {item.updatedLabel}
-                        </span>
-                        <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#3C5269]">
-                          {item.paragraphs.map((p, idx) => (
-                            <p key={idx}>{p}</p>
-                          ))}
-                        </div>
-                        <FaqHelpfulBar
-                          item={item}
-                          voted={votes[item.key]}
-                          onVote={handleVote}
-                        />
-                      </div>
-                    )}
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={
+                            shouldReduceMotion
+                              ? false
+                              : { height: 0, opacity: 0 }
+                          }
+                          animate={{ height: "auto", opacity: 1 }}
+                          exit={
+                            shouldReduceMotion
+                              ? undefined
+                              : { height: 0, opacity: 0 }
+                          }
+                          transition={
+                            shouldReduceMotion
+                              ? { duration: 0 }
+                              : { duration: 0.25, ease: [0.22, 1, 0.36, 1] }
+                          }
+                          className="overflow-hidden"
+                        >
+                          <div className="border-t border-[#0F2033]/15 px-4 pt-3 pb-4">
+                            <span className="inline-flex rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#0F2033]">
+                              {item.category} · {item.updatedLabel}
+                            </span>
+                            <div className="mt-3 space-y-2.5 text-sm leading-relaxed text-[#3C5269]">
+                              {item.paragraphs.map((p, idx) => (
+                                <p key={idx}>{p}</p>
+                              ))}
+                            </div>
+                            <FaqHelpfulBar
+                              item={item}
+                              voted={votes[item.key]}
+                              onVote={handleVote}
+                            />
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
                   </div>
                 );
               })}
@@ -500,7 +572,7 @@ export function LandingClosingAndFaq({
           >
             <Link
               href={isLoggedIn ? "/home" : "/register"}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-[#0F2033] bg-[#0F2033] px-6 py-3 text-sm font-bold text-[#FEE88C] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+              className="kindy-pill-btn inline-flex items-center gap-2 bg-[#0F2033] px-6 py-3 text-sm font-bold text-[#FEE88C]"
             >
               <span>
                 {isLoggedIn ? "Lanjutkan ke Home" : "Mulai Gratis Sekarang"}
@@ -510,7 +582,7 @@ export function LandingClosingAndFaq({
             {!isLoggedIn && (
               <Link
                 href="/login"
-                className="inline-flex items-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-6 py-3 text-sm font-bold text-[#0F2033] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                className="kindy-pill-btn inline-flex items-center bg-[#F8FAFC] px-6 py-3 text-sm font-bold text-[#0F2033]"
               >
                 Masuk Akun
               </Link>

@@ -61,7 +61,7 @@ export function ActivityRingsCard({
         "flex items-center gap-4",
         compact
           ? "flex-row rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-3"
-          : "bento-card flex-col rounded-[28px] p-5 sm:flex-row sm:gap-6",
+          : "flex-col rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033] sm:flex-row sm:gap-6",
         className
       )}
     >
@@ -154,10 +154,8 @@ export function ActivityRingsCard({
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
           <span
             className={cn(
-              "font-mono font-bold tabular-nums leading-none",
-              compact
-                ? "text-sm text-[#0F2033]"
-                : "text-xl text-text-primary"
+              "font-mono font-extrabold tabular-nums leading-none text-[#0F2033]",
+              compact ? "text-sm" : "text-xl"
             )}
           >
             {activeItem && hoveredId
@@ -169,7 +167,7 @@ export function ActivityRingsCard({
               : `${overallPct}%`}
           </span>
           {!compact && (
-            <span className="mt-1 max-w-[68px] truncate text-[10px] font-semibold text-text-secondary">
+            <span className="mt-1 max-w-[68px] truncate text-[10px] font-bold text-[#3C5269]">
               {activeItem && hoveredId ? activeItem.label : "Rata-rata"}
             </span>
           )}
@@ -177,11 +175,13 @@ export function ActivityRingsCard({
       </div>
 
       {/* Ring Legend & Metrics */}
-      <div className="min-w-0 flex-1 space-y-2">
+      <div className="min-w-0 flex-1 space-y-2.5">
         {!compact && (
           <div className="mb-1">
-            <h2 className="text-base font-bold text-text-primary">{title}</h2>
-            <p className="text-xs text-text-secondary">{subtitle}</p>
+            <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+              {title}
+            </h2>
+            <p className="text-xs font-medium text-[#3C5269]">{subtitle}</p>
           </div>
         )}
 
@@ -201,21 +201,18 @@ export function ActivityRingsCard({
                 onFocus={() => setHoveredId(ring.id)}
                 onBlur={() => setHoveredId(null)}
                 className={cn(
-                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border text-left transition-colors",
+                  "flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border-[1.5px] border-[#0F2033] text-left text-[#0F2033] transition-colors",
                   compact
-                    ? "border-[#0F2033]/15 bg-[#FBF7F0] px-2.5 py-1.5 text-[11px] text-[#0F2033]"
-                    : "border-[var(--border-soft)] bg-bg-surface px-3 py-2 text-xs text-text-primary",
-                  active &&
-                    (compact
-                      ? "border-[#0F2033] bg-[#FEE88C]"
-                      : "border-[var(--brand-primary)] bg-[var(--brand-pastel)]/35")
+                    ? "bg-[#FBF7F0] px-2.5 py-1.5 text-[11px]"
+                    : "bg-[#FBF7F0] px-3 py-1.5 text-xs",
+                  active && "bg-[#FEE88C] shadow-[0_2px_0_#0F2033]"
                 )}
               >
                 <span className="flex min-w-0 items-center gap-2">
                   <span
                     aria-hidden="true"
                     style={{ backgroundColor: ring.color }}
-                    className="h-2.5 w-2.5 shrink-0 rounded-full"
+                    className="h-2.5 w-2.5 shrink-0 rounded-full border border-[#0F2033]"
                   />
                   <span className="truncate font-bold">{ring.label}</span>
                 </span>

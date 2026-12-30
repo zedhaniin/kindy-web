@@ -17,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import {
   ActivityRingsCard,
   type KindyActivityRingItem,
@@ -211,25 +212,21 @@ export function WellnessWorkspace({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
-            Wellness
-          </h1>
-          <p className="mt-1 text-sm text-[#3C5269]">
-            Rawat kebiasaan dasar harian ({todayLocal}) pelan-pelan aja.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setShowAdd((p) => !p)}
-          className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Habit Kustom</span>
-        </button>
-      </header>
+      <KindyPageHeader
+        eyebrow="kebiasaan baik"
+        title="Wellness"
+        subtitle={`Rawat kebiasaan dasar harian (${todayLocal}) pelan-pelan aja.`}
+        actions={
+          <button
+            type="button"
+            onClick={() => setShowAdd((p) => !p)}
+            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Habit Kustom</span>
+          </button>
+        }
+      />
 
       <AnimatePresence>
         {affirmationToast && (
@@ -288,7 +285,7 @@ export function WellnessWorkspace({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Nama habit (mis. Vitamin)"
-                className="rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium text-[#0F2033] sm:col-span-2"
+                className="kindy-input bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium sm:col-span-2"
               />
               <div className="flex gap-2">
                 <input
@@ -297,7 +294,7 @@ export function WellnessWorkspace({
                   max={30}
                   value={targetValue}
                   onChange={(e) => setTargetValue(Number(e.target.value) || 1)}
-                  className="w-16 rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-2.5 py-2 text-center font-mono text-xs font-bold text-[#0F2033]"
+                  className="kindy-input w-16 bg-[#FBF7F0] px-2.5 py-2 text-center font-mono text-xs font-bold"
                 />
                 <input
                   type="text"
@@ -305,14 +302,14 @@ export function WellnessWorkspace({
                   value={unit}
                   onChange={(e) => setUnit(e.target.value)}
                   placeholder="satuan"
-                  className="min-w-0 flex-1 rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 text-xs font-medium text-[#0F2033]"
+                  className="kindy-input min-w-0 flex-1 bg-[#FBF7F0] px-3 py-2 text-xs font-medium"
                 />
               </div>
               <input
                 type="time"
                 value={reminderTime}
                 onChange={(e) => setReminderTime(e.target.value)}
-                className="rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
+                className="kindy-input bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold"
               />
             </div>
             <div className="flex justify-end">
@@ -399,7 +396,7 @@ export function WellnessWorkspace({
                   <span>+1 Gelas</span>
                 </button>
 
-                <label className="inline-flex items-center gap-2 rounded-full border border-[#0F2033]/25 bg-[#F8FAFC]/85 px-3 py-1 text-[11px] font-semibold text-[#0F2033]">
+                <label className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-bold text-[#0F2033]">
                   <Bell className="h-3 w-3 text-[#006BA0]" />
                   <span>Pengingat:</span>
                   <input
@@ -426,7 +423,7 @@ export function WellnessWorkspace({
             <div
               key={h.id}
               style={{ backgroundColor: h.completed ? tintBg : "#F8FAFC" }}
-              className="flex flex-col justify-between gap-4 rounded-[26px] border-2 border-[#0F2033] p-5 shadow-[0_5px_0_#0F2033] transition-colors"
+              className="flex flex-col justify-between gap-4 rounded-[28px] border-2 border-[#0F2033] p-5 shadow-[0_5px_0_#0F2033] transition-colors"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
@@ -458,9 +455,9 @@ export function WellnessWorkspace({
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0F2033]/10 pt-3">
-                <label className="inline-flex items-center gap-1.5 rounded-full border border-[#0F2033]/20 bg-[#FBF7F0] px-2.5 py-1 text-[11px] font-semibold text-[#3C5269]">
-                  <Bell className="h-3 w-3" />
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#0F2033]/20 pt-3">
+                <label className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0] px-3 py-1 text-[11px] font-bold text-[#0F2033]">
+                  <Bell className="h-3 w-3 text-[#006BA0]" />
                   <input
                     type="time"
                     value={h.reminderTime?.slice(0, 5) ?? ""}

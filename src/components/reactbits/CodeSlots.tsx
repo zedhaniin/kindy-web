@@ -120,12 +120,12 @@ export function CodeSlots({
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
             className={cn(
-              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all focus:outline-none focus:ring-2 focus:ring-[#006BA0]",
+              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all duration-150 focus:outline-none focus:-translate-y-0.5 focus:border-[#006BA0] focus:shadow-[0_3px_0_#006BA0]",
               hasError
                 ? "border-[#0F2033] bg-[#F6C6C6] text-[#942929] shadow-[0_3px_0_#0F2033]"
                 : digit
-                  ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_4px_0_#0F2033]"
-                  : "border-[#0F2033] bg-[#F8FAFC] text-[#0F2033] shadow-[0_3px_0_#0F2033] hover:border-[#006BA0]"
+                  ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
+                  : "border-[#0F2033] bg-[#F8FAFC] text-[#0F2033] shadow-none hover:border-[#006BA0]"
             )}
           />
         </motion.div>

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import crypto from "node:crypto";
 import { and, eq, gt } from "drizzle-orm";
 import { cookies } from "next/headers";
-import { db } from "@/db";
+import { db, withDbRetry } from "@/db";
 import { sessions, users } from "@/db/schema";
 
 export const SESSION_COOKIE_NAME = "kindy_session";
@@ -73,19 +73,21 @@ export async function getSession(): Promise<{
   if (!rawToken) return null;
 
   const tokenHash = hashSessionToken(rawToken);
-  const [row] = await db
-    .select({
-      sessionId: sessions.id,
-      userId: sessions.userId,
-    })
-    .from(sessions)
-    .where(
-      and(
-        eq(sessions.tokenHash, tokenHash),
-        gt(sessions.expiresAt, new Date())
+  const [row] = await withDbRetry(() =>
+    db
+      .select({
+        sessionId: sessions.id,
+        userId: sessions.userId,
+      })
+      .from(sessions)
+      .where(
+        and(
+          eq(sessions.tokenHash, tokenHash),
+          gt(sessions.expiresAt, new Date())
+        )
       )
-    )
-    .limit(1);
+      .limit(1)
+  );
 
   return row ?? null;
 }
@@ -94,32 +96,36 @@ export async function getCurrentUser() {
   const session = await getSession();
   if (!session) return null;
 
-  const [user] = await db
-    .select({
-      id: users.id,
-      username: users.username,
-      fullName: users.fullName,
-      email: users.email,
-      avatarUrl: users.avatarUrl,
-      timezone: users.timezone,
-      theme: users.theme,
-      activePetId: users.activePetId,
-      petNickname: users.petNickname,
-      hasSeenIntro: users.hasSeenIntro,
-      hasSeenTour: users.hasSeenTour,
-      dailyWaterTarget: users.dailyWaterTarget,
-      hideNotesPreview: users.hideNotesPreview,
-      hideWalletAmounts: users.hideWalletAmounts,
-      currentStreak: users.currentStreak,
-      longestStreak: users.longestStreak,
-      streakFreezeRemaining: users.streakFreezeRemaining,
-      streakFreezeResetWeek: users.streakFreezeResetWeek,
-      lastActiveLocalDate: users.lastActiveLocalDate,
-      createdAt: users.createdAt,
-    })
-    .from(users)
-    .where(eq(users.id, session.userId))
-    .limit(1);
+  const [user] = await withDbRetry(() =>
+    db
+      .select({
+        id: users.id,
+        username: users.username,
+        fullName: users.fullName,
+        email: users.email,
+        avatarUrl: users.avatarUrl,
+        timezone: users.timezone,
+        theme: users.theme,
+        activePetId: users.activePetId,
+        petNickname: users.petNickname,
+        hasSeenIntro: users.hasSeenIntro,
+        hasSeenTour: users.hasSeenTour,
+        dailyWaterTarget: users.dailyWaterTarget,
+        hideNotesPreview: users.hideNotesPreview,
+        hideWalletAmounts: users.hideWalletAmounts,
+        currentStreak: users.currentStreak,
+        longestStreak: users.longestStreak,
+        streakFreezeRemaining: users.streakFreezeRemaining,
+        streakFreezeResetWeek: users.streakFreezeResetWeek,
+        petLevel: users.petLevel,
+        petXp: users.petXp,
+        lastActiveLocalDate: users.lastActiveLocalDate,
+        createdAt: users.createdAt,
+      })
+      .from(users)
+      .where(eq(users.id, session.userId))
+      .limit(1)
+  );
 
   return user ?? null;
 }

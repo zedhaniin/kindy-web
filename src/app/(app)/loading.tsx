@@ -1,5 +1,5 @@
-import { KindyPreloader } from "@/components/brand/KindyPreloader";
+import { AppWorkspaceSkeleton } from "@/components/ui/KindySkeleton";
 
 export default function AppLoading() {
-  return <KindyPreloader label="Memanggil sahabat Kindy-mu..." />;
+  return <AppWorkspaceSkeleton />;
 }

@@ -122,10 +122,10 @@ export function MoodCheckInView({
     <div
       style={{ backgroundColor: moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar }}
       className={cn(
-        "relative flex flex-col justify-between overflow-hidden border-2 border-[#0F2033] text-[#0F2033] shadow-[0_6px_0_#0F2033]",
+        "relative flex flex-col justify-between overflow-hidden rounded-[36px] border-2 border-[#0F2033] text-[#0F2033] shadow-[0_6px_0_#0F2033]",
         isModal
-          ? "max-h-[92vh] w-full max-w-xl overflow-y-auto rounded-[32px]"
-          : "min-h-[calc(100vh-7rem)] w-full rounded-[32px]"
+          ? "max-h-[92vh] w-full max-w-xl overflow-y-auto"
+          : "min-h-[calc(100vh-7rem)] w-full"
       )}
     >
       {/* Layered Smooth Circular Ripple Background */}
@@ -152,11 +152,14 @@ export function MoodCheckInView({
       {/* Top Header + Cancel */}
       <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033] shadow-[0_2px_0_#0F2033]">
             CHECK-IN HARIAN · +15 XP
           </span>
-          <h1 className="mt-2 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-tight tracking-tight text-[#0F2033] sm:text-3xl">
-            Lagi ngerasa gimana sekarang?
+          <p className="mt-2 font-[family-name:var(--font-hand)] text-lg font-bold leading-none text-[#006BA0] sm:text-xl">
+            cek perasaanmu bentar
+          </p>
+          <h1 className="mt-0.5 font-[family-name:var(--font-titan)] text-2xl uppercase leading-[1.06] tracking-tight text-[#0F2033] sm:text-3xl">
+            Lagi Ngerasa Gimana?
           </h1>
         </div>
         {onCancel && (
@@ -333,10 +336,10 @@ export function MoodCheckInView({
                   aria-pressed={active}
                   onClick={() => toggleTag(tag)}
                   className={cn(
-                    "cursor-pointer rounded-full border-[1.5px] px-2.5 py-1 text-[11px] font-bold transition-colors",
+                    "cursor-pointer rounded-full border-[1.5px] px-3 py-1 text-[11px] font-bold transition-colors",
                     active
                       ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_2px_0_#0F2033]"
-                      : "border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269] hover:border-[#0F2033]"
+                      : "border-[#0F2033]/55 bg-[#FBF7F0] text-[#0F2033] hover:border-[#0F2033] hover:bg-[#E4ECF4]"
                   )}
                 >
                   {tag}
@@ -351,7 +354,7 @@ export function MoodCheckInView({
             value={noteShort}
             onChange={(e) => setNoteShort(e.target.value)}
             placeholder="Ada catatan singkat hari ini? (opsional)"
-            className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium text-[#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none sm:text-sm"
+            className="kindy-input w-full bg-[#FBF7F0] px-3.5 py-2 text-xs font-medium placeholder:text-[#3C5269]/65 sm:text-sm"
           />
         </div>
 

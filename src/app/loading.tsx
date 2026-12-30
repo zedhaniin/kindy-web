@@ -1,5 +1,5 @@
-import { KindyPreloader } from "@/components/brand/KindyPreloader";
+import { RootPageSkeleton } from "@/components/ui/KindySkeleton";
 
 export default function RootLoading() {
-  return <KindyPreloader />;
+  return <RootPageSkeleton />;
 }

@@ -77,14 +77,14 @@ export function LandingNavbar({
             <a
               href="#faq"
               tabIndex={isCollapsed ? -1 : 0}
-              className="rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+              className="kindy-pill-btn bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] sm:px-4 sm:text-xs"
             >
               FAQ
             </a>
             <a
               href="#cerita"
               tabIndex={isCollapsed ? -1 : 0}
-              className="hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:inline-flex sm:px-4"
+              className="kindy-pill-btn hidden bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F2033] sm:inline-flex sm:px-4"
             >
               TENTANG
             </a>
@@ -140,7 +140,7 @@ export function LandingNavbar({
               <Link
                 href="/home"
                 tabIndex={isCollapsed ? -1 : 0}
-                className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+                className="kindy-pill-btn whitespace-nowrap bg-[#FEE88C] px-3.5 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] sm:px-4 sm:text-xs"
               >
                 BUKA HOME
               </Link>
@@ -149,14 +149,14 @@ export function LandingNavbar({
                 <Link
                   href="/login"
                   tabIndex={isCollapsed ? -1 : 0}
-                  className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+                  className="kindy-pill-btn whitespace-nowrap bg-[#F8FAFC] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] sm:px-4 sm:text-xs"
                 >
                   MASUK
                 </Link>
                 <Link
                   href="/register"
                   tabIndex={isCollapsed ? -1 : 0}
-                  className="whitespace-nowrap rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] transition-transform hover:-translate-y-0.5 active:scale-[0.97] sm:px-4 sm:text-xs"
+                  className="kindy-pill-btn whitespace-nowrap bg-[#FEE88C] px-3 py-1.5 text-[11px] font-bold tracking-wide text-[#0F2033] sm:px-4 sm:text-xs"
                 >
                   GABUNG
                 </Link>

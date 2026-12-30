@@ -1,6 +1,7 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
+  calendarEvents,
   focusSessions,
   moodLogs,
   notifications,
@@ -64,6 +65,7 @@ export async function getHomeData(userId: string) {
   const [
     recentMoods,
     todayTasks,
+    upcomingEventRows,
     focusRows,
     walletRows,
     notifRows,
@@ -90,6 +92,24 @@ export async function getHomeData(userId: string) {
       .from(tasks)
       .where(and(eq(tasks.userId, userId), eq(tasks.status, "todo")))
       .orderBy(tasks.dueDate, desc(tasks.createdAt))
+      .limit(3),
+    db
+      .select({
+        id: calendarEvents.id,
+        title: calendarEvents.title,
+        localDate: calendarEvents.localDate,
+        startAt: calendarEvents.startAt,
+        endAt: calendarEvents.endAt,
+        isAllDay: calendarEvents.isAllDay,
+      })
+      .from(calendarEvents)
+      .where(
+        and(
+          eq(calendarEvents.userId, userId),
+          gte(calendarEvents.localDate, todayLocal)
+        )
+      )
+      .orderBy(calendarEvents.localDate, calendarEvents.startAt)
       .limit(3),
     db
       .select({
@@ -243,6 +263,14 @@ export async function getHomeData(userId: string) {
     waterTodayCount,
     waterTarget,
     todayTasks,
+    upcomingEvents: upcomingEventRows.map((ev) => ({
+      id: ev.id,
+      title: ev.title,
+      localDate: ev.localDate,
+      startTime: ev.startAt.toISOString().slice(11, 16),
+      endTime: ev.endAt.toISOString().slice(11, 16),
+      isAllDay: ev.isAllDay,
+    })),
     walletSummary: {
       totalBalanceIdr,
       monthIncomeIdr,

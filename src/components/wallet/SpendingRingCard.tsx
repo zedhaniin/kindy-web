@@ -309,14 +309,32 @@ export function SpendingRingCard({
     <div
       className={cn(
         "flex flex-col gap-3",
-        compact ? "" : "bento-card rounded-3xl p-5",
+        compact
+          ? ""
+          : darkCard
+            ? "rounded-[28px] border-2 border-[#0F2033] bg-[#0F2033] p-5 text-[#F8FAFC] shadow-[0_6px_0_#006BA0]"
+            : "rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]",
         className
       )}
     >
       {!compact && (
         <div>
-          <h2 className="text-base font-bold text-text-primary">{title}</h2>
-          <p className="text-xs text-text-secondary">{subtitle}</p>
+          <h2
+            className={cn(
+              "font-[family-name:var(--font-fredoka)] text-base font-bold",
+              darkCard ? "text-[#F8FAFC]" : "text-[#0F2033]"
+            )}
+          >
+            {title}
+          </h2>
+          <p
+            className={cn(
+              "text-xs",
+              darkCard ? "text-[#C6E8F8]/85" : "text-[#3C5269]"
+            )}
+          >
+            {subtitle}
+          </p>
         </div>
       )}
 
@@ -436,14 +454,14 @@ export function SpendingRingCard({
                   onClick={() => turnTo(idx)}
                   aria-pressed={active}
                   className={cn(
-                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-left text-[11px] transition-colors",
+                    "flex w-full cursor-pointer items-center justify-between gap-2 rounded-full border-[1.5px] px-3 py-1.5 text-left text-[11px] transition-colors",
                     darkCard
                       ? active
-                        ? "border-[#FEE88C] bg-[#1D354D] text-[#F8FAFC]"
-                        : "border-transparent bg-[#17293B]/65 text-[#C6E8F8] hover:bg-[#17293B]"
+                        ? "border-[#FEE88C] bg-[#17293B] text-[#F8FAFC]"
+                        : "border-[#6E97B8]/35 bg-[#17293B]/65 text-[#C6E8F8] hover:border-[#6E97B8] hover:bg-[#17293B]"
                       : active
-                        ? "border-[var(--brand-primary)] bg-[var(--brand-pastel)]/45 text-text-primary"
-                        : "border-transparent bg-bg-base/70 text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
+                        ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
+                        : "border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">

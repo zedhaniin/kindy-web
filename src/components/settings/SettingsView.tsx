@@ -17,6 +17,7 @@ import {
   Unlink,
   X,
 } from "lucide-react";
+import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import type { ThemePreference } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -337,18 +338,15 @@ export function SettingsView({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
-          Account Settings
-        </h1>
-        <p className="mt-1 text-sm text-[#3C5269]">
-          Atur profil, pengingat, Google Calendar, dan privasi akun Kindy kamu.
-        </p>
-      </header>
+      <KindyPageHeader
+        eyebrow="preferensi akun"
+        title="Account Settings"
+        subtitle="Atur profil, maskot, Google Calendar, dan privasi akun Kindy kamu."
+      />
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-2xl border border-[var(--border-soft)] bg-[var(--mood-calm-bg)] px-4 py-3 text-xs font-semibold text-[var(--mood-calm-fg)]">
-          <CheckCircle2 className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2 rounded-[22px] border-2 border-[#0F2033] bg-[#C6E8D6] px-4 py-3 text-xs font-bold text-[#0F2033] shadow-[0_3px_0_#0F2033]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#206B47]" />
           <span>{notice}</span>
         </div>
       )}
@@ -356,16 +354,16 @@ export function SettingsView({
       {error && (
         <div
           role="alert"
-          className="rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-semibold text-[var(--mood-angry-fg)]"
+          className="rounded-[22px] border-2 border-[#0F2033] bg-[#FED6B8] px-4 py-3 text-xs font-bold text-[#942929] shadow-[0_3px_0_#0F2033]"
         >
           {error}
         </div>
       )}
 
-      {/* Profile + Avatar */}
+      {/* Profile + Avatar (Sky Pastel Block) */}
       <form
         onSubmit={handleSaveProfile}
-        className="bento-card space-y-5 rounded-3xl p-6"
+        className="space-y-5 rounded-[28px] border-2 border-[#0F2033] bg-[#AEE2FA] p-6 shadow-[0_6px_0_#0F2033]"
       >
         <div className="flex flex-wrap items-center gap-4">
           {avatarUrl ? (
@@ -374,10 +372,10 @@ export function SettingsView({
               alt={fullName}
               width={68}
               height={68}
-              className="h-17 w-17 rounded-full border border-[var(--border-ui)] object-cover shadow-[var(--shadow-neu-up)]"
+              className="h-17 w-17 rounded-full border-2 border-[#0F2033] object-cover shadow-[0_4px_0_#0F2033]"
             />
           ) : (
-            <div className="flex h-17 w-17 items-center justify-center rounded-full border border-[var(--border-ui)] bg-[var(--brand-pastel)] text-xl font-bold text-text-primary">
+            <div className="flex h-17 w-17 items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FEE88C] font-[family-name:var(--font-titan)] text-2xl text-[#0F2033] shadow-[0_4px_0_#0F2033]">
               {initialLetter}
             </div>
           )}
@@ -394,18 +392,18 @@ export function SettingsView({
               type="button"
               disabled={uploadingAvatar}
               onClick={() => fileInputRef.current?.click()}
-              className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2 text-xs font-semibold text-text-primary"
+              className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
             >
               {uploadingAvatar ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
               ) : (
-                <Camera className="h-3.5 w-3.5" />
+                <Camera className="h-3.5 w-3.5 text-[#006BA0]" />
               )}
               <span>
                 {uploadingAvatar ? "Mengunggah..." : "Ganti Foto Profil"}
               </span>
             </button>
-            <p className="mt-1 text-[11px] text-text-secondary">
+            <p className="mt-1.5 text-[11px] font-medium text-[#0F2033]/80">
               Otomatis dikompres maks. 512×512 (≤ 500 KB) sebelum disimpan.
             </p>
           </div>
@@ -415,7 +413,7 @@ export function SettingsView({
           <div>
             <label
               htmlFor="set-fullname"
-              className="mb-1 block text-xs font-semibold text-text-secondary"
+              className="mb-1 block text-xs font-bold text-[#0F2033]"
             >
               Nama Lengkap
             </label>
@@ -425,14 +423,14 @@ export function SettingsView({
               required
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+              className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
             />
           </div>
 
           <div>
             <label
               htmlFor="set-username"
-              className="mb-1 block text-xs font-semibold text-text-secondary"
+              className="mb-1 block text-xs font-bold text-[#0F2033]"
             >
               Username
             </label>
@@ -442,14 +440,14 @@ export function SettingsView({
               required
               value={username}
               onChange={(e) => setUsername(e.target.value.toLowerCase())}
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 font-mono text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+              className="kindy-input w-full px-4 py-2.5 font-mono text-sm font-bold"
             />
           </div>
 
           <div>
             <label
               htmlFor="set-pet-nick"
-              className="mb-1 block text-xs font-semibold text-text-secondary"
+              className="mb-1 block text-xs font-bold text-[#0F2033]"
             >
               Nama Panggilan Maskot
             </label>
@@ -460,14 +458,14 @@ export function SettingsView({
               maxLength={40}
               value={petNickname}
               onChange={(e) => setPetNickname(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+              className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
             />
           </div>
 
           <div>
             <label
               htmlFor="set-timezone"
-              className="mb-1 block text-xs font-semibold text-text-secondary"
+              className="mb-1 block text-xs font-bold text-[#0F2033]"
             >
               Zona Waktu Harian
             </label>
@@ -475,7 +473,7 @@ export function SettingsView({
               id="set-timezone"
               value={timezone}
               onChange={(e) => setTimezone(e.target.value)}
-              className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-4 py-2.5 text-sm text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+              className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
             >
               {TIMEZONE_OPTIONS.map((tz) => (
                 <option key={tz.value} value={tz.value}>
@@ -490,13 +488,13 @@ export function SettingsView({
         </div>
 
         {/* Privacy Defaults & Water Target */}
-        <div className="space-y-3 border-t border-[var(--border-soft)] pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-3 border-t-2 border-[#0F2033]/20 pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3">
             <div>
-              <p className="text-xs font-semibold text-text-primary">
+              <p className="text-xs font-bold text-[#0F2033]">
                 Target Minum Harian (gelas)
               </p>
-              <p className="text-[11px] text-text-secondary">
+              <p className="text-[11px] font-medium text-[#3C5269]">
                 Default 8 gelas per hari, bebas kamu sesuaikan.
               </p>
             </div>
@@ -510,42 +508,42 @@ export function SettingsView({
                   Math.max(1, Math.min(20, Number(e.target.value) || 8))
                 )
               }
-              className="w-20 rounded-xl border border-[var(--border-ui)] bg-bg-surface px-3 py-1.5 text-center font-mono text-sm font-bold tabular-nums text-text-primary"
+              className="kindy-input w-20 bg-[#FBF7F0] px-3 py-1.5 text-center font-mono text-sm font-extrabold tabular-nums"
             />
           </div>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs">
-            <span className="font-medium text-text-primary">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-xs">
+            <span className="font-bold text-[#0F2033]">
               Sembunyikan cuplikan Notes secara default
             </span>
             <input
               type="checkbox"
               checked={hideNotesPreview}
               onChange={(e) => setHideNotesPreview(e.target.checked)}
-              className="h-4 w-4 accent-[var(--brand-primary)]"
+              className="h-4 w-4 accent-[#006BA0]"
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs">
-            <span className="font-medium text-text-primary">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-xs">
+            <span className="font-bold text-[#0F2033]">
               Sembunyikan nominal Wallet secara default
             </span>
             <input
               type="checkbox"
               checked={hideWalletAmounts}
               onChange={(e) => setHideWalletAmounts(e.target.checked)}
-              className="h-4 w-4 accent-[var(--brand-primary)]"
+              className="h-4 w-4 accent-[#006BA0]"
             />
           </label>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <button
             type="button"
             onClick={() => void handleRepeatTour()}
-            className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-text-primary"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#F8FAFC] px-4 py-2.5 text-xs font-bold text-[#0F2033]"
           >
-            <Compass className="h-4 w-4 text-[var(--brand-primary)]" />
+            <Compass className="h-4 w-4 text-[#006BA0]" />
             <span>Ulangi Tur Aplikasi</span>
           </button>
 
@@ -560,23 +558,25 @@ export function SettingsView({
         </div>
       </form>
 
-      {/* Security & Linked Providers */}
-      <div className="bento-card space-y-5 rounded-3xl p-6">
+      {/* Security & Linked Providers (Butter Yellow Block) */}
+      <div className="space-y-5 rounded-[28px] border-2 border-[#0F2033] bg-[#FEE88C] p-6 shadow-[0_5px_0_#0F2033]">
         <div className="flex items-center gap-2">
-          <Shield className="h-4 w-4 text-[var(--brand-primary)]" />
-          <h2 className="text-base font-bold text-text-primary">
-            Keamanan & Akun Tertaut
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#0F2033] bg-[#F8FAFC]">
+            <Shield className="h-4 w-4 text-[#006BA0]" />
+          </span>
+          <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+            Keamanan &amp; Akun Tertaut
           </h2>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border border-[var(--border-soft)] bg-bg-base px-3 py-1 font-medium text-text-secondary">
+          <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-3.5 py-1 font-bold text-[#0F2033]">
             Email: {initialUser.email}
           </span>
           {linkedProviders.map((p) => (
             <span
               key={p}
-              className="rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 font-semibold text-text-primary"
+              className="rounded-full border-[1.5px] border-[#0F2033] bg-[#C6E8F8] px-3.5 py-1 font-bold text-[#0F2033]"
             >
               {p === "google" ? "Terhubung: Google" : "Terhubung: Email & Password"}
             </span>
@@ -586,7 +586,7 @@ export function SettingsView({
         {hasCredentials && (
           <form
             onSubmit={handleChangePassword}
-            className="grid grid-cols-1 gap-3 border-t border-[var(--border-soft)] pt-4 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-3 border-t-2 border-[#0F2033]/20 pt-4 sm:grid-cols-3"
           >
             <input
               type="password"
@@ -594,7 +594,7 @@ export function SettingsView({
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="Password saat ini"
-              className="rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs text-text-primary"
+              className="kindy-input px-3.5 py-2 text-xs font-medium"
             />
             <input
               type="password"
@@ -603,7 +603,7 @@ export function SettingsView({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Password baru (min. 8)"
-              className="rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs text-text-primary"
+              className="kindy-input px-3.5 py-2 text-xs font-medium"
             />
             <div className="flex gap-2">
               <input
@@ -613,12 +613,12 @@ export function SettingsView({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Konfirmasi"
-                className="min-w-0 flex-1 rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs text-text-primary"
+                className="kindy-input min-w-0 flex-1 px-3.5 py-2 text-xs font-medium"
               />
               <button
                 type="submit"
                 disabled={changingPw}
-                className="bento-interactive shrink-0 cursor-pointer rounded-2xl px-3.5 py-2 text-xs font-semibold text-text-primary"
+                className="kindy-pill-btn shrink-0 cursor-pointer bg-[#0F2033] px-4 py-2 text-xs font-bold text-[#FEE88C]"
               >
                 {changingPw ? "..." : "Ubah"}
               </button>
@@ -626,7 +626,7 @@ export function SettingsView({
           </form>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-soft)] pt-4 text-xs text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#0F2033]/20 pt-4 text-xs font-medium text-[#0F2033]">
           <span>
             Butuh istirahat sejenak? Kamu bisa keluar kapan saja.
           </span>
@@ -634,7 +634,7 @@ export function SettingsView({
           <button
             type="button"
             onClick={() => void handleLogout()}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-2 text-xs font-semibold text-[var(--mood-angry-fg)]"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F6C6C6] px-4 py-2 text-xs font-bold text-[#942929]"
           >
             <LogOut className="h-3.5 w-3.5" />
             <span>Keluar</span>
@@ -642,47 +642,45 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Google Calendar & Web Push Integrations */}
+      {/* Google Calendar (Mint Block) & Web Push (Surface Block) Integrations */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="bento-card space-y-4 rounded-3xl p-6">
+        <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#C6E8D6] p-6 shadow-[0_5px_0_#0F2033]">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[var(--brand-primary)]" />
-              <h2 className="text-base font-bold text-text-primary">
+              <Calendar className="h-4 w-4 text-[#0F2033]" />
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Google Calendar Sync
               </h2>
             </div>
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                gcalConnected
-                  ? "bg-[var(--mood-happy-bg)] text-[var(--mood-happy-fg)]"
-                  : "bg-bg-base text-text-secondary"
+                "rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]",
+                gcalConnected ? "bg-[#FEE88C]" : "bg-[#F8FAFC]"
               )}
             >
               {gcalConnected ? "Terhubung" : "Belum Terhubung"}
             </span>
           </div>
 
-          <p className="text-xs leading-relaxed text-text-secondary">
+          <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
             Acara baru yang kamu buat atau ubah di Kalender Kindy bisa otomatis disinkronkan ke Google Calendar milikmu.
           </p>
 
           {!initialGcal.configured ? (
-            <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs text-text-secondary">
-              OAuth Google belum diisi di <code className="font-mono">.env.local</code> (<code className="font-mono">GOOGLE_CLIENT_ID</code> &amp; <code className="font-mono">GOOGLE_CLIENT_SECRET</code>). Fitur ini langsung aktif begitu kredensial diisi.
+            <div className="rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-xs font-medium text-[#3C5269]">
+              OAuth Google belum diisi di <code className="font-mono font-bold text-[#0F2033]">.env.local</code> (<code className="font-mono">GOOGLE_CLIENT_ID</code> &amp; <code className="font-mono">GOOGLE_CLIENT_SECRET</code>). Fitur ini langsung aktif begitu kredensial diisi.
             </div>
           ) : gcalConnected ? (
             <div className="space-y-3">
-              <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-2.5 text-xs">
-                <span className="text-text-secondary">Akun Google: </span>
-                <span className="font-semibold text-text-primary">
+              <div className="rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-xs">
+                <span className="text-[#3C5269]">Akun Google: </span>
+                <span className="font-bold text-[#0F2033]">
                   {gcalEmail ?? "-"}
                 </span>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs">
-                <span className="font-medium text-text-primary">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-xs">
+                <span className="font-bold text-[#0F2033]">
                   Auto-sync acara ke Google Calendar
                 </span>
                 <input
@@ -715,16 +713,16 @@ export function SettingsView({
                       setGcalLoading(false);
                     }
                   }}
-                  className="h-4 w-4 accent-[var(--brand-primary)]"
+                  className="h-4 w-4 accent-[#006BA0]"
                 />
               </label>
 
               <div className="flex flex-wrap gap-2">
                 <a
                   href="/api/gcal/connect"
-                  className="bento-interactive inline-flex items-center gap-1.5 rounded-2xl px-3.5 py-2 text-xs font-semibold text-text-primary"
+                  className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
                 >
-                  <Calendar className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                  <Calendar className="h-3.5 w-3.5 text-[#006BA0]" />
                   <span>Ganti Akun Google</span>
                 </a>
                 <button
@@ -749,7 +747,7 @@ export function SettingsView({
                       setGcalLoading(false);
                     }
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary"
+                  className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#0F2033]"
                 >
                   <Unlink className="h-3.5 w-3.5" />
                   <span>Putuskan</span>
@@ -767,37 +765,35 @@ export function SettingsView({
           )}
         </div>
 
-        {/* PWA & Web Push Card */}
-        <div className="bento-card space-y-4 rounded-3xl p-6">
+        {/* PWA & Web Push Card (Clean Surface Block) */}
+        <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_5px_0_#0F2033]">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Bell className="h-4 w-4 text-[var(--brand-primary)]" />
-              <h2 className="text-base font-bold text-text-primary">
+              <Bell className="h-4 w-4 text-[#006BA0]" />
+              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Notifikasi Push &amp; PWA
               </h2>
             </div>
             <span
               className={cn(
-                "rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
-                pushSubCount > 0
-                  ? "bg-[var(--mood-happy-bg)] text-[var(--mood-happy-fg)]"
-                  : "bg-bg-base text-text-secondary"
+                "rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]",
+                pushSubCount > 0 ? "bg-[#FEE88C]" : "bg-[#E4ECF4]"
               )}
             >
               {pushSubCount > 0 ? `${pushSubCount} Perangkat Aktif` : "Nonaktif"}
             </span>
           </div>
 
-          <p className="text-xs leading-relaxed text-text-secondary">
+          <p className="text-xs font-medium leading-relaxed text-[#3C5269]">
             Dapatkan pengingat lembut untuk jadwal minum, makan, atau acara kalender lewat browser atau aplikasi PWA Kindy.
           </p>
 
           {!initialPush.configured || !initialPush.publicKey ? (
-            <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs text-text-secondary">
-              VAPID key belum diisi di <code className="font-mono">.env.local</code> (<code className="font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> &amp; <code className="font-mono">VAPID_PRIVATE_KEY</code>). Pengingat dalam aplikasi tetap berjalan normal di lonceng notifikasi.
+            <div className="rounded-2xl border-[1.5px] border-[#0F2033]/50 bg-[#FBF7F0] px-4 py-3 text-xs font-medium text-[#3C5269]">
+              VAPID key belum diisi di <code className="font-mono font-bold text-[#0F2033]">.env.local</code> (<code className="font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> &amp; <code className="font-mono">VAPID_PRIVATE_KEY</code>). Pengingat dalam aplikasi tetap berjalan normal di lonceng notifikasi.
             </div>
           ) : !pushSupported ? (
-            <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base px-4 py-3 text-xs text-text-secondary">
+            <div className="rounded-2xl border-[1.5px] border-[#0F2033]/50 bg-[#FBF7F0] px-4 py-3 text-xs font-medium text-[#3C5269]">
               Browser ini belum mendukung Push Notification atau sedang berjalan di mode non-HTTPS selain localhost.
             </div>
           ) : (
@@ -854,12 +850,12 @@ export function SettingsView({
                     setPushBusy(false);
                   }
                 }}
-                className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-semibold text-text-primary disabled:opacity-60"
+                className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#C6E8F8] px-4 py-2 text-xs font-bold text-[#0F2033] disabled:opacity-60"
               >
                 {pushBusy ? (
                   <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Bell className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                  <Bell className="h-3.5 w-3.5 text-[#006BA0]" />
                 )}
                 <span>
                   {pushSubCount > 0
@@ -895,7 +891,7 @@ export function SettingsView({
                       setPushBusy(false);
                     }
                   }}
-                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--border-ui)] px-3.5 py-2 text-xs font-semibold text-text-secondary hover:text-text-primary"
+                  className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#FBF7F0] px-4 py-2 text-xs font-bold text-[#0F2033]"
                 >
                   <span>Matikan Push</span>
                 </button>
@@ -905,12 +901,12 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Data Export & Permanent Account Deletion */}
-      <div className="bento-card space-y-4 rounded-3xl p-6">
-        <h2 className="text-base font-bold text-text-primary">
+      {/* Data Export & Permanent Account Deletion (Warm Peach Block) */}
+      <div className="space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#FED6B8] p-6 shadow-[0_5px_0_#0F2033]">
+        <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
           Kepemilikan Data &amp; Akun
         </h2>
-        <p className="text-xs leading-relaxed text-text-secondary">
+        <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
           Semua catatan, mood check-in, tugas, jadwal, dan transaksi milikmu sepenuhnya. Kamu bisa mengunduh salinan lengkap data JSON kapan saja, atau menghapus akun secara permanen.
         </p>
 
@@ -946,12 +942,12 @@ export function SettingsView({
                 setExporting(false);
               }
             }}
-            className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-2xl px-4 py-2.5 text-xs font-semibold text-text-primary disabled:opacity-60"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#F8FAFC] px-5 py-2.5 text-xs font-bold text-[#0F2033] disabled:opacity-60"
           >
             {exporting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
             ) : (
-              <Download className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+              <Download className="h-3.5 w-3.5 text-[#006BA0]" />
             )}
             <span>{exporting ? "Menyiapkan..." : "Unduh Data Saya (JSON)"}</span>
           </button>
@@ -963,7 +959,7 @@ export function SettingsView({
               setDeletePassword("");
               setDeleteStep(1);
             }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--semantic-expense)] px-4 py-2.5 text-xs font-semibold text-[var(--mood-angry-fg)] hover:bg-[var(--mood-angry-bg)]"
+            className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F6C6C6] px-5 py-2.5 text-xs font-bold text-[#942929]"
           >
             <Trash2 className="h-3.5 w-3.5" />
             <span>Hapus Akun Permanen</span>
@@ -977,20 +973,20 @@ export function SettingsView({
           role="dialog"
           aria-modal="true"
           aria-labelledby="delete-account-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-text-primary/45 p-4 backdrop-blur-xs"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/50 p-4 backdrop-blur-[2px]"
         >
-          <div className="bento-card w-full max-w-md space-y-4 rounded-3xl bg-bg-surface p-6">
+          <div className="w-full max-w-md space-y-4 rounded-[28px] border-2 border-[#0F2033] bg-[#FFFDF8] p-6 shadow-[0_6px_0_#0F2033]">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h3
                   id="delete-account-title"
-                  className="text-base font-bold text-text-primary"
+                  className="font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]"
                 >
                   {deleteStep === 1
                     ? "Yakin mau berpamitan selamanya?"
                     : "Konfirmasi Akhir Penghapusan Akun"}
                 </h3>
-                <p className="mt-1 text-xs text-text-secondary">
+                <p className="mt-1 text-xs font-medium text-[#3C5269]">
                   {deleteStep === 1
                     ? "Langkah ini akan menghapus akun, catatan, mood, wallet, dan jadwalmu secara permanen dan tidak bisa dikembalikan."
                     : 'Ketik tepat "HAPUS AKUN" di bawah ini untuk melanjutkan.'}
@@ -1000,7 +996,7 @@ export function SettingsView({
                 type="button"
                 aria-label="Tutup dialog"
                 onClick={() => setDeleteStep(0)}
-                className="cursor-pointer rounded-xl p-1 text-text-secondary hover:text-text-primary"
+                className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F8FAFC] text-[#0F2033]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1008,21 +1004,21 @@ export function SettingsView({
 
             {deleteStep === 1 ? (
               <div className="space-y-3">
-                <div className="rounded-2xl border border-[var(--border-soft)] bg-bg-base p-3 text-xs text-text-secondary">
+                <div className="rounded-2xl border-[1.5px] border-[#0F2033]/45 bg-[#FBF7F0] p-3 text-xs font-medium text-[#0F2033]">
                   Tips lembut: Kalau hanya butuh jeda, kamu cukup keluar saja atau unduh JSON datamu dulu sebelum menghapus.
                 </div>
                 <div className="flex flex-wrap justify-end gap-2">
                   <button
                     type="button"
                     onClick={() => setDeleteStep(0)}
-                    className="bento-interactive cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold text-text-primary"
+                    className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
                   >
                     Batal, Tetap di Sini
                   </button>
                   <button
                     type="button"
                     onClick={() => setDeleteStep(2)}
-                    className="cursor-pointer rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-2 text-xs font-semibold text-[var(--mood-angry-fg)]"
+                    className="bento-interactive cursor-pointer rounded-full bg-[#F6C6C6] px-4 py-2 text-xs font-bold text-[#942929]"
                   >
                     Lanjut ke Konfirmasi Akhir
                   </button>
@@ -1061,9 +1057,9 @@ export function SettingsView({
                 <div>
                   <label
                     htmlFor="confirm-delete-phrase"
-                    className="mb-1 block text-xs font-semibold text-text-secondary"
+                    className="mb-1 block text-xs font-bold text-[#3C5269]"
                   >
-                    Ketik <span className="font-mono text-text-primary">HAPUS AKUN</span>
+                    Ketik <span className="font-mono text-[#0F2033]">HAPUS AKUN</span>
                   </label>
                   <input
                     id="confirm-delete-phrase"
@@ -1072,7 +1068,7 @@ export function SettingsView({
                     value={deleteConfirmText}
                     onChange={(e) => setDeleteConfirmText(e.target.value)}
                     placeholder="HAPUS AKUN"
-                    className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 font-mono text-xs text-text-primary"
+                    className="kindy-input w-full px-3.5 py-2 font-mono text-xs font-bold"
                   />
                 </div>
 
@@ -1080,7 +1076,7 @@ export function SettingsView({
                   <div>
                     <label
                       htmlFor="confirm-delete-pw"
-                      className="mb-1 block text-xs font-semibold text-text-secondary"
+                      className="mb-1 block text-xs font-bold text-[#3C5269]"
                     >
                       Password Akun Saat Ini
                     </label>
@@ -1091,7 +1087,7 @@ export function SettingsView({
                       value={deletePassword}
                       onChange={(e) => setDeletePassword(e.target.value)}
                       placeholder="Masukkan passwordmu"
-                      className="w-full rounded-2xl border border-[var(--border-ui)] bg-bg-surface px-3.5 py-2 text-xs text-text-primary"
+                      className="kindy-input w-full px-3.5 py-2 text-xs font-medium"
                     />
                   </div>
                 )}
@@ -1100,7 +1096,7 @@ export function SettingsView({
                   <button
                     type="button"
                     onClick={() => setDeleteStep(0)}
-                    className="bento-interactive cursor-pointer rounded-2xl px-4 py-2 text-xs font-semibold text-text-primary"
+                    className="bento-interactive cursor-pointer rounded-full bg-[#F8FAFC] px-4 py-2 text-xs font-bold text-[#0F2033]"
                   >
                     Batal
                   </button>
@@ -1110,7 +1106,7 @@ export function SettingsView({
                       deletingAccount ||
                       deleteConfirmText.trim() !== "HAPUS AKUN"
                     }
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-2xl border border-[var(--semantic-expense)] bg-[var(--mood-angry-bg)] px-4 py-2 text-xs font-semibold text-[var(--mood-angry-fg)] disabled:opacity-50"
+                    className="kindy-pill-btn inline-flex cursor-pointer items-center gap-1.5 bg-[#F6C6C6] px-4 py-2 text-xs font-bold text-[#942929] disabled:opacity-50"
                   >
                     {deletingAccount && (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

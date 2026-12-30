@@ -49,6 +49,14 @@ export default async function AppLayout({
   return (
     <AppShell
       userId={user.id}
+      userSummary={{
+        username: user.username,
+        fullName: user.fullName,
+        avatarUrl: user.avatarUrl,
+        currentStreak: user.currentStreak,
+        petLevel: user.petLevel,
+        petXp: user.petXp,
+      }}
       initialNotifications={initialNotifications}
       initialUnreadCount={initialUnreadCount}
     >

@@ -176,7 +176,7 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
           </div>
 
@@ -231,7 +231,7 @@ export default function ForgotPasswordPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
           </div>
 
@@ -250,7 +250,7 @@ export default function ForgotPasswordPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ketik ulang password baru"
-              className="min-h-[46px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-3 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
               <span

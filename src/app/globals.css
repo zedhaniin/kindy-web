@@ -165,55 +165,89 @@ textarea {
   touch-action: manipulation;
 }
 
-:is(a, button, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid var(--brand-primary);
-  outline-offset: 2px;
+@layer base {
+  :where(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
 }
 
-/* Soft Neo-Brutalism Cards & Tactile Press Physics (v4.0 Light-First) */
-.bento-card {
-  background-color: var(--bg-surface);
-  border: 2px solid var(--border-ui);
-  box-shadow: var(--shadow-neu-up);
-}
+/* Soft Neo-Brutalism Cards & 2D -> 3D Interactive Hover Depth Physics (v4.0 Light-First) */
+@layer components {
+  .bento-card {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-ui);
+    box-shadow: var(--shadow-neu-up);
+  }
 
-.bento-interactive {
-  background-color: var(--bg-surface);
-  border: 2px solid var(--border-ui);
-  box-shadow: 0 3px 0 var(--neo-shadow);
-  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 140ms ease,
-    border-color 140ms ease;
-}
+  .bento-interactive,
+  .kindy-pill-btn {
+    transform: translateY(0);
+    box-shadow: 0 0 0 var(--neo-shadow);
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 160ms ease,
+      border-color 160ms ease;
+  }
 
-.bento-interactive:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 0 var(--neo-shadow-strong);
-}
+  .bento-interactive {
+    background-color: var(--bg-surface);
+    border: 2px solid var(--border-ui);
+  }
 
-.bento-interactive:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 var(--neo-shadow);
-}
+  .kindy-pill-btn {
+    border: 2px solid #0F2033;
+    border-radius: 9999px;
+  }
 
-.kindy-pill-btn {
-  border: 2px solid #0F2033;
-  border-radius: 9999px;
-  box-shadow: 0 4px 0 #0F2033;
-  transition: transform 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 140ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    background-color 140ms ease;
-}
+  .bento-interactive>svg,
+  .kindy-pill-btn>svg {
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
 
-.kindy-pill-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 0 #0F2033;
-}
+  .bento-interactive:not(:disabled):hover,
+  .bento-interactive:not(:disabled):focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 0 var(--neo-shadow-strong);
+  }
 
-.kindy-pill-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #0F2033;
+  .kindy-pill-btn:not(:disabled):hover,
+  .kindy-pill-btn:not(:disabled):focus-visible {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 0 #0F2033;
+  }
+
+  .bento-interactive:not(:disabled):hover>svg:last-child:not(:only-child),
+  .kindy-pill-btn:not(:disabled):hover>svg:last-child:not(:only-child) {
+    transform: translateX(2.5px);
+  }
+
+  .bento-interactive:not(:disabled):active,
+  .kindy-pill-btn:not(:disabled):active {
+    transform: translateY(1px);
+    box-shadow: 0 0 0 var(--neo-shadow);
+  }
+
+  .kindy-input {
+    border: 2px solid #0F2033;
+    background-color: #F8FAFC;
+    color: #0F2033;
+    border-radius: 1rem;
+    transform: translateY(0);
+    box-shadow: 0 0 0 #0F2033;
+    transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 160ms ease,
+      background-color 160ms ease;
+  }
+
+  .kindy-input:focus,
+  .kindy-input:focus-visible {
+    border-color: #006BA0;
+    outline: none;
+    transform: translateY(-2px);
+    box-shadow: 0 3px 0 #006BA0;
+  }
 }
 
 .bento-sunken {
@@ -246,15 +280,19 @@ textarea {
   0% {
     transform: scale(1, 1) translateY(0);
   }
+
   25% {
     transform: scale(1.09, 0.91) translateY(4px);
   }
+
   55% {
     transform: scale(0.95, 1.07) translateY(-10px);
   }
+
   80% {
     transform: scale(1.03, 0.97) translateY(1px);
   }
+
   100% {
     transform: scale(1, 1) translateY(0);
   }
@@ -265,19 +303,24 @@ textarea {
 }
 
 @keyframes kindy-jar-shake {
+
   0%,
   100% {
     transform: rotate(0deg) translateX(0);
   }
+
   20% {
     transform: rotate(-6deg) translateX(-4px);
   }
+
   40% {
     transform: rotate(6deg) translateX(4px);
   }
+
   60% {
     transform: rotate(-4deg) translateX(-2px);
   }
+
   80% {
     transform: rotate(3deg) translateX(2px);
   }
@@ -292,10 +335,12 @@ textarea {
     opacity: 0;
     transform: translateY(-28px) scale(0.75);
   }
+
   65% {
     opacity: 1;
     transform: translateY(3px) scale(1.06);
   }
+
   100% {
     opacity: 1;
     transform: translateY(0) scale(1);
@@ -311,10 +356,12 @@ textarea {
     opacity: 0;
     transform: scale(0.4) translateY(4px);
   }
+
   45% {
     opacity: 1;
     transform: scale(1.15) translateY(-6px);
   }
+
   100% {
     opacity: 0;
     transform: scale(0.8) translateY(-14px);
@@ -325,7 +372,28 @@ textarea {
   animation: kindy-sparkle-pop 650ms ease-out forwards;
 }
 
+@keyframes kindy-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.kindy-skeleton {
+  background: linear-gradient(90deg,
+      #e4ecf4 0%,
+      #f1f6fa 45%,
+      #e4ecf4 90%);
+  background-size: 200% 100%;
+  animation: kindy-shimmer 1.35s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
+
+  .kindy-skeleton,
   .animate-kindy-float,
   .animate-kindy-squash,
   .animate-kindy-jar-shake,
@@ -335,8 +403,13 @@ textarea {
   }
 
   .bento-interactive,
+  .bento-interactive>svg,
+  .kindy-pill-btn,
+  .kindy-pill-btn>svg,
+  .kindy-input,
   * {
     scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

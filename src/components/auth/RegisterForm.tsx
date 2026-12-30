@@ -112,7 +112,7 @@ export function RegisterForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Contoh: Raka Pratama"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function RegisterForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
         </div>
 
@@ -150,7 +150,7 @@ export function RegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 pr-11 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+              className="kindy-input min-h-[44px] w-full px-4 py-2.5 pr-11 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
             <button
               type="button"
@@ -184,7 +184,7 @@ export function RegisterForm({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Ketik ulang password"
-            className="min-h-[44px] w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm leading-normal text-[#0F2033] shadow-[0_3px_0_#0F2033] placeholder:text-[#3C5269]/65 focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
 
           {/* Inline password requirement indicator */}

@@ -394,7 +394,7 @@ export function LandingHero({
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <Link
               href={isLoggedIn ? "/home" : "/register"}
-              className="inline-flex items-center gap-2 rounded-full border-[1.5px] border-[#0F2033] bg-[#FEE88C] px-6 py-3 text-sm font-bold text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+              className="kindy-pill-btn inline-flex items-center gap-2 bg-[#FEE88C] px-6 py-3 text-sm font-bold text-[#0F2033]"
             >
               <span>{isLoggedIn ? "Buka Home" : "Mulai Gratis"}</span>
               <ArrowRight aria-hidden="true" className="h-4 w-4" />
@@ -402,7 +402,7 @@ export function LandingHero({
             {!isLoggedIn && (
               <Link
                 href="/login"
-                className="inline-flex items-center rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0] px-6 py-3 text-sm font-bold text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-0.5 active:translate-y-0.5"
+                className="kindy-pill-btn inline-flex items-center bg-[#FBF7F0] px-6 py-3 text-sm font-bold text-[#0F2033]"
               >
                 Masuk Akun
               </Link>

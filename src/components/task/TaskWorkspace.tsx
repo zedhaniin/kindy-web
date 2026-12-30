@@ -16,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import type { TaskPriority, TaskStatus } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -35,22 +36,25 @@ type TaskFilter = "today" | "upcoming" | "done" | "all";
 
 const PRIORITY_META: Record<
   TaskPriority,
-  { label: string; bgVar: string; fgVar: string }
+  { label: string; bgVar: string; fgVar: string; rowHex: string }
 > = {
   low: {
     label: "Santai",
     bgVar: "var(--mood-calm-bg)",
     fgVar: "var(--mood-calm-fg)",
+    rowHex: "#C6E8F8",
   },
   medium: {
     label: "Sedang",
     bgVar: "var(--mood-happy-bg)",
     fgVar: "var(--mood-happy-fg)",
+    rowHex: "#FEE88C",
   },
   high: {
     label: "Penting",
     bgVar: "var(--mood-energized-bg)",
     fgVar: "var(--mood-energized-fg)",
+    rowHex: "#FED6B8",
   },
 };
 
@@ -208,25 +212,21 @@ export function TaskWorkspace({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
-            Task
-          </h1>
-          <p className="mt-1 text-sm text-[#3C5269]">
-            Langkah kecil hari ini, otomatis masuk ke kalender jika diberi tanggal.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={openNewForm}
-          className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Tambah Task</span>
-        </button>
-      </header>
+      <KindyPageHeader
+        eyebrow="rencana hari ini"
+        title="Task"
+        subtitle="Langkah kecil harian, otomatis masuk ke kalender jika diberi tanggal."
+        actions={
+          <button
+            type="button"
+            onClick={openNewForm}
+            className="kindy-pill-btn inline-flex cursor-pointer items-center gap-2 bg-[#0F2033] px-5 py-2.5 text-xs font-bold text-[#FEE88C]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Tambah Task</span>
+          </button>
+        }
+      />
 
       {/* Kindy Affirmation Toast */}
       <AnimatePresence>
@@ -329,7 +329,7 @@ export function TaskWorkspace({
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="Apa yang mau dikerjain? Contoh: Rangkum bab 3 biologi"
-                className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-4 py-2.5 text-sm font-bold text-[#0F2033] focus:border-[#006BA0] focus:outline-none"
+                className="kindy-input w-full bg-[#FBF7F0] px-4 py-2.5 text-sm font-bold"
               />
 
               <textarea
@@ -338,7 +338,7 @@ export function TaskWorkspace({
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Catatan tambahan singkat (opsional)"
-                className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-4 py-2.5 text-xs font-medium text-[#0F2033] focus:border-[#006BA0] focus:outline-none sm:text-sm"
+                className="kindy-input w-full bg-[#FBF7F0] px-4 py-2.5 text-xs font-medium sm:text-sm"
               />
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -349,7 +349,7 @@ export function TaskWorkspace({
                   <select
                     value={priority}
                     onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 text-xs font-bold text-[#0F2033]"
+                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 text-xs font-bold"
                   >
                     <option value="low">Santai</option>
                     <option value="medium">Sedang</option>
@@ -365,7 +365,7 @@ export function TaskWorkspace({
                     type="date"
                     value={dueDate}
                     onChange={(e) => setDueDate(e.target.value)}
-                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
+                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold"
                   />
                 </div>
 
@@ -377,7 +377,7 @@ export function TaskWorkspace({
                     type="time"
                     value={dueTime}
                     onChange={(e) => setDueTime(e.target.value)}
-                    className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold text-[#0F2033]"
+                    className="kindy-input w-full bg-[#FBF7F0] px-3 py-2 font-mono text-xs font-bold"
                   />
                 </div>
               </div>
@@ -427,9 +427,12 @@ export function TaskWorkspace({
             return (
               <div
                 key={task.id}
+                style={{
+                  backgroundColor: isDone ? "#C6E8D6" : prio.rowHex,
+                }}
                 className={cn(
-                  "flex flex-col justify-between gap-3 rounded-[24px] border-2 border-[#0F2033] bg-[#F8FAFC] p-4 shadow-[0_4px_0_#0F2033] transition-opacity sm:flex-row sm:items-center",
-                  isDone && "bg-[#E4ECF4] opacity-80"
+                  "flex flex-col justify-between gap-3 rounded-[26px] border-2 border-[#0F2033] p-4 shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-0.5 sm:flex-row sm:items-center",
+                  isDone && "opacity-90"
                 )}
               >
                 <div className="flex min-w-0 items-start gap-3">
@@ -443,7 +446,7 @@ export function TaskWorkspace({
                       "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] transition-colors",
                       isDone
                         ? "bg-[#0F2033] text-[#FEE88C]"
-                        : "bg-[#FBF7F0] hover:bg-[#FEE88C]"
+                        : "bg-[#F8FAFC] hover:bg-[#FEE88C]"
                     )}
                   >
                     {isDone && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -452,39 +455,33 @@ export function TaskWorkspace({
                   <div className="min-w-0 space-y-1">
                     <p
                       className={cn(
-                        "text-sm font-bold text-[#0F2033]",
-                        isDone && "line-through text-[#3C5269]"
+                        "text-sm font-extrabold text-[#0F2033]",
+                        isDone && "line-through opacity-65"
                       )}
                     >
                       {task.title}
                     </p>
                     {task.description && (
-                      <p className="text-xs text-[#3C5269]">
+                      <p className="text-xs font-medium text-[#0F2033]/80">
                         {task.description}
                       </p>
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                      <span
-                        style={{
-                          backgroundColor: prio.bgVar,
-                          color: prio.fgVar,
-                        }}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#0F2033] px-2.5 py-0.5 font-bold"
-                      >
-                        <SquareCheck className="h-3 w-3" />
+                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                        <SquareCheck className="h-3 w-3 text-[#006BA0]" />
                         <span>{prio.label}</span>
                       </span>
 
                       {task.dueDate && (
-                        <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#3C5269] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033]/35 bg-[#F8FAFC]/80 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Calendar className="h-3 w-3" />
                           <span>{task.dueDate}</span>
                         </span>
                       )}
 
                       {task.dueTime && (
-                        <span className="inline-flex items-center gap-1 font-mono font-semibold text-[#3C5269] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#0F2033]/35 bg-[#F8FAFC]/80 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Clock className="h-3 w-3" />
                           <span>{task.dueTime.slice(0, 5)}</span>
                         </span>
@@ -493,7 +490,7 @@ export function TaskWorkspace({
                       {task.dueDate &&
                         task.dueDate < todayLocal &&
                         !isDone && (
-                          <span className="rounded-full border border-[#0F2033] bg-[#FEE88C] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                          <span className="rounded-full border-[1.5px] border-[#0F2033] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
                             Masih bisa dilanjut pelan-pelan
                           </span>
                         )}
@@ -501,12 +498,12 @@ export function TaskWorkspace({
                   </div>
                 </div>
 
-                {/* Quick Actions */}
-                <div className="flex shrink-0 items-center justify-end gap-2">
+                {/* Lightweight Pill Action Bar (No heavy shadow spam per row) */}
+                <div className="inline-flex shrink-0 items-center gap-1 self-end rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] p-1 sm:self-center">
                   {!isDone && (
                     <Link
                       href={`/focus?taskId=${task.id}`}
-                      className="bento-interactive inline-flex items-center gap-1.5 rounded-full bg-[#C6E8F8] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#0F2033] transition-colors hover:bg-[#C6E8F8]"
                     >
                       <Timer className="h-3.5 w-3.5 text-[#006BA0]" />
                       <span>Fokus</span>
@@ -517,7 +514,7 @@ export function TaskWorkspace({
                     type="button"
                     onClick={() => openEditForm(task)}
                     aria-label={`Edit ${task.title}`}
-                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#FBF7F0] text-[#0F2033]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#0F2033] transition-colors hover:bg-[#FEE88C]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>
@@ -526,7 +523,7 @@ export function TaskWorkspace({
                     type="button"
                     onClick={() => void handleDelete(task.id)}
                     aria-label={`Hapus ${task.title}`}
-                    className="bento-interactive inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#F6C6C6] text-[#942929]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#942929] transition-colors hover:bg-[#F6C6C6]"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                   </button>

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import { SwipeNoteRow } from "@/components/notes/SwipeNoteRow";
+import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import { cn } from "@/lib/utils";
 
 export interface NoteFolderDto {
@@ -199,35 +200,31 @@ export function NotesWorkspace({
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
-            Notes
-          </h1>
-          <p className="mt-1 text-sm text-[#3C5269]">
-            Catatan privat bebas tanpa AI—simpan isi pikiran atau hal penting ke folder pilihanmu.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => void handleToggleHidePreview()}
-          aria-pressed={hidePreview}
-          className={cn(
-            "bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#0F2033]",
-            hidePreview ? "bg-[#FEE88C]" : "bg-[#F8FAFC]"
-          )}
-        >
-          {hidePreview ? (
-            <EyeOff className="h-4 w-4" />
-          ) : (
-            <Eye className="h-4 w-4" />
-          )}
-          <span>
-            {hidePreview ? "Cuplikan Disembunyikan" : "Sembunyikan Cuplikan"}
-          </span>
-        </button>
-      </header>
+      <KindyPageHeader
+        eyebrow="catatan privat"
+        title="Notes"
+        subtitle="Catatan privat bebas tanpa AI—simpan isi pikiran atau hal penting ke folder pilihanmu."
+        actions={
+          <button
+            type="button"
+            onClick={() => void handleToggleHidePreview()}
+            aria-pressed={hidePreview}
+            className={cn(
+              "bento-interactive inline-flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 text-xs font-bold text-[#0F2033]",
+              hidePreview ? "bg-[#FEE88C]" : "bg-[#F8FAFC]"
+            )}
+          >
+            {hidePreview ? (
+              <EyeOff className="h-4 w-4" />
+            ) : (
+              <Eye className="h-4 w-4" />
+            )}
+            <span>
+              {hidePreview ? "Cuplikan Disembunyikan" : "Sembunyikan Cuplikan"}
+            </span>
+          </button>
+        }
+      />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left: Warm Paper Editor */}
@@ -262,7 +259,7 @@ export function NotesWorkspace({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Judul catatan..."
-            className="w-full rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] px-4 py-2.5 text-sm font-bold text-[#0F2033] focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input w-full px-4 py-2.5 text-sm font-bold"
           />
 
           <textarea
@@ -271,7 +268,7 @@ export function NotesWorkspace({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Tulis isi pikiran atau hal penting di sini..."
-            className="w-full resize-none rounded-2xl border-2 border-[#0F2033] bg-[#F8FAFC] p-4 text-sm leading-relaxed text-[#0F2033] focus:border-[#006BA0] focus:outline-none"
+            className="kindy-input w-full resize-none p-4 text-sm leading-relaxed"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -303,20 +300,20 @@ export function NotesWorkspace({
           </div>
         </form>
 
-        {/* Right: Folders + Search + Notes List */}
+        {/* Right: Folders + Search + Notes List (Peach Color-Block Filter Panel) */}
         <div className="space-y-4 lg:col-span-7">
           {/* Folder Chips + Add Folder */}
-          <div className="bento-card space-y-3 rounded-3xl p-4">
+          <div className="space-y-3 rounded-[28px] border-2 border-[#0F2033] bg-[#FED6B8] p-4 shadow-[0_5px_0_#0F2033]">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => setFolderFilter("all")}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold",
+                    "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3 py-1 text-xs font-bold transition-colors",
                     folderFilter === "all"
-                      ? "border-[var(--brand-primary)] bg-[var(--brand-primary)] text-[var(--brand-on-primary)]"
-                      : "border-[var(--border-ui)] bg-bg-surface text-text-secondary"
+                      ? "bg-[#0F2033] text-[#FEE88C] shadow-[0_2px_0_#006BA0]"
+                      : "bg-[#F8FAFC] text-[#0F2033] hover:bg-[#FEE88C]"
                   )}
                 >
                   Semua ({notes.length})
@@ -332,10 +329,10 @@ export function NotesWorkspace({
                           : undefined
                       }
                       className={cn(
-                        "cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold text-text-primary",
+                        "cursor-pointer rounded-full border-[1.5px] border-[#0F2033] px-3 py-1 text-xs font-bold text-[#0F2033] transition-colors",
                         folderFilter === f.id
-                          ? "border-[var(--brand-primary)]"
-                          : "border-[var(--border-ui)] bg-bg-surface"
+                          ? "shadow-[0_2px_0_#0F2033]"
+                          : "bg-[#F8FAFC] hover:bg-[#FFFDF8]"
                       )}
                     >
                       {f.name}
@@ -344,7 +341,7 @@ export function NotesWorkspace({
                       type="button"
                       onClick={() => void handleDeleteFolder(f.id)}
                       aria-label={`Hapus folder ${f.name}`}
-                      className="cursor-pointer rounded-full p-1 text-text-secondary hover:text-[var(--semantic-expense)]"
+                      className="cursor-pointer rounded-full p-1 text-[#0F2033]/75 hover:bg-[#F6C6C6] hover:text-[#942929]"
                     >
                       <X className="h-3 w-3" />
                     </button>
@@ -355,9 +352,9 @@ export function NotesWorkspace({
               <button
                 type="button"
                 onClick={() => setShowFolderForm((p) => !p)}
-                className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary"
+                className="bento-interactive inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#F8FAFC] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
               >
-                <FolderPlus className="h-3.5 w-3.5" />
+                <FolderPlus className="h-3.5 w-3.5 text-[#006BA0]" />
                 <span>Folder</span>
               </button>
             </div>
@@ -365,7 +362,7 @@ export function NotesWorkspace({
             {showFolderForm && (
               <form
                 onSubmit={handleCreateFolder}
-                className="flex flex-wrap items-center gap-2 border-t border-[var(--border-soft)] pt-3"
+                className="flex flex-wrap items-center gap-2 border-t-2 border-[#0F2033]/15 pt-3"
               >
                 <input
                   type="text"
@@ -374,7 +371,7 @@ export function NotesWorkspace({
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Nama folder baru..."
-                  className="min-w-0 flex-1 rounded-xl border border-[var(--border-ui)] bg-bg-surface px-3 py-1.5 text-xs text-text-primary"
+                  className="kindy-input min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
                 />
                 <div className="flex items-center gap-1">
                   {FOLDER_TOKENS.map((t) => (
@@ -385,17 +382,17 @@ export function NotesWorkspace({
                       style={{ backgroundColor: t.css }}
                       aria-label={`Warna ${t.label}`}
                       className={cn(
-                        "h-6 w-6 cursor-pointer rounded-full border",
+                        "h-6 w-6 cursor-pointer rounded-full border-2 border-[#0F2033]",
                         newFolderColor === t.token
-                          ? "border-[var(--brand-primary)] ring-2 ring-[var(--brand-primary)]/40"
-                          : "border-[var(--border-ui)]"
+                          ? "ring-2 ring-[#0F2033] ring-offset-1"
+                          : "opacity-80 hover:opacity-100"
                       )}
                     />
                   ))}
                 </div>
                 <button
                   type="submit"
-                  className="bento-interactive cursor-pointer rounded-xl px-3 py-1.5 text-xs font-semibold text-text-primary"
+                  className="kindy-pill-btn cursor-pointer bg-[#FEE88C] px-4 py-1.5 text-xs font-bold text-[#0F2033]"
                 >
                   Buat
                 </button>
@@ -403,7 +400,7 @@ export function NotesWorkspace({
             )}
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-text-secondary" />
+              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#0F2033]" />
               <input
                 type="text"
                 value={search}
@@ -413,7 +410,7 @@ export function NotesWorkspace({
                     ? "Cari judul catatan..."
                     : "Cari judul atau isi catatan..."
                 }
-                className="w-full rounded-2xl border border-[var(--border-soft)] bg-bg-base py-2 pl-9 pr-4 text-xs text-text-primary focus:border-[var(--brand-primary)] focus:outline-none"
+                className="kindy-input w-full rounded-full py-2 pl-9 pr-4 text-xs font-medium"
               />
             </div>
           </div>
@@ -430,8 +427,8 @@ export function NotesWorkspace({
               </p>
             </div>
           ) : (
-            <div className="space-y-2.5">
-              <p className="px-1 text-[11px] text-text-secondary">
+            <div className="space-y-3">
+              <p className="px-1 text-[11px] font-medium text-[#3C5269]">
                 Tip: geser kartu ke kiri untuk sematkan/hapus, geser ke kanan untuk edit.
               </p>
               {filteredNotes.map((note) => {
@@ -439,6 +436,7 @@ export function NotesWorkspace({
                 return (
                   <SwipeNoteRow
                     key={note.id}
+                    landingStyle
                     title={note.title}
                     isPinned={note.isPinned}
                     onEdit={() => startEdit(note)}
@@ -452,7 +450,7 @@ export function NotesWorkspace({
                           onClick={() => setReadingNote(note)}
                           className="min-w-0 flex-1 cursor-pointer text-left"
                         >
-                          <h3 className="truncate text-sm font-bold text-text-primary hover:text-[var(--brand-primary)]">
+                          <h3 className="truncate font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033] hover:text-[#006BA0]">
                             {note.title}
                           </h3>
                         </button>
@@ -460,10 +458,10 @@ export function NotesWorkspace({
                           type="button"
                           onClick={() => void handleTogglePin(note)}
                           aria-label={note.isPinned ? "Lepas sematan" : "Sematkan"}
-                          className="cursor-pointer rounded-lg p-1 text-text-secondary hover:text-[var(--brand-primary)]"
+                          className="cursor-pointer rounded-full p-1 text-[#3C5269] hover:text-[#006BA0]"
                         >
                           {note.isPinned ? (
-                            <Pin className="h-3.5 w-3.5 text-[var(--brand-primary)]" />
+                            <Pin className="h-3.5 w-3.5 text-[#006BA0]" />
                           ) : (
                             <PinOff className="h-3.5 w-3.5" />
                           )}
@@ -471,29 +469,29 @@ export function NotesWorkspace({
                       </div>
 
                       {!hidePreview ? (
-                        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap text-xs leading-relaxed text-text-secondary">
+                        <p className="mt-1.5 line-clamp-2 whitespace-pre-wrap text-xs leading-relaxed text-[#3C5269]">
                           {note.content}
                         </p>
                       ) : (
-                        <p className="mt-1.5 text-[11px] italic text-text-secondary/80">
+                        <p className="mt-1.5 text-[11px] italic text-[#3C5269]/80">
                           Cuplikan disembunyikan — klik judul untuk membaca.
                         </p>
                       )}
                     </div>
 
-                    <div className="mt-2.5 flex items-center justify-between border-t border-[var(--border-soft)] pt-2 text-[11px]">
+                    <div className="mt-2.5 flex items-center justify-between border-t-2 border-[#0F2033]/10 pt-2 text-[11px]">
                       <div className="flex items-center gap-1.5 truncate">
                         {folder && (
                           <span
                             style={{
                               backgroundColor: tokenToCss(folder.colorToken),
                             }}
-                            className="rounded-full border border-[var(--border-soft)] px-2 py-0.5 font-semibold text-text-primary"
+                            className="rounded-full border-[1.5px] border-[#0F2033] px-2.5 py-0.5 font-bold text-[#0F2033]"
                           >
                             {folder.name}
                           </span>
                         )}
-                        <span className="font-mono text-text-secondary tabular-nums">
+                        <span className="font-mono font-semibold text-[#3C5269] tabular-nums">
                           {note.updatedAt.slice(0, 10)}
                         </span>
                       </div>
@@ -503,7 +501,7 @@ export function NotesWorkspace({
                           type="button"
                           onClick={() => startEdit(note)}
                           aria-label={`Edit ${note.title}`}
-                          className="cursor-pointer rounded-lg p-1 text-text-secondary hover:text-text-primary"
+                          className="cursor-pointer rounded-full p-1 text-[#0F2033] hover:bg-[#FEE88C]"
                         >
                           <Edit3 className="h-3.5 w-3.5" />
                         </button>
@@ -511,7 +509,7 @@ export function NotesWorkspace({
                           type="button"
                           onClick={() => void handleDeleteNote(note.id)}
                           aria-label={`Hapus ${note.title}`}
-                          className="cursor-pointer rounded-lg p-1 text-[var(--semantic-expense)]"
+                          className="cursor-pointer rounded-full p-1 text-[#942929] hover:bg-[#F6C6C6]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>

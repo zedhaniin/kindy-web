@@ -1,5 +1,11 @@
 export const MAX_PET_LEVEL = 50;
 
+export function getXpNeededForLevel(level: number): number {
+  const safeLevel = Math.max(1, Math.min(MAX_PET_LEVEL, level));
+  const bracket = Math.floor((safeLevel - 1) / 10) + 1;
+  return bracket * 50;
+}
+
 export type PetAccessorySlot = "head" | "neck";
 export type PetFeedItem = "food" | "drink";
 

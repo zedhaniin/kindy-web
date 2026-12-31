@@ -77,7 +77,7 @@ export function RegisterForm({
   }
 
   return (
-    <div className="bg-bg-surface">
+    <div className="bg-[#FCFEFF]">
       <div className="mb-4">
         <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold tracking-tight text-[#0F2033] sm:text-3xl">
           Daftar Akun
@@ -90,9 +90,9 @@ export function RegisterForm({
       {error && (
         <div
           role="alert"
-          className="mb-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
+          className="mb-4 flex items-start gap-2.5 rounded-2xl border-2 border-[#D47A7A] border-b-[3px] border-b-[#AC5252] bg-[#F6C6C6] px-4 py-3 text-xs font-semibold text-[#7F1D1D]"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-expense)]" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#7F1D1D]" />
           <span>{error}</span>
         </div>
       )}
@@ -112,7 +112,7 @@ export function RegisterForm({
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             placeholder="Contoh: Raka Pratama"
-            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
+            className="duo-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
         </div>
 
@@ -130,7 +130,7 @@ export function RegisterForm({
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
+            className="duo-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
         </div>
 
@@ -150,7 +150,7 @@ export function RegisterForm({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="kindy-input min-h-[44px] w-full px-4 py-2.5 pr-11 text-sm leading-normal placeholder:text-[#3C5269]/65"
+              className="duo-input min-h-[44px] w-full px-4 py-2.5 pr-11 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
             <button
               type="button"
@@ -158,7 +158,7 @@ export function RegisterForm({
               aria-label={
                 showPassword ? "Sembunyikan password" : "Tampilkan password"
               }
-              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-text-secondary hover:bg-bg-sunken hover:text-text-primary"
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer rounded-lg p-1.5 text-[#3C5269] hover:bg-[#F3F7FB] hover:text-[#0F2033]"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" />
@@ -184,7 +184,7 @@ export function RegisterForm({
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Ketik ulang password"
-            className="kindy-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
+            className="duo-input min-h-[44px] w-full px-4 py-2.5 text-sm leading-normal placeholder:text-[#3C5269]/65"
           />
 
           {/* Inline password requirement indicator */}
@@ -217,7 +217,7 @@ export function RegisterForm({
         <button
           type="submit"
           disabled={loading}
-          className="kindy-pill-btn mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3 text-sm font-bold text-[#FEE88C] disabled:cursor-not-allowed disabled:opacity-60"
+          className="duo-btn-primary mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading && <Loader2 className="h-4 w-4 animate-spin" />}
           <span>{loading ? "Mengirim OTP..." : "Daftar Akun"}</span>
@@ -225,15 +225,15 @@ export function RegisterForm({
       </form>
 
       <div className="my-4 flex items-center gap-3 text-xs text-text-secondary">
-        <span className="h-px flex-1 bg-[var(--border-soft)]" />
+        <span className="h-px flex-1 bg-[#DCE6F0]" />
         <span>atau</span>
-        <span className="h-px flex-1 bg-[var(--border-soft)]" />
+        <span className="h-px flex-1 bg-[#DCE6F0]" />
       </div>
 
       {googleEnabled ? (
         <a
           href="/api/auth/google"
-          className="bento-interactive inline-flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-bold text-[#0F2033]"
+          className="duo-btn-secondary inline-flex w-full items-center justify-center gap-2.5 rounded-full px-4 py-2.5 text-sm font-bold"
         >
           <svg className="h-4 w-4" viewBox="0 0 24 24" aria-hidden="true">
             <path
@@ -260,7 +260,7 @@ export function RegisterForm({
           type="button"
           disabled
           title="Tambahkan GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET di .env.local untuk mengaktifkan"
-          className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-[var(--border-ui)] bg-bg-sunken px-4 py-2.5 text-xs font-medium text-text-secondary opacity-70"
+          className="inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-full border-2 border-[#DCE6F0] bg-[#F3F7FB] px-4 py-2.5 text-xs font-medium text-[#3C5269] opacity-75"
         >
           <span>Lanjut dengan Google (Belum Dikonfigurasi)</span>
         </button>

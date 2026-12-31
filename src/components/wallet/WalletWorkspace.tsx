@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import {
   ArrowLeftRight,
   ArrowDownLeft,
@@ -12,9 +11,10 @@ import {
   Plus,
   Trash2,
   Wallet as WalletIcon,
-  X,
+  Wifi,
 } from "lucide-react";
-import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
+import { KindyDatePicker, KindySelect } from "@/components/ui/KindyFormControls";
+import { KindyModal } from "@/components/ui/KindyModal";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import type { WalletTxType } from "@/db/schema";
 import {
@@ -29,17 +29,55 @@ import {
 import { cn } from "@/lib/utils";
 
 const POCKET_COLORS = [
-  { token: "brand-pastel", label: "Biru", css: "var(--brand-pastel)" },
-  { token: "mood-calm-bg", label: "Sage", css: "var(--mood-calm-bg)" },
-  { token: "mood-happy-bg", label: "Mentega", css: "var(--mood-happy-bg)" },
-  { token: "mood-energized-bg", label: "Persik", css: "var(--mood-energized-bg)" },
-  { token: "mood-sad-bg", label: "Kabut", css: "var(--mood-sad-bg)" },
+  {
+    token: "brand-pastel",
+    label: "Biru",
+    css: "var(--brand-pastel)",
+    cardBg: "linear-gradient(140deg, #C6E8F8 0%, #8CCBF0 100%)",
+    borderHex: "#4BA3D6",
+    lipHex: "#006BA0",
+    chipBg: "#FEE88C",
+  },
+  {
+    token: "mood-calm-bg",
+    label: "Sage",
+    css: "var(--mood-calm-bg)",
+    cardBg: "linear-gradient(140deg, #DDF3E7 0%, #9FD9BC 100%)",
+    borderHex: "#5DA882",
+    lipHex: "#367555",
+    chipBg: "#FEE88C",
+  },
+  {
+    token: "mood-happy-bg",
+    label: "Mentega",
+    css: "var(--mood-happy-bg)",
+    cardBg: "linear-gradient(140deg, #FFF3B8 0%, #FEE066 100%)",
+    borderHex: "#CFA019",
+    lipHex: "#A87E00",
+    chipBg: "#FCFEFF",
+  },
+  {
+    token: "mood-energized-bg",
+    label: "Persik",
+    css: "var(--mood-energized-bg)",
+    cardBg: "linear-gradient(140deg, #FFE4CE 0%, #F9BD91 100%)",
+    borderHex: "#D4844A",
+    lipHex: "#A85B26",
+    chipBg: "#FEE88C",
+  },
+  {
+    token: "mood-sad-bg",
+    label: "Kabut",
+    css: "var(--mood-sad-bg)",
+    cardBg: "linear-gradient(140deg, #E4EEF8 0%, #B7CDE4 100%)",
+    borderHex: "#6E97B8",
+    lipHex: "#486B8B",
+    chipBg: "#FEE88C",
+  },
 ] as const;
 
-function pocketBgCss(token: string): string {
-  return (
-    POCKET_COLORS.find((c) => c.token === token)?.css ?? "var(--brand-pastel)"
-  );
+function pocketCardTheme(token: string) {
+  return POCKET_COLORS.find((c) => c.token === token) ?? POCKET_COLORS[0];
 }
 
 function formatRupiah(amount: number): string {
@@ -294,208 +332,184 @@ export function WalletWorkspace({
         }
       />
 
-      {/* Summary Document Folders (Monthly report excludes internal transfer) */}
+      {/* Monthly Summary Cards (Clean Non-Folder Tactile Cards) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <DocumentFolderCard
-          compact
-          variant="soft"
-          backHex="#4BA3D6"
-          flapHex="#C6E8F8"
-          borderHex="#2E86B8"
-          lipHex="#1A6591"
-          icon={<WalletIcon className="h-4 w-4 text-[#006BA0]" />}
-        >
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
-            Total Saldo
-          </p>
-          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
+        <div className="rounded-[26px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#004E75]">
+              Total Saldo
+            </p>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#4BA3D6] bg-[#FCFEFF] text-[#006BA0]">
+              <WalletIcon className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
             {mask(state.totalBalanceIdr)}
           </p>
-        </DocumentFolderCard>
+        </div>
 
-        <DocumentFolderCard
-          compact
-          variant="soft"
-          backHex="#5DA882"
-          flapHex="#C6E8D6"
-          borderHex="#4D9470"
-          lipHex="#367555"
-          icon={<ArrowDownLeft className="h-4 w-4 text-[#206B47]" />}
-        >
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#206B47]">
-            Masuk ({state.monthPrefix})
-          </p>
-          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#206B47]">
+        <div className="rounded-[26px] border-2 border-[#5DA882] border-b-[4px] border-b-[#367555] bg-[#DCF3E7] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#206B47]">
+              Masuk ({state.monthPrefix})
+            </p>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#5DA882] bg-[#FCFEFF] text-[#206B47]">
+              <ArrowDownLeft className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#206B47]">
             +{mask(state.monthIncomeIdr)}
           </p>
-        </DocumentFolderCard>
+        </div>
 
-        <DocumentFolderCard
-          compact
-          variant="soft"
-          backHex="#E2965F"
-          flapHex="#FED6B8"
-          borderHex="#C97942"
-          lipHex="#A05827"
-          icon={<ArrowUpRight className="h-4 w-4 text-[#94471E]" />}
-        >
-          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#94471E]">
-            Keluar ({state.monthPrefix})
-          </p>
-          <p className="mt-1 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
+        <div className="rounded-[26px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FFE7D4] p-4 sm:p-5">
+          <div className="flex items-center justify-between gap-2">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#94471E]">
+              Keluar ({state.monthPrefix})
+            </p>
+            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#D4844A] bg-[#FCFEFF] text-[#94471E]">
+              <ArrowUpRight className="h-4 w-4" />
+            </span>
+          </div>
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
             -{mask(state.monthExpenseIdr)}
           </p>
-        </DocumentFolderCard>
+        </div>
       </section>
 
-      {/* Transaction Drawer */}
-      <AnimatePresence>
-        {txFormOpen && (
-          <motion.form
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            onSubmit={handleCreateTx}
-            className="duo-card space-y-4 rounded-[28px] p-5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                Catat Transaksi Baru
-              </h2>
+      {/* Transaction Pop-up Modal */}
+      <KindyModal
+        open={txFormOpen}
+        onClose={() => setTxFormOpen(false)}
+        title="Catat Transaksi Baru"
+        subtitle="Catat pemasukan, pengeluaran, atau transfer saldo antar kantong."
+      >
+        <form onSubmit={handleCreateTx} className="space-y-4">
+          {txError && (
+            <p className="text-xs font-bold text-[#942929]">{txError}</p>
+          )}
+
+          {/* 3 Transaction Types */}
+          <div className="grid grid-cols-3 gap-2">
+            {(
+              [
+                {
+                  id: "income",
+                  label: "Pemasukan",
+                  activeClass: "duo-btn-mint",
+                },
+                {
+                  id: "expense",
+                  label: "Pengeluaran",
+                  activeClass: "duo-btn-peach",
+                },
+                {
+                  id: "transfer",
+                  label: "Transfer",
+                  activeClass: "duo-card-active text-[#004E75]",
+                },
+              ] as const
+            ).map((item) => (
               <button
+                key={item.id}
                 type="button"
-                onClick={() => setTxFormOpen(false)}
-                aria-label="Tutup form"
-                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
+                onClick={() => setTxType(item.id)}
+                className={cn(
+                  "cursor-pointer rounded-full px-3 py-2 text-xs font-bold",
+                  txType === item.id
+                    ? item.activeClass
+                    : "duo-btn-secondary text-[#3C5269]"
+                )}
               >
-                <X className="h-4 w-4" />
+                {item.label}
               </button>
+            ))}
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Nominal (Rp)
+              </label>
+              <input
+                type="number"
+                required
+                min={1}
+                step={1}
+                value={amountInput}
+                onChange={(e) => setAmountInput(e.target.value)}
+                placeholder="Contoh: 50000"
+                className="duo-input w-full px-3.5 py-2 font-mono text-sm font-bold tabular-nums"
+              />
             </div>
 
-            {txError && (
-              <p className="text-xs font-bold text-[#942929]">{txError}</p>
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Tanggal
+              </label>
+              <KindyDatePicker
+                value={txDate}
+                align="right"
+                onChange={(val) => {
+                  if (val) setTxDate(val);
+                }}
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                {txType === "transfer" ? "Dari Kantong" : "Kantong"}
+              </label>
+              <KindySelect
+                value={pocketId}
+                onChange={setPocketId}
+                ariaLabel="Pilih kantong"
+                options={state.pockets.map((p) => ({
+                  value: p.id,
+                  label: p.name,
+                }))}
+              />
+            </div>
+
+            {txType === "transfer" ? (
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                  Ke Kantong
+                </label>
+                <KindySelect
+                  value={toPocketId}
+                  onChange={setToPocketId}
+                  align="right"
+                  ariaLabel="Pilih kantong tujuan"
+                  options={state.pockets.map((p) => ({
+                    value: p.id,
+                    label: p.name,
+                  }))}
+                />
+              </div>
+            ) : (
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                  Kategori
+                </label>
+                <KindySelect
+                  value={category}
+                  onChange={setCategory}
+                  align="right"
+                  ariaLabel="Pilih kategori transaksi"
+                  options={WALLET_CATEGORIES.map((c) => ({
+                    value: c,
+                    label: c,
+                  }))}
+                />
+              </div>
             )}
+          </div>
 
-            {/* 3 Transaction Types */}
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  {
-                    id: "income",
-                    label: "Pemasukan",
-                    activeClass: "duo-btn-mint",
-                  },
-                  {
-                    id: "expense",
-                    label: "Pengeluaran",
-                    activeClass: "duo-btn-peach",
-                  },
-                  {
-                    id: "transfer",
-                    label: "Transfer Kantong",
-                    activeClass: "duo-card-active text-[#004E75]",
-                  },
-                ] as const
-              ).map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setTxType(item.id)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-2 text-xs font-bold",
-                    txType === item.id
-                      ? item.activeClass
-                      : "duo-btn-secondary text-[#3C5269]"
-                  )}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                  Nominal (Rp)
-                </label>
-                <input
-                  type="number"
-                  required
-                  min={1}
-                  step={1}
-                  value={amountInput}
-                  onChange={(e) => setAmountInput(e.target.value)}
-                  placeholder="Contoh: 50000"
-                  className="duo-input w-full px-3.5 py-2 font-mono text-sm font-bold tabular-nums"
-                />
-              </div>
-
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                  {txType === "transfer" ? "Dari Kantong" : "Kantong"}
-                </label>
-                <select
-                  value={pocketId}
-                  onChange={(e) => setPocketId(e.target.value)}
-                  className="duo-input w-full px-3 py-2 text-xs font-bold"
-                >
-                  {state.pockets.map((p) => (
-                    <option key={p.id} value={p.id}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {txType === "transfer" ? (
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                    Ke Kantong
-                  </label>
-                  <select
-                    value={toPocketId}
-                    onChange={(e) => setToPocketId(e.target.value)}
-                    className="duo-input w-full px-3 py-2 text-xs font-bold"
-                  >
-                    {state.pockets.map((p) => (
-                      <option key={p.id} value={p.id}>
-                        {p.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              ) : (
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                    Kategori
-                  </label>
-                  <select
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    className="duo-input w-full px-3 py-2 text-xs font-bold"
-                  >
-                    {WALLET_CATEGORIES.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              )}
-
-              <div>
-                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                  Tanggal
-                </label>
-                <input
-                  type="date"
-                  value={txDate}
-                  onChange={(e) => setTxDate(e.target.value)}
-                  className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
-                />
-              </div>
-            </div>
-
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+              Catatan Transaksi
+            </label>
             <input
               type="text"
               maxLength={200}
@@ -504,27 +518,27 @@ export function WalletWorkspace({
               placeholder="Catatan singkat transaksi (opsional)"
               className="duo-input w-full px-4 py-2 text-xs font-medium"
             />
+          </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setTxFormOpen(false)}
-                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={savingTx}
-                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
-              >
-                {savingTx && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>Simpan Transaksi</span>
-              </button>
-            </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          <div className="flex justify-end gap-2 border-t-2 border-[#EBF1F6] pt-3">
+            <button
+              type="button"
+              onClick={() => setTxFormOpen(false)}
+              className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={savingTx}
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
+            >
+              {savingTx && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Simpan Transaksi</span>
+            </button>
+          </div>
+        </form>
+      </KindyModal>
 
       {/* Pockets Grid */}
       <section className="space-y-3">
@@ -548,57 +562,89 @@ export function WalletWorkspace({
           </p>
         )}
 
-        {pocketFormOpen && (
-          <form
-            onSubmit={handleCreatePocket}
-            className="duo-card flex flex-wrap items-center gap-2.5 rounded-[24px] p-4"
-          >
-            <input
-              type="text"
-              required
-              maxLength={60}
-              value={pocketName}
-              onChange={(e) => setPocketName(e.target.value)}
-              placeholder="Nama kantong (mis. Beli Buku)"
-              className="duo-input min-w-[160px] flex-1 px-3 py-2 text-xs font-bold"
-            />
-            <input
-              type="number"
-              min={0}
-              value={pocketTarget}
-              onChange={(e) => setPocketTarget(e.target.value)}
-              placeholder="Target Rp (opsional)"
-              className="duo-input w-40 px-3 py-2 font-mono text-xs font-bold"
-            />
-            <div className="flex items-center gap-1">
-              {POCKET_COLORS.map((c) => (
-                <button
-                  key={c.token}
-                  type="button"
-                  onClick={() => setPocketColor(c.token)}
-                  style={{ backgroundColor: c.css }}
-                  aria-label={`Warna ${c.label}`}
-                  className={cn(
-                    "h-6 w-6 cursor-pointer rounded-full border-2 border-[#7A94AC]",
-                    pocketColor === c.token
-                      ? "ring-2 ring-[#006BA0] ring-offset-1"
-                      : "opacity-80 hover:opacity-100"
-                  )}
-                />
-              ))}
+        <KindyModal
+          open={pocketFormOpen}
+          onClose={() => setPocketFormOpen(false)}
+          title="Tambah Kantong Baru"
+          subtitle="Pisahkan budget atau tabungan ke kartu kantong pilihanmu."
+          maxWidthClass="max-w-md"
+        >
+          <form onSubmit={handleCreatePocket} className="space-y-4">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Nama Kantong
+              </label>
+              <input
+                type="text"
+                required
+                maxLength={60}
+                value={pocketName}
+                onChange={(e) => setPocketName(e.target.value)}
+                placeholder="Mis. Tabungan Liburan"
+                className="duo-input w-full px-3.5 py-2 text-xs font-bold"
+              />
             </div>
-            <button
-              type="submit"
-              disabled={savingPocket}
-              className="duo-btn-butter cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
-            >
-              Buat
-            </button>
-          </form>
-        )}
 
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
-          {state.pockets.map((p) => {
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Target Nominal Rp (opsional)
+              </label>
+              <input
+                type="number"
+                min={0}
+                value={pocketTarget}
+                onChange={(e) => setPocketTarget(e.target.value)}
+                placeholder="Contoh: 500000"
+                className="duo-input w-full px-3.5 py-2 font-mono text-xs font-bold"
+              />
+            </div>
+
+            <div>
+              <p className="mb-1.5 text-[11px] font-bold text-[#3C5269]">
+                Warna Kartu
+              </p>
+              <div className="flex items-center gap-2">
+                {POCKET_COLORS.map((c) => (
+                  <button
+                    key={c.token}
+                    type="button"
+                    onClick={() => setPocketColor(c.token)}
+                    style={{ backgroundColor: c.css }}
+                    aria-label={`Warna ${c.label}`}
+                    className={cn(
+                      "h-7 w-7 cursor-pointer rounded-full border-2 border-[#7A94AC]",
+                      pocketColor === c.token
+                        ? "ring-2 ring-[#006BA0] ring-offset-2"
+                        : "opacity-80 hover:opacity-100"
+                    )}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="flex justify-end gap-2 border-t-2 border-[#EBF1F6] pt-3">
+              <button
+                type="button"
+                onClick={() => setPocketFormOpen(false)}
+                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={savingPocket}
+                className="duo-btn-butter cursor-pointer rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
+              >
+                Buat Kartu
+              </button>
+            </div>
+          </form>
+        </KindyModal>
+
+        {/* Credit-Card Styled Pockets */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+          {state.pockets.map((p, idx) => {
+            const cardTheme = pocketCardTheme(p.colorToken);
             const pct =
               p.targetAmountIdr && p.targetAmountIdr > 0
                 ? Math.max(
@@ -612,32 +658,58 @@ export function WalletWorkspace({
             return (
               <div
                 key={p.id}
-                style={{ backgroundColor: pocketBgCss(p.colorToken) }}
-                className="flex flex-col justify-between rounded-[28px] border-2 border-[#0F2033]/20 border-b-[4px] border-b-[#0F2033]/30 p-4"
+                style={{
+                  background: cardTheme.cardBg,
+                  borderColor: cardTheme.borderHex,
+                  borderBottomColor: cardTheme.lipHex,
+                }}
+                className="relative flex min-h-[168px] flex-col justify-between overflow-hidden rounded-[24px] border-2 border-b-[4px] p-4.5 text-[#0F2033]"
               >
-                <div className="flex items-start justify-between gap-2">
+                {/* Decorative Soft Card Arcs */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-10 -bottom-10 h-32 w-32 rounded-full bg-[#FCFEFF]/28"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -right-4 -top-10 h-24 w-24 rounded-full bg-[#FCFEFF]/20"
+                />
+
+                {/* Top Row: EMV Metallic Chip + Contactless + Delete */}
+                <div className="relative z-10 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]/25 bg-[#FFFDF8]">
-                      <WalletIcon className="h-3.5 w-3.5 text-[#0F2033]" />
+                    <span
+                      aria-hidden="true"
+                      style={{ backgroundColor: cardTheme.chipBg }}
+                      className="inline-flex h-6 w-8 items-center justify-center rounded-[6px] border-[1.5px] border-[#0F2033]/35"
+                    >
+                      <span className="h-3.5 w-4 rounded-[3px] border border-[#0F2033]/25" />
                     </span>
-                    <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
-                      {p.name}
-                    </span>
+                    <Wifi
+                      aria-hidden="true"
+                      className="h-4 w-4 rotate-90 text-[#0F2033]/55"
+                    />
                   </div>
-                  {!p.isDefault && (
+
+                  {!p.isDefault ? (
                     <button
                       type="button"
                       onClick={() => void handleDeletePocket(p.id)}
                       aria-label={`Hapus ${p.name}`}
-                      className="cursor-pointer rounded-full p-1 text-[#942929] hover:bg-[#F8FAFC]/60"
+                      className="cursor-pointer rounded-full p-1 text-[#942929] hover:bg-[#FCFEFF]/70"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
+                  ) : (
+                    <span className="font-mono text-[9px] font-extrabold tracking-widest text-[#0F2033]/55">
+                      KINDY CARD
+                    </span>
                   )}
                 </div>
 
-                <div className="mt-4">
-                  <p className="font-mono text-lg font-extrabold tabular-nums text-[#0F2033]">
+                {/* Middle: Balance & Optional Target */}
+                <div className="relative z-10 my-2.5">
+                  <p className="font-mono text-xl font-extrabold tracking-tight tabular-nums text-[#0F2033]">
                     {mask(p.balanceIdr)}
                   </p>
                   {p.targetAmountIdr && pct !== null && (
@@ -646,7 +718,7 @@ export function WalletWorkspace({
                         <span>Target {mask(p.targetAmountIdr)}</span>
                         <span>{pct}%</span>
                       </div>
-                      <div className="h-2.5 w-full overflow-hidden rounded-full border border-[#0F2033]/25 bg-[#FFFDF8] p-0.5">
+                      <div className="h-2 w-full overflow-hidden rounded-full border border-[#0F2033]/20 bg-[#FCFEFF]/90 p-0.5">
                         <div
                           style={{ width: `${pct}%` }}
                           className="h-full rounded-full bg-[#006BA0]"
@@ -655,13 +727,23 @@ export function WalletWorkspace({
                     </div>
                   )}
                 </div>
+
+                {/* Bottom Row: Pocket Name + Masked Card Digits */}
+                <div className="relative z-10 flex items-end justify-between gap-2 border-t border-[#0F2033]/12 pt-2">
+                  <span className="truncate font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+                    {p.name}
+                  </span>
+                  <span className="shrink-0 font-mono text-[10px] font-bold tracking-wider text-[#0F2033]/65 tabular-nums">
+                    •••• {String(idx + 1).padStart(4, "0")}
+                  </span>
+                </div>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* Spending Ring Activity + Transactions Ledger */}
+      {/* Spending Ring Activity (Bright Light Theme) + Transactions Ledger */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div className="lg:col-span-5">
           <SpendingRingCard
@@ -678,7 +760,6 @@ export function WalletWorkspace({
             }
             categories={spendingCategories}
             hideAmounts={hideAmounts}
-            darkCard
             className="h-full"
           />
         </div>

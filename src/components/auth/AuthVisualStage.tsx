@@ -20,7 +20,7 @@ export function AuthVisualStage({
       <div className="relative z-10 flex items-center justify-between">
         <Link
           href="/"
-          className="bento-interactive inline-flex items-center rounded-full bg-[#F8FAFC] px-3.5 py-1.5"
+          className="duo-btn-secondary inline-flex items-center rounded-full px-3.5 py-1.5"
         >
           <KindyLogo size="sm" />
         </Link>
@@ -40,7 +40,7 @@ export function AuthVisualStage({
         <div className="mt-5">
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="kindy-pill-btn inline-flex items-center gap-2 bg-[#FEE88C] px-5 py-3 text-sm font-bold text-[#0F2033]"
+            className="duo-btn-butter inline-flex items-center gap-2 rounded-full px-5 py-3 text-sm font-bold"
           >
             <ArrowLeftRight className="h-4 w-4 shrink-0" />
             <span>
@@ -55,7 +55,7 @@ export function AuthVisualStage({
       {/* Bottom Edge Speech Bubble + Peeking 2D Monster */}
       <div className="pointer-events-none relative z-10 flex w-full flex-col items-center">
         <div className="mb-3 flex w-full justify-end pr-8">
-          <KindySpeechBubble align="right" className="max-w-[260px]">
+          <KindySpeechBubble variant="soft" align="right" className="max-w-[260px]">
             <p className="text-xs font-bold leading-snug text-[#0F2033]">
               {isRegister
                 ? "Pelan-pelan aja bareng aku, nggak ada yang ngejar."

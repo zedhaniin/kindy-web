@@ -84,7 +84,7 @@ export function LandingNavbar({
             <a
               href="#cerita"
               tabIndex={isCollapsed ? -1 : 0}
-              className="kindy-pill-btn hidden bg-[#FBF7F0] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F2033] sm:inline-flex sm:px-4"
+              className="kindy-pill-btn hidden bg-[#FCFEFF] px-3.5 py-1.5 text-xs font-bold tracking-wide text-[#0F2033] sm:inline-flex sm:px-4"
             >
               TENTANG
             </a>
@@ -112,9 +112,9 @@ export function LandingNavbar({
             }
             transition={{ type: "spring", stiffness: 360, damping: 26 }}
             aria-label="Kindy — Kembali ke atas"
-            className="pointer-events-auto relative z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border-[1.5px] border-[#0F2033] bg-[#F8FAFC] shadow-[0_6px_18px_-6px_rgba(15,32,51,0.22)] transition-transform hover:scale-105 active:scale-[0.95] sm:h-11 sm:w-11"
+            className="pointer-events-auto relative z-20 inline-flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border-[1.5px] border-[#0F2033] bg-[#52B3EC] shadow-[0_6px_18px_-6px_rgba(15,32,51,0.22)] transition-transform hover:scale-105 active:scale-[0.95] sm:h-11 sm:w-11"
           >
-            <KindyBrandMark size="sm" showWordmark={false} />
+            <KindyBrandMark size="sm" iconSize={40} showWordmark={false} />
           </motion.a>
 
           {/* Right Auth Pills */}

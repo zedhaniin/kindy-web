@@ -49,7 +49,7 @@ const INITIAL_HABITS: LandingHabitItem[] = [
     id: "h4",
     title: "Kurangi layar sebelum tidur",
     done: false,
-    bg: "bg-[#FBF7F0]",
+    bg: "bg-[#F3F7FB]",
   },
 ];
 
@@ -361,7 +361,7 @@ export function LandingClientExperience({
     <div
       ref={rootRef}
       id="top"
-      className="kindy-light-lock relative min-h-screen w-full overflow-x-clip bg-[#FBF7F0] text-[#0F2033]"
+      className="kindy-light-lock relative min-h-screen w-full overflow-x-clip bg-[#F6F9FC] text-[#0F2033]"
       style={{ backgroundImage: "none" }}
     >
       <a

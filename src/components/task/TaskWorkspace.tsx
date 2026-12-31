@@ -16,6 +16,12 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import {
+  KindyDatePicker,
+  KindySelect,
+  KindyTimePicker,
+} from "@/components/ui/KindyFormControls";
+import { KindyModal } from "@/components/ui/KindyModal";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import type { TaskPriority, TaskStatus } from "@/db/schema";
 import { cn } from "@/lib/utils";
@@ -296,7 +302,7 @@ export function TaskWorkspace({
               )}
             >
               <span>{tab.label}</span>
-              <span className="rounded-full bg-[#FBF7F0] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#0F2033]">
+              <span className="rounded-full bg-[#F3F7FB] px-1.5 py-0.5 font-mono text-[10px] tabular-nums text-[#0F2033]">
                 {tab.count}
               </span>
             </button>
@@ -304,35 +310,23 @@ export function TaskWorkspace({
         })}
       </div>
 
-      {/* Add / Edit Inline Drawer */}
-      <AnimatePresence>
-        {formOpen && (
-          <motion.form
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            onSubmit={handleSaveForm}
-            className="duo-card space-y-4 rounded-[28px] p-5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                {editingId ? "Edit Task" : "Task Baru"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                aria-label="Tutup form"
-                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Add / Edit Pop-up Modal */}
+      <KindyModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title={editingId ? "Edit Task" : "Task Baru"}
+        subtitle="Otomatis masuk ke kalender jika diberi tanggal deadline."
+      >
+        <form onSubmit={handleSaveForm} className="space-y-4">
+          {error && (
+            <p className="text-xs font-bold text-[#942929]">{error}</p>
+          )}
 
-            {error && (
-              <p className="text-xs font-bold text-[#942929]">{error}</p>
-            )}
-
-            <div className="space-y-3">
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Judul Task
+              </label>
               <input
                 type="text"
                 required
@@ -342,7 +336,12 @@ export function TaskWorkspace({
                 placeholder="Apa yang mau dikerjain? Contoh: Rangkum bab 3 biologi"
                 className="duo-input w-full px-4 py-2.5 text-sm font-bold"
               />
+            </div>
 
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Catatan Tambahan
+              </label>
               <textarea
                 rows={2}
                 maxLength={2000}
@@ -351,69 +350,71 @@ export function TaskWorkspace({
                 placeholder="Catatan tambahan singkat (opsional)"
                 className="duo-input w-full px-4 py-2.5 text-xs font-medium sm:text-sm"
               />
+            </div>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                    Prioritas
-                  </label>
-                  <select
-                    value={priority}
-                    onChange={(e) => setPriority(e.target.value as TaskPriority)}
-                    className="duo-input w-full px-3 py-2 text-xs font-bold"
-                  >
-                    <option value="low">Santai</option>
-                    <option value="medium">Sedang</option>
-                    <option value="high">Penting</option>
-                  </select>
-                </div>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                  Prioritas
+                </label>
+                <KindySelect
+                  value={priority}
+                  onChange={(val) => setPriority(val as TaskPriority)}
+                  ariaLabel="Pilih prioritas tugas"
+                  options={[
+                    { value: "low", label: "Santai" },
+                    { value: "medium", label: "Sedang" },
+                    { value: "high", label: "Penting" },
+                  ]}
+                />
+              </div>
 
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                    Tanggal Deadline (opsional)
-                  </label>
-                  <input
-                    type="date"
-                    value={dueDate}
-                    onChange={(e) => setDueDate(e.target.value)}
-                    className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                  Tanggal Deadline
+                </label>
+                <KindyDatePicker
+                  value={dueDate}
+                  onChange={setDueDate}
+                  clearable
+                  placeholder="Tanpa tanggal"
+                />
+              </div>
 
-                <div>
-                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
-                    Jam Pengingat (opsional)
-                  </label>
-                  <input
-                    type="time"
-                    value={dueTime}
-                    onChange={(e) => setDueTime(e.target.value)}
-                    className="duo-input w-full px-3 py-2 font-mono text-xs font-bold"
-                  />
-                </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                  Jam Pengingat
+                </label>
+                <KindyTimePicker
+                  value={dueTime}
+                  onChange={setDueTime}
+                  clearable
+                  align="right"
+                  placeholder="Tanpa jam"
+                />
               </div>
             </div>
+          </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
-              >
-                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>{editingId ? "Simpan Perubahan" : "Simpan Task"}</span>
-              </button>
-            </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          <div className="flex justify-end gap-2 border-t-2 border-[#EBF1F6] pt-3">
+            <button
+              type="button"
+              onClick={() => setFormOpen(false)}
+              className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
+            >
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>{editingId ? "Simpan Perubahan" : "Simpan Task"}</span>
+            </button>
+          </div>
+        </form>
+      </KindyModal>
 
       {/* Task List */}
       {filteredTasks.length === 0 ? (
@@ -458,8 +459,8 @@ export function TaskWorkspace({
                     className={cn(
                       "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-colors",
                       isDone
-                        ? "border-[#3D8561] bg-[#206B47] text-[#FFFDF8]"
-                        : "border-[#7A94AC] bg-[#FFFDF8] hover:border-[#006BA0]"
+                        ? "border-[#3D8561] bg-[#206B47] text-[#FCFEFF]"
+                        : "border-[#7A94AC] bg-[#FCFEFF] hover:border-[#006BA0]"
                     )}
                   >
                     {isDone && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
@@ -481,20 +482,20 @@ export function TaskWorkspace({
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#C4D4E4] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#C4D4E4] bg-[#FCFEFF] px-2.5 py-0.5 font-bold text-[#0F2033]">
                         <SquareCheck className="h-3 w-3 text-[#006BA0]" />
                         <span>{prio.label}</span>
                       </span>
 
                       {task.dueDate && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FFFDF8]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FCFEFF]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Calendar className="h-3 w-3" />
                           <span>{task.dueDate}</span>
                         </span>
                       )}
 
                       {task.dueTime && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FFFDF8]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FCFEFF]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
                           <Clock className="h-3 w-3" />
                           <span>{task.dueTime.slice(0, 5)}</span>
                         </span>
@@ -503,7 +504,7 @@ export function TaskWorkspace({
                       {task.dueDate &&
                         task.dueDate < todayLocal &&
                         !isDone && (
-                          <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FFFDF8] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                          <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FCFEFF] px-2.5 py-0.5 font-bold text-[#0F2033]">
                             Masih bisa dilanjut pelan-pelan
                           </span>
                         )}
@@ -512,7 +513,7 @@ export function TaskWorkspace({
                 </div>
 
                 {/* Lightweight Pill Action Bar */}
-                <div className="inline-flex shrink-0 items-center gap-1 self-end rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] p-1 sm:self-center">
+                <div className="inline-flex shrink-0 items-center gap-1 self-end rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FCFEFF] p-1 sm:self-center">
                   {!isDone && (
                     <Link
                       href={`/focus?taskId=${task.id}`}

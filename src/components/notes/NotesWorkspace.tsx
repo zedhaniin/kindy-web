@@ -17,6 +17,8 @@ import {
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import { SwipeNoteRow } from "@/components/notes/SwipeNoteRow";
+import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
+import { KindySelect } from "@/components/ui/KindyFormControls";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import { cn } from "@/lib/utils";
 
@@ -36,17 +38,59 @@ export interface NoteDto {
 }
 
 const FOLDER_TOKENS = [
-  { token: "brand-pastel", label: "Biru", css: "var(--brand-pastel)" },
-  { token: "mood-calm-bg", label: "Sage", css: "var(--mood-calm-bg)" },
-  { token: "mood-happy-bg", label: "Mentega", css: "var(--mood-happy-bg)" },
-  { token: "mood-energized-bg", label: "Persik", css: "var(--mood-energized-bg)" },
-  { token: "mood-sad-bg", label: "Kabut", css: "var(--mood-sad-bg)" },
+  {
+    token: "brand-pastel",
+    label: "Biru",
+    css: "var(--brand-pastel)",
+    backHex: "#2F8AC4",
+    flapHex: "#8CCBF0",
+    borderHex: "#2674A6",
+    lipHex: "#1A5982",
+  },
+  {
+    token: "mood-calm-bg",
+    label: "Sage",
+    css: "var(--mood-calm-bg)",
+    backHex: "#389166",
+    flapHex: "#C6E8D6",
+    borderHex: "#2E7B55",
+    lipHex: "#205E3F",
+  },
+  {
+    token: "mood-happy-bg",
+    label: "Mentega",
+    css: "var(--mood-happy-bg)",
+    backHex: "#D99B00",
+    flapHex: "#FEE88C",
+    borderHex: "#B8860B",
+    lipHex: "#8F6600",
+  },
+  {
+    token: "mood-energized-bg",
+    label: "Persik",
+    css: "var(--mood-energized-bg)",
+    backHex: "#C97538",
+    flapHex: "#FED6B8",
+    borderHex: "#B5642B",
+    lipHex: "#8C4A1B",
+  },
+  {
+    token: "mood-sad-bg",
+    label: "Kabut",
+    css: "var(--mood-sad-bg)",
+    backHex: "#55779E",
+    flapHex: "#D6E2EE",
+    borderHex: "#446285",
+    lipHex: "#324A66",
+  },
 ] as const;
 
+function tokenMeta(token: string) {
+  return FOLDER_TOKENS.find((t) => t.token === token) ?? FOLDER_TOKENS[0];
+}
+
 function tokenToCss(token: string): string {
-  return (
-    FOLDER_TOKENS.find((t) => t.token === token)?.css ?? "var(--brand-pastel)"
-  );
+  return tokenMeta(token).css;
 }
 
 export function NotesWorkspace({
@@ -272,18 +316,16 @@ export function NotesWorkspace({
           />
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <select
+            <KindySelect
               value={folderId}
-              onChange={(e) => setFolderId(e.target.value)}
-              className="duo-input rounded-full px-3.5 py-2 text-xs font-bold"
-            >
-              <option value="">Tanpa Folder</option>
-              {folders.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
-                </option>
-              ))}
-            </select>
+              onChange={setFolderId}
+              ariaLabel="Pilih folder catatan"
+              className="min-w-[165px]"
+              options={[
+                { value: "", label: "Tanpa Folder" },
+                ...folders.map((f) => ({ value: f.id, label: f.name })),
+              ]}
+            />
 
             <button
               type="submit"
@@ -300,69 +342,29 @@ export function NotesWorkspace({
           </div>
         </form>
 
-        {/* Right: Folders + Search + Notes List (Peach Color-Block Filter Panel) */}
+        {/* Right: Photo-1 Layered Folder Grid + Search + Notes List */}
         <div className="space-y-4 lg:col-span-7">
-          {/* Folder Chips + Add Folder */}
-          <div className="space-y-3 rounded-[28px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8] p-4">
+          {/* Folder Cards & Search Panel */}
+          <div className="duo-card space-y-4 rounded-[28px] p-4 sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                <button
-                  type="button"
-                  onClick={() => setFolderFilter("all")}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1 text-xs font-bold",
-                    folderFilter === "all"
-                      ? "duo-btn-primary"
-                      : "duo-btn-secondary"
-                  )}
-                >
-                  Semua ({notes.length})
-                </button>
-                {folders.map((f) => (
-                  <div key={f.id} className="inline-flex items-center gap-1">
-                    <button
-                      type="button"
-                      onClick={() => setFolderFilter(f.id)}
-                      style={
-                        folderFilter === f.id
-                          ? { backgroundColor: tokenToCss(f.colorToken) }
-                          : undefined
-                      }
-                      className={cn(
-                        "cursor-pointer rounded-full px-3 py-1 text-xs font-bold",
-                        folderFilter === f.id
-                          ? "border-2 border-[#0F2033]/35 border-b-[3px] border-b-[#0F2033]/45 text-[#0F2033]"
-                          : "duo-btn-secondary"
-                      )}
-                    >
-                      {f.name}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteFolder(f.id)}
-                      aria-label={`Hapus folder ${f.name}`}
-                      className="cursor-pointer rounded-full p-1 text-[#0F2033]/75 hover:bg-[#F6C6C6] hover:text-[#942929]"
-                    >
-                      <X className="h-3 w-3" />
-                    </button>
-                  </div>
-                ))}
-              </div>
+              <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+                Folder Catatan
+              </p>
 
               <button
                 type="button"
                 onClick={() => setShowFolderForm((p) => !p)}
-                className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
+                className="duo-btn-butter inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
               >
-                <FolderPlus className="h-3.5 w-3.5 text-[#006BA0]" />
-                <span>Folder</span>
+                <FolderPlus className="h-3.5 w-3.5 text-[#0F2033]" />
+                <span>{showFolderForm ? "Tutup" : "+ Folder"}</span>
               </button>
             </div>
 
             {showFolderForm && (
               <form
                 onSubmit={handleCreateFolder}
-                className="flex flex-wrap items-center gap-2 border-t-2 border-[#D4844A]/35 pt-3"
+                className="flex flex-wrap items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] p-3"
               >
                 <input
                   type="text"
@@ -371,9 +373,9 @@ export function NotesWorkspace({
                   value={newFolderName}
                   onChange={(e) => setNewFolderName(e.target.value)}
                   placeholder="Nama folder baru..."
-                  className="duo-input min-w-0 flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
+                  className="duo-input min-w-[150px] flex-1 rounded-full px-3.5 py-1.5 text-xs font-medium"
                 />
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   {FOLDER_TOKENS.map((t) => (
                     <button
                       key={t.token}
@@ -392,12 +394,73 @@ export function NotesWorkspace({
                 </div>
                 <button
                   type="submit"
-                  className="duo-btn-butter cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
+                  className="duo-btn-primary cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold"
                 >
                   Buat
                 </button>
               </form>
             )}
+
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+              <DocumentFolderCard
+                compact
+                variant="soft"
+                backHex="#006BA0"
+                flapHex="#8CCBF0"
+                borderHex="#005580"
+                lipHex="#004266"
+                sheetCount={notes.length >= 3 ? 3 : notes.length === 2 ? 2 : 1}
+                selected={folderFilter === "all"}
+                onClick={() => setFolderFilter("all")}
+              >
+                <p className="truncate font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+                  Semua
+                </p>
+                <p className="font-mono text-[11px] font-bold tabular-nums text-[#0F2033]/75">
+                  {notes.length}
+                </p>
+              </DocumentFolderCard>
+
+              {folders.map((f) => {
+                const meta = tokenMeta(f.colorToken);
+                const count = notes.filter((n) => n.folderId === f.id).length;
+                return (
+                  <DocumentFolderCard
+                    key={f.id}
+                    compact
+                    variant="soft"
+                    backHex={meta.backHex}
+                    flapHex={meta.flapHex}
+                    borderHex={meta.borderHex}
+                    lipHex={meta.lipHex}
+                    sheetCount={count >= 3 ? 3 : count === 2 ? 2 : 1}
+                    selected={folderFilter === f.id}
+                    onClick={() => setFolderFilter(f.id)}
+                    trailing={
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void handleDeleteFolder(f.id);
+                        }}
+                        aria-label={`Hapus folder ${f.name}`}
+                        title="Hapus folder"
+                        className="cursor-pointer rounded-full p-1 text-[#0F2033]/65 hover:bg-[#F6C6C6] hover:text-[#942929]"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    }
+                  >
+                    <p className="truncate font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+                      {f.name}
+                    </p>
+                    <p className="font-mono text-[11px] font-bold tabular-nums text-[#0F2033]/75">
+                      {count}
+                    </p>
+                  </DocumentFolderCard>
+                );
+              })}
+            </div>
 
             <div className="relative">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#3C5269]" />

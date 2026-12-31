@@ -120,12 +120,12 @@ export function CodeSlots({
             onPaste={handlePaste}
             onFocus={(e) => e.target.select()}
             className={cn(
-              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all duration-150 focus:outline-none focus:-translate-y-0.5 focus:border-[#006BA0] focus:shadow-[0_3px_0_#006BA0]",
+              "h-13 w-11 sm:h-14 sm:w-12 rounded-2xl border-2 text-center font-mono text-xl sm:text-2xl font-bold tabular-nums transition-all duration-150 focus:outline-none focus:border-[#006BA0] focus:border-b-[4px] focus:border-b-[#004E75]",
               hasError
-                ? "border-[#0F2033] bg-[#F6C6C6] text-[#942929] shadow-[0_3px_0_#0F2033]"
+                ? "border-[#D47A7A] border-b-[4px] border-b-[#AC5252] bg-[#F6C6C6] text-[#7F1D1D]"
                 : digit
-                  ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033] shadow-[0_3px_0_#0F2033]"
-                  : "border-[#0F2033] bg-[#F8FAFC] text-[#0F2033] shadow-none hover:border-[#006BA0]"
+                  ? "border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] text-[#0F2033]"
+                  : "border-[#7A94AC] bg-[#FCFEFF] text-[#0F2033] hover:border-[#006BA0]"
             )}
           />
         </motion.div>

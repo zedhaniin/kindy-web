@@ -17,6 +17,7 @@ import {
   Unlink,
   X,
 } from "lucide-react";
+import { KindySelect } from "@/components/ui/KindyFormControls";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import type { ThemePreference } from "@/db/schema";
 import { cn } from "@/lib/utils";
@@ -469,27 +470,24 @@ export function SettingsView({
             >
               Zona Waktu Harian
             </label>
-            <select
+            <KindySelect
               id="set-timezone"
               value={timezone}
-              onChange={(e) => setTimezone(e.target.value)}
-              className="duo-input w-full px-4 py-2.5 text-sm font-bold"
-            >
-              {TIMEZONE_OPTIONS.map((tz) => (
-                <option key={tz.value} value={tz.value}>
-                  {tz.label}
-                </option>
-              ))}
-              {!TIMEZONE_OPTIONS.some((t) => t.value === timezone) && (
-                <option value={timezone}>{timezone}</option>
-              )}
-            </select>
+              onChange={setTimezone}
+              ariaLabel="Zona Waktu Harian"
+              options={[
+                ...TIMEZONE_OPTIONS,
+                ...(!TIMEZONE_OPTIONS.some((t) => t.value === timezone)
+                  ? [{ value: timezone, label: timezone }]
+                  : []),
+              ]}
+            />
           </div>
         </div>
 
         {/* Privacy Defaults & Water Target */}
         <div className="space-y-3 border-t-2 border-[#4BA3D6]/35 pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FFFDF8] px-4 py-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FCFEFF] px-4 py-3">
             <div>
               <p className="text-xs font-bold text-[#0F2033]">
                 Target Minum Harian (gelas)
@@ -512,7 +510,7 @@ export function SettingsView({
             />
           </div>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FFFDF8] px-4 py-3 text-xs">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FCFEFF] px-4 py-3 text-xs">
             <span className="font-bold text-[#0F2033]">
               Sembunyikan cuplikan Notes secara default
             </span>
@@ -524,7 +522,7 @@ export function SettingsView({
             />
           </label>
 
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FFFDF8] px-4 py-3 text-xs">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FCFEFF] px-4 py-3 text-xs">
             <span className="font-bold text-[#0F2033]">
               Sembunyikan nominal Wallet secara default
             </span>
@@ -561,7 +559,7 @@ export function SettingsView({
       {/* Security & Linked Providers (Butter Yellow Block) */}
       <div className="space-y-5 rounded-[28px] border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] p-6">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#CFA019] bg-[#FFFDF8]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#CFA019] bg-[#FCFEFF]">
             <Shield className="h-4 w-4 text-[#006BA0]" />
           </span>
           <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -570,7 +568,7 @@ export function SettingsView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border-2 border-[#CFA019] bg-[#FFFDF8] px-3.5 py-1 font-bold text-[#0F2033]">
+          <span className="rounded-full border-2 border-[#CFA019] bg-[#FCFEFF] px-3.5 py-1 font-bold text-[#0F2033]">
             Email: {initialUser.email}
           </span>
           {linkedProviders.map((p) => (
@@ -657,7 +655,7 @@ export function SettingsView({
                 "rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]",
                 gcalConnected
                   ? "border-[#CFA019] bg-[#FEE88C]"
-                  : "border-[#5DA882] bg-[#FFFDF8]"
+                  : "border-[#5DA882] bg-[#FCFEFF]"
               )}
             >
               {gcalConnected ? "Terhubung" : "Belum Terhubung"}
@@ -669,19 +667,19 @@ export function SettingsView({
           </p>
 
           {!initialGcal.configured ? (
-            <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FFFDF8] px-4 py-3 text-xs font-medium text-[#3C5269]">
+            <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-3 text-xs font-medium text-[#3C5269]">
               OAuth Google belum diisi di <code className="font-mono font-bold text-[#0F2033]">.env.local</code> (<code className="font-mono">GOOGLE_CLIENT_ID</code> &amp; <code className="font-mono">GOOGLE_CLIENT_SECRET</code>). Fitur ini langsung aktif begitu kredensial diisi.
             </div>
           ) : gcalConnected ? (
             <div className="space-y-3">
-              <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FFFDF8] px-4 py-2.5 text-xs">
+              <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-2.5 text-xs">
                 <span className="text-[#3C5269]">Akun Google: </span>
                 <span className="font-bold text-[#0F2033]">
                   {gcalEmail ?? "-"}
                 </span>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#5DA882] bg-[#FFFDF8] px-4 py-3 text-xs">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-3 text-xs">
                 <span className="font-bold text-[#0F2033]">
                   Auto-sync acara ke Google Calendar
                 </span>
@@ -793,11 +791,11 @@ export function SettingsView({
           </p>
 
           {!initialPush.configured || !initialPush.publicKey ? (
-            <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-4 py-3 text-xs font-medium text-[#3C5269]">
+            <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-4 py-3 text-xs font-medium text-[#3C5269]">
               VAPID key belum diisi di <code className="font-mono font-bold text-[#0F2033]">.env.local</code> (<code className="font-mono">NEXT_PUBLIC_VAPID_PUBLIC_KEY</code> &amp; <code className="font-mono">VAPID_PRIVATE_KEY</code>). Pengingat dalam aplikasi tetap berjalan normal di lonceng notifikasi.
             </div>
           ) : !pushSupported ? (
-            <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-4 py-3 text-xs font-medium text-[#3C5269]">
+            <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-4 py-3 text-xs font-medium text-[#3C5269]">
               Browser ini belum mendukung Push Notification atau sedang berjalan di mode non-HTTPS selain localhost.
             </div>
           ) : (
@@ -1008,7 +1006,7 @@ export function SettingsView({
 
             {deleteStep === 1 ? (
               <div className="space-y-3">
-                <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] p-3 text-xs font-medium text-[#0F2033]">
+                <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] p-3 text-xs font-medium text-[#0F2033]">
                   Tips lembut: Kalau hanya butuh jeda, kamu cukup keluar saja atau unduh JSON datamu dulu sebelum menghapus.
                 </div>
                 <div className="flex flex-wrap justify-end gap-2">

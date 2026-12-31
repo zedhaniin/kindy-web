@@ -35,7 +35,7 @@ function FaqHelpfulBar({
   return (
     <div
       aria-live="polite"
-      className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#FBF7F0] px-4 py-3"
+      className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[#F3F7FB] px-4 py-3"
     >
       <p className="text-xs font-semibold text-[#3C5269]">
         {voted
@@ -229,7 +229,7 @@ export function LandingClosingAndFaq({
       {/* Band 5: Warm Oat Cream Editorial Story + Hollow Display + Counter + FAQ (00:30–00:39) */}
       <section
         data-gsap-editorial
-        className="bg-[#FBF7F0] px-4 pt-14 pb-16 text-[#0F2033] sm:px-8 sm:pt-20 sm:pb-20"
+        className="bg-[#F6F9FC] px-4 pt-14 pb-16 text-[#0F2033] sm:px-8 sm:pt-20 sm:pb-20"
       >
         <div className="mx-auto max-w-5xl space-y-14">
           {/* Editorial Giant Typography with Hollow Outline Word ("ENTENG") */}
@@ -265,13 +265,14 @@ export function LandingClosingAndFaq({
             <DocumentFolderCard
               backHex="#006BA0"
               flapHex="#C6E8F8"
+              sheetCount={3}
               tiltClass="md:-rotate-1 md:hover:rotate-0"
-              icon={<Layers aria-hidden="true" className="h-4 w-4 text-[#006BA0]" />}
+              icon={<Layers aria-hidden="true" className="h-3 w-3 text-[#006BA0]" />}
             >
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F2033]/75">
                 Ruang Harian
               </p>
-              <p className="mt-1 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#006BA0] sm:text-4xl">
+              <p className="mt-0.5 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#006BA0] sm:text-4xl">
                 <span data-gsap-stat data-target="6" className="tabular-nums">
                   6
                 </span>{" "}
@@ -282,12 +283,13 @@ export function LandingClosingAndFaq({
             <DocumentFolderCard
               backHex="#D99B00"
               flapHex="#FEE88C"
-              icon={<Smile aria-hidden="true" className="h-4 w-4 text-[#B45309]" />}
+              sheetCount={2}
+              icon={<Smile aria-hidden="true" className="h-3 w-3 text-[#B45309]" />}
             >
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F2033]/75">
                 Ekspresi Harian
               </p>
-              <p className="mt-1 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#0F2033] sm:text-4xl">
+              <p className="mt-0.5 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#0F2033] sm:text-4xl">
                 <span data-gsap-stat data-target="7" className="tabular-nums">
                   7
                 </span>{" "}
@@ -298,13 +300,14 @@ export function LandingClosingAndFaq({
             <DocumentFolderCard
               backHex="#206B47"
               flapHex="#C6E8D6"
+              sheetCount={3}
               tiltClass="md:rotate-1 md:hover:rotate-0"
-              icon={<ShieldCheck aria-hidden="true" className="h-4 w-4 text-[#206B47]" />}
+              icon={<ShieldCheck aria-hidden="true" className="h-3 w-3 text-[#206B47]" />}
             >
               <p className="text-xs font-extrabold uppercase tracking-wider text-[#0F2033]/75">
                 Tanpa Iklan
               </p>
-              <p className="mt-1 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#206B47] sm:text-4xl">
+              <p className="mt-0.5 font-[family-name:var(--font-titan)] text-3xl leading-tight text-[#206B47] sm:text-4xl">
                 Gratis
               </p>
             </DocumentFolderCard>
@@ -456,7 +459,7 @@ export function LandingClosingAndFaq({
                       }
                       className={cn(
                         "flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors",
-                        isOpen ? "bg-[#C6E8F8]/65" : "hover:bg-[#FBF7F0]"
+                        isOpen ? "bg-[#C6E8F8]/65" : "hover:bg-[#F3F7FB]"
                       )}
                     >
                       <span className="text-xs font-bold leading-snug text-[#0F2033] sm:text-sm">

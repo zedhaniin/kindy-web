@@ -390,7 +390,7 @@ export function LandingFeatureBento({
               type="button"
               onClick={prevSlide}
               aria-label="Slide fitur sebelumnya"
-              className="hidden sm:inline-flex absolute top-1/2 -left-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-left-14 lg:-left-16"
+              className="hidden sm:inline-flex absolute top-1/2 -left-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FCFEFF] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-left-14 lg:-left-16"
             >
               <ArrowLeft aria-hidden="true" className="h-5 w-5" />
             </button>
@@ -400,7 +400,7 @@ export function LandingFeatureBento({
               type="button"
               onClick={nextSlide}
               aria-label="Slide fitur berikutnya"
-              className="hidden sm:inline-flex absolute top-1/2 -right-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-right-14 lg:-right-16"
+              className="hidden sm:inline-flex absolute top-1/2 -right-6 z-40 h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FCFEFF] text-[#0F2033] shadow-[0_4px_0_#0F2033] transition-transform hover:-translate-y-[calc(50%+2px)] active:translate-y-[calc(-50%+1px)] md:-right-14 lg:-right-16"
             >
               <ArrowRight aria-hidden="true" className="h-5 w-5" />
             </button>
@@ -999,7 +999,7 @@ export function LandingFeatureBento({
                                   <span
                                     className={cn(
                                       "inline-flex h-4 w-4 items-center justify-center rounded border border-[#0F2033]",
-                                      t.done ? "bg-[#006BA0] text-[#F8FAFC]" : "bg-[#FBF7F0]"
+                                      t.done ? "bg-[#006BA0] text-[#F8FAFC]" : "bg-[#FCFEFF]"
                                     )}
                                   >
                                     {t.done && <Check aria-hidden="true" className="h-3 w-3" />}
@@ -1231,12 +1231,12 @@ export function LandingFeatureBento({
             type="button"
             onClick={prevSlide}
             aria-label="Slide sebelumnya"
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FCFEFF] text-[#0F2033] sm:hidden"
           >
             <ArrowLeft aria-hidden="true" className="h-4 w-4" />
           </button>
 
-          <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#FBF7F0]/15 px-3 py-1.5">
+          <div className="inline-flex items-center gap-1.5 rounded-full border-[1.5px] border-[#0F2033] bg-[#FCFEFF]/15 px-3 py-1.5">
             {SLIDE_META.map((s, idx) => (
               <button
                 key={s.key}
@@ -1249,7 +1249,7 @@ export function LandingFeatureBento({
                   "h-2.5 cursor-pointer rounded-full border border-[#0F2033] transition-[width,background-color]",
                   activeSlide === idx
                     ? "w-7 bg-[#FEE88C]"
-                    : "w-2.5 bg-[#FBF7F0]/75 hover:bg-[#FBF7F0]"
+                    : "w-2.5 bg-[#FCFEFF]/75 hover:bg-[#FCFEFF]"
                 )}
               />
             ))}
@@ -1259,7 +1259,7 @@ export function LandingFeatureBento({
             type="button"
             onClick={nextSlide}
             aria-label="Slide berikutnya"
-            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FBF7F0] text-[#0F2033] sm:hidden"
+            className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-2 border-[#0F2033] bg-[#FCFEFF] text-[#0F2033] sm:hidden"
           >
             <ArrowRight aria-hidden="true" className="h-4 w-4" />
           </button>

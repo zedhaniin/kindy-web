@@ -213,9 +213,9 @@ export function ActivityRingsCard({
                   isSoft
                     ? active
                       ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C]"
-                      : "border-2 border-[#DCE6F0] bg-[#FBF7F0]"
+                      : "border-2 border-[#DCE6F0] bg-[#F3F7FB]"
                     : cn(
-                        "border-[1.5px] border-[#0F2033] bg-[#FBF7F0]",
+                        "border-[1.5px] border-[#0F2033] bg-[#FCFEFF]",
                         active && "bg-[#FEE88C] shadow-[0_2px_0_#0F2033]"
                       )
                 )}

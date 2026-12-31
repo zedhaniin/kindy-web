@@ -3,9 +3,9 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface DocumentFolderCardProps {
-  /** Solid back tab & outer frame hex color (e.g. #006BA0, #D99B00, #206B47) */
+  /** Deeper back shell & tab ear hex color */
   backHex: string;
-  /** Front pocket & stepped tab ear pastel hex color (e.g. #C6E8F8, #FEE88C, #C6E8D6) */
+  /** Front pocket flap hex color */
   flapHex: string;
   /** Visual variant: "bold" keeps #0F2033 outline+shadow (Landing /), "soft" uses same-hue border & lip (v4.1 inside app) */
   variant?: "bold" | "soft";
@@ -13,11 +13,19 @@ export interface DocumentFolderCardProps {
   borderHex?: string;
   /** Optional same-hue 4px bottom lip hex for variant="soft" */
   lipHex?: string;
-  /** Icon rendered inside the raised badge on the folder ear */
-  icon: ReactNode;
+  /** Optional icon prop retained for caller compatibility */
+  icon?: ReactNode;
+  /** Retained for caller compatibility */
+  sheetCount?: number;
+  /** Optional trailing corner slot (e.g. quick action button or delete trigger) */
+  trailing?: ReactNode;
+  /** Retained for caller compatibility */
+  hideDots?: boolean;
+  /** Whether this folder is currently selected/active */
+  selected?: boolean;
   /** Optional micro-tilt class (respecting prefers-reduced-motion in parent/CSS) */
   tiltClass?: string;
-  /** Slightly tighter padding for dashboard metric grids */
+  /** Slightly tighter padding for compact grids */
   compact?: boolean;
   /** Optional navigation target */
   href?: string;
@@ -28,9 +36,9 @@ export interface DocumentFolderCardProps {
 }
 
 /**
- * Tactile Document-Folder card matching Kindy v4.0/v4.1:
- * solid back layer, peeking warm-paper sheet, stepped tab ear + smooth S-curve,
- * and front pocket ("bold" for Landing /, "soft" same-hue lip for inside app).
+ * Clean 2.5D macOS-inspired Folder Card:
+ * smooth top-left curved tab ear, single clean peeking paper strip (#FCFEFF),
+ * and soft front pocket flap with zero inner clutter.
  */
 export function DocumentFolderCard({
   backHex,
@@ -38,7 +46,8 @@ export function DocumentFolderCard({
   variant = "bold",
   borderHex,
   lipHex,
-  icon,
+  trailing,
+  selected = false,
   tiltClass,
   compact = false,
   href,
@@ -51,137 +60,146 @@ export function DocumentFolderCard({
   const resolvedBorder = isSoft ? (borderHex ?? backHex) : "#0F2033";
   const resolvedLip = isSoft ? (lipHex ?? resolvedBorder) : "#0F2033";
 
-  const inner = (
+  const content = (
     <div
-      style={{
-        backgroundColor: backHex,
-        borderColor: resolvedBorder,
-        ...(isSoft
-          ? {
-              borderBottomWidth: "4px",
-              borderBottomColor: resolvedLip,
-            }
-          : undefined),
-      }}
       className={cn(
-        "flex h-full flex-col rounded-[26px] border-2 transition-all duration-150",
-        isSoft
-          ? cn(
-              compact ? "p-2" : "rounded-[28px] p-2.5",
-              interactive && "hover:brightness-[0.985] active:translate-y-[2px]"
-            )
-          : cn(
-              "shadow-[0_5px_0_#0F2033]",
-              compact ? "p-2" : "rounded-[28px] p-2.5 shadow-[0_6px_0_#0F2033]",
-              interactive &&
-                "hover:-translate-y-0.5 active:translate-y-0.5 active:shadow-[0_2px_0_#0F2033]"
-            ),
+        "group relative flex h-full flex-col transition-all duration-150 select-none",
+        interactive &&
+          (isSoft
+            ? "hover:-translate-y-0.5 active:translate-y-[2px]"
+            : "hover:-translate-y-1 active:translate-y-0.5"),
         tiltClass,
         className
       )}
     >
-      {/* Clean Peeking Inner Paper Sheet */}
-      <div
-        aria-hidden="true"
-        style={{ borderColor: resolvedBorder }}
-        className={cn(
-          "mx-1.5 rounded-t-[14px] border-2 border-b-0 bg-[#FFFDF8]",
-          compact ? "-mb-9 h-11" : "-mb-11 h-14 rounded-t-[16px]"
-        )}
-      />
-
-      {/* Stepped Folder Tab Ear + Smooth Seamless S-Curve Connector */}
-      <div className="relative z-20 -mb-[4px] flex items-end">
+      {/* Top Clean Curved Tab Ear + Seamless Shoulder */}
+      <div className="relative z-10 -mb-[2px] flex items-end">
         <div
           style={{
-            backgroundColor: flapHex,
+            backgroundColor: backHex,
             borderTopColor: resolvedBorder,
             borderLeftColor: resolvedBorder,
           }}
           className={cn(
-            "flex items-center justify-center rounded-tl-[18px] border-t-2 border-l-2 pt-0.5 pb-[2px]",
+            "border-t-2 border-l-2",
             compact
-              ? "h-[40px] w-[64px] rounded-tl-[16px]"
-              : "h-[46px] w-[74px] rounded-tl-[20px]"
+              ? "h-[20px] w-[62px] rounded-tl-[16px]"
+              : "h-[24px] w-[78px] rounded-tl-[18px]"
           )}
-        >
-          <span
-            style={{
-              borderColor: resolvedBorder,
-              ...(isSoft ? { borderBottomWidth: "2.5px", borderBottomColor: resolvedLip } : undefined),
-            }}
-            className={cn(
-              "inline-flex items-center justify-center rounded-xl border-[1.5px] bg-[#FFFDF8]",
-              !isSoft && "bg-[#F8FAFC] shadow-[0_2px_0_#0F2033]",
-              compact ? "h-7 w-7" : "h-8 w-8"
-            )}
-          >
-            {icon}
-          </span>
-        </div>
+        />
 
         <svg
           aria-hidden="true"
-          viewBox="0 0 36 46"
+          viewBox="0 0 36 24"
           className={cn(
             "-ml-[1px] shrink-0 overflow-visible",
-            compact ? "h-[40px] w-8" : "h-[46px] w-9"
+            compact ? "h-[20px] w-7" : "h-[24px] w-8"
           )}
         >
           <path
-            d="M 0 1 C 14 1, 20 43, 36 43 L 36 46 L 0 46 Z"
-            fill={flapHex}
+            d="M 0 1 C 12 1, 16 14, 34 14 L 36 14 L 36 24 L 0 24 Z"
+            fill={backHex}
           />
           <path
-            d="M 0 1 C 14 1, 20 43, 36 43"
+            d="M 0 1 C 12 1, 16 14, 36 14"
             fill="none"
             stroke={resolvedBorder}
             strokeWidth="2"
             strokeLinecap="round"
           />
         </svg>
+
+        <div
+          style={{
+            backgroundColor: backHex,
+            borderTopColor: resolvedBorder,
+            borderRightColor: resolvedBorder,
+          }}
+          className={cn(
+            "-ml-[1px] flex-1 border-t-2 border-r-2",
+            compact
+              ? "h-[11px] rounded-tr-[14px]"
+              : "h-[13px] rounded-tr-[16px]"
+          )}
+        />
       </div>
 
-      {/* Front Folder Pocket */}
+      {/* Folder Shell + Single Clean Peeking Paper + Smooth Front Flap */}
       <div
         style={{
-          backgroundColor: flapHex,
+          backgroundColor: backHex,
           borderColor: resolvedBorder,
+          ...(isSoft
+            ? {
+                borderBottomWidth: "4px",
+                borderBottomColor: resolvedLip,
+              }
+            : undefined),
         }}
         className={cn(
-          "relative z-10 flex flex-1 flex-col justify-end rounded-b-[18px] rounded-tr-[18px] border-2",
-          compact
-            ? "px-4 pt-3 pb-4"
-            : "rounded-b-[20px] rounded-tr-[20px] px-5 pt-4 pb-5"
+          "relative flex flex-1 flex-col overflow-hidden rounded-b-[22px] border-2 border-t-0",
+          selected &&
+            "ring-[3px] ring-[#006BA0] ring-offset-2 ring-offset-[#FBF7F0]",
+          !isSoft && "shadow-[0_6px_0_#0F2033]",
+          interactive && !isSoft && "group-active:shadow-[0_2px_0_#0F2033]"
         )}
       >
-        {children}
+        {/* Single Clean Peeking White Sheet */}
+        <div
+          aria-hidden="true"
+          className={cn(
+            "mx-2.5 rounded-t-[10px] bg-[#FCFEFF] transition-transform duration-200 group-hover:-translate-y-0.5",
+            compact ? "mt-1.5 h-4.5" : "mt-2 h-5.5"
+          )}
+        />
+
+        {/* Smooth Front Pocket Overlapping the Paper Edge */}
+        <div
+          style={{
+            backgroundColor: flapHex,
+            borderTopColor: isSoft
+              ? "rgba(252, 254, 255, 0.78)"
+              : resolvedBorder,
+          }}
+          className={cn(
+            "relative z-20 -mt-2 flex flex-1 items-end justify-between gap-2 rounded-t-[14px] border-t-2",
+            "bg-[linear-gradient(180deg,rgba(252,254,255,0.22)_0%,rgba(15,32,51,0.03)_100%)]",
+            compact ? "px-4 pt-3 pb-3.5" : "px-5 pt-3.5 pb-4.5"
+          )}
+        >
+          <div className="min-w-0 flex-1">{children}</div>
+          {trailing && <div className="shrink-0">{trailing}</div>}
+        </div>
       </div>
     </div>
   );
 
   if (href) {
     return (
-      <Link
-        href={href}
-        className="block h-full rounded-[28px] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006BA0]"
-      >
-        {inner}
+      <Link href={href} className="block h-full focus:outline-none">
+        {content}
       </Link>
     );
   }
 
   if (onClick) {
     return (
-      <button
-        type="button"
+      <div
+        role="button"
+        tabIndex={0}
         onClick={onClick}
-        className="block h-full w-full cursor-pointer rounded-[28px] text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006BA0]"
+        onKeyDown={(e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            onClick();
+          }
+        }}
+        className="block h-full cursor-pointer text-left focus:outline-none"
       >
-        {inner}
-      </button>
+        {content}
+      </div>
     );
   }
 
-  return inner;
+  return content;
 }

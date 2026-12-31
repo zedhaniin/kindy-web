@@ -72,7 +72,7 @@ export function BreathingModal({
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0.94, opacity: 0 }}
             onClick={(e) => e.stopPropagation()}
-            className="duo-card relative w-full max-w-sm rounded-[32px] bg-[#FBF7F0] p-7 text-center"
+            className="duo-card relative w-full max-w-sm rounded-[32px] bg-[#FCFEFF] p-7 text-center"
           >
             <button
               type="button"

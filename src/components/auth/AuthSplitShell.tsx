@@ -14,28 +14,28 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
   const isRegister = pathname.startsWith("/register");
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-between overflow-x-hidden bg-bg-base text-text-primary antialiased lg:justify-center lg:px-6 lg:py-8">
+    <div className="kindy-app relative flex min-h-screen w-full flex-col items-center justify-between overflow-x-hidden bg-[#F6F9FC] text-[#0F2033] antialiased lg:justify-center lg:px-6 lg:py-8">
       <PloppBackdropShapes variant="canvas" />
 
       {/* Mobile Header */}
       <header className="flex w-full max-w-md items-center justify-between gap-2 px-5 pt-5 pb-2 lg:hidden">
         <Link
           href="/"
-          className="inline-flex items-center rounded-full border-2 border-[#0F2033] bg-[#F8FAFC] px-3 py-1 shadow-[0_3px_0_#0F2033]"
+          className="duo-btn-secondary inline-flex items-center rounded-full px-3 py-1"
         >
           <KindyLogo size="sm" />
         </Link>
         <div className="flex items-center gap-2">
           <Link
             href="/"
-            className="bento-interactive inline-flex items-center gap-1 rounded-full bg-[#F8FAFC] px-3 py-1.5 text-xs font-bold text-[#0F2033]"
+            className="duo-btn-secondary inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold"
           >
             <ArrowLeft className="h-3 w-3" />
             <span>Beranda</span>
           </Link>
           <Link
             href={isRegister ? "/login" : "/register"}
-            className="bento-interactive rounded-full bg-[#FEE88C] px-3.5 py-1.5 text-xs font-bold text-[#0F2033]"
+            className="duo-btn-butter rounded-full px-3.5 py-1.5 text-xs font-bold"
           >
             {isRegister ? "Masuk" : "Daftar"}
           </Link>
@@ -43,10 +43,10 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Desktop Split-Card Container / Mobile Form Body */}
-      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[32px] lg:border-2 lg:border-[#0F2033] lg:bg-[#F8FAFC] lg:p-0 lg:shadow-[0_6px_0_#0F2033]">
+      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[32px] lg:border-2 lg:border-[#DCE6F0] lg:border-b-[5px] lg:border-b-[#C4D4E4] lg:bg-[#FCFEFF] lg:p-0">
         {/* Form Column */}
         <div
-          className={`relative z-10 w-full rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-6 shadow-[0_6px_0_#0F2033] lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:px-11 lg:py-9 lg:shadow-none lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 w-full rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-6 lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:border-b-0 lg:bg-transparent lg:px-11 lg:py-9 lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isRegister ? "lg:translate-x-0" : "lg:translate-x-full"
           }`}
         >
@@ -73,10 +73,10 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
 
         {/* Desktop Sliding Curtain Overlay (cleanly inset-clipped inside rounded split-card) */}
         <div
-          className={`hidden lg:block absolute -inset-y-[2px] left-0 z-20 w-1/2 overflow-hidden border-2 border-[var(--border-ui)] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`hidden lg:block absolute inset-y-0 left-0 z-20 w-1/2 overflow-hidden transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isRegister
-              ? "translate-x-full rounded-l-[4.5rem] bg-[var(--auth-register-panel)] text-[var(--auth-register-fg)]"
-              : "translate-x-0 rounded-r-[4.5rem] bg-[var(--auth-login-panel)] text-[var(--auth-login-fg)]"
+              ? "translate-x-full rounded-l-[4.5rem] border-l-2 border-[#5DA882] bg-[#C6E8D6] text-[#0F2033]"
+              : "translate-x-0 rounded-r-[4.5rem] border-r-2 border-[#004E75] bg-[#006BA0] text-[#F8FAFC]"
           }`}
         >
           <AuthVisualStage isRegister={isRegister} />
@@ -87,6 +87,7 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none mt-2 flex w-full flex-col items-center overflow-hidden pt-1 transition-opacity lg:hidden [@media(max-height:700px)]:scale-90 [@media(max-height:700px)]:opacity-70 [@media(max-height:580px)]:hidden">
         <MoodPeekMonster
           mood={isRegister ? "calm" : null}
+          outlined
           size={176}
           className="-mb-1"
         />

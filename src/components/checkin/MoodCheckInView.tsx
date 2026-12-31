@@ -156,7 +156,7 @@ export function MoodCheckInView({
       {/* Top Header + Cancel */}
       <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
+          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FCFEFF] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
             CHECK-IN HARIAN · +15 XP
           </span>
           <p className="mt-2 font-[family-name:var(--font-hand)] text-lg font-bold leading-none text-[#006BA0] sm:text-xl">
@@ -309,7 +309,7 @@ export function MoodCheckInView({
                   className={cn(
                     "inline-flex h-8 w-8 items-center justify-center rounded-xl transition-transform group-hover:scale-105",
                     active
-                      ? "border-2 border-[#005885] border-b-[3px] border-b-[#004266] bg-[#006BA0] text-[#FFFDF8]"
+                      ? "border-2 border-[#005885] border-b-[3px] border-b-[#004266] bg-[#006BA0] text-[#FCFEFF]"
                       : "text-[#3C5269] group-hover:bg-[#E4ECF4] group-hover:text-[#0F2033]"
                   )}
                 >
@@ -347,7 +347,7 @@ export function MoodCheckInView({
                     "cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-colors",
                     active
                       ? "duo-btn-butter"
-                      : "border-2 border-[#DCE6F0] bg-[#FBF7F0] text-[#3C5269] hover:border-[#7A94AC] hover:text-[#0F2033]"
+                      : "border-2 border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] hover:border-[#7A94AC] hover:text-[#0F2033]"
                   )}
                 >
                   {tag}

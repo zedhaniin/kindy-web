@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  Bell,
   Check,
   Droplets,
   Dumbbell,
@@ -17,6 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { KindyTimePicker } from "@/components/ui/KindyFormControls";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import {
   ActivityRingsCard,
@@ -310,11 +310,11 @@ export function WellnessWorkspace({
                   className="duo-input min-w-0 flex-1 px-3 py-2 text-xs font-medium"
                 />
               </div>
-              <input
-                type="time"
+              <KindyTimePicker
                 value={reminderTime}
-                onChange={(e) => setReminderTime(e.target.value)}
-                className="duo-input px-3 py-2 font-mono text-xs font-bold"
+                onChange={setReminderTime}
+                clearable
+                placeholder="Jam pengingat"
               />
             </div>
             <div className="flex justify-end">
@@ -362,7 +362,7 @@ export function WellnessWorkspace({
             </div>
 
             <div className="space-y-3 text-center sm:col-span-8 sm:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7EBCE0] bg-[#FFFDF8] px-3 py-1 text-xs font-bold text-[#0F2033]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7EBCE0] bg-[#FCFEFF] px-3 py-1 text-xs font-bold text-[#0F2033]">
                 <Droplets className="h-3.5 w-3.5 text-[#006BA0]" />
                 <span>Water Tracker Harian</span>
               </div>
@@ -402,18 +402,15 @@ export function WellnessWorkspace({
                   <span>+1 Gelas</span>
                 </button>
 
-                <label className="inline-flex items-center gap-2 rounded-full border-2 border-[#7EBCE0] bg-[#FFFDF8] px-3 py-1.5 text-[11px] font-bold text-[#0F2033]">
-                  <Bell className="h-3 w-3 text-[#006BA0]" />
-                  <span>Pengingat:</span>
-                  <input
-                    type="time"
-                    value={waterHabit.reminderTime?.slice(0, 5) ?? ""}
-                    onChange={(e) =>
-                      void handleUpdateReminder(waterHabit, e.target.value)
-                    }
-                    className="bg-transparent font-mono text-[11px] font-bold text-[#0F2033] focus:outline-none"
-                  />
-                </label>
+                <KindyTimePicker
+                  compact
+                  clearable
+                  prefixLabel="Pengingat:"
+                  value={waterHabit.reminderTime?.slice(0, 5) ?? ""}
+                  onChange={(next) =>
+                    void handleUpdateReminder(waterHabit, next)
+                  }
+                />
               </div>
             </div>
           </section>
@@ -429,7 +426,7 @@ export function WellnessWorkspace({
             <div
               key={h.id}
               style={{
-                backgroundColor: h.completed ? style.bg : "#FFFDF8",
+                backgroundColor: h.completed ? style.bg : "#FCFEFF",
                 borderColor: h.completed ? style.border : "#DCE6F0",
                 borderBottomColor: h.completed ? style.lip : "#C4D4E4",
               }}
@@ -469,17 +466,12 @@ export function WellnessWorkspace({
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#DCE6F0] pt-3">
-                <label className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3 py-1 text-[11px] font-bold text-[#0F2033]">
-                  <Bell className="h-3 w-3 text-[#006BA0]" />
-                  <input
-                    type="time"
-                    value={h.reminderTime?.slice(0, 5) ?? ""}
-                    onChange={(e) =>
-                      void handleUpdateReminder(h, e.target.value)
-                    }
-                    className="bg-transparent font-mono text-[11px] font-bold text-[#0F2033] focus:outline-none"
-                  />
-                </label>
+                <KindyTimePicker
+                  compact
+                  clearable
+                  value={h.reminderTime?.slice(0, 5) ?? ""}
+                  onChange={(next) => void handleUpdateReminder(h, next)}
+                />
 
                 <div className="flex items-center gap-2">
                   <button

@@ -25,7 +25,7 @@ export function KindySpeechBubble({
         : "left-1/2 -translate-x-1/2";
 
   const isSoft = variant === "soft";
-  const tailFill = isSoft ? "#FFFDF8" : "var(--bg-surface)";
+  const tailFill = isSoft ? "#FCFEFF" : "var(--bg-surface)";
   const tailStroke = isSoft ? "#C4D4E4" : "var(--border-ui)";
 
   return (
@@ -33,7 +33,7 @@ export function KindySpeechBubble({
       className={cn(
         "relative inline-block rounded-2xl px-4 py-2.5 text-text-primary",
         isSoft
-          ? "border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FFFDF8]"
+          ? "border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF]"
           : "border-2 border-[var(--border-ui)] bg-bg-surface shadow-[3px_4px_0_var(--neo-shadow)]",
         className
       )}

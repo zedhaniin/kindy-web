@@ -319,7 +319,7 @@ export function SpendingRingCard({
               ? "rounded-[28px] border-2 border-[#1E3A54] border-b-[4px] border-b-[#07131F] bg-[#0F2033] p-5 text-[#F8FAFC]"
               : "rounded-[28px] border-2 border-[#0F2033] bg-[#0F2033] p-5 text-[#F8FAFC] shadow-[0_6px_0_#006BA0]"
             : isSoft
-              ? "duo-card rounded-[28px] p-5"
+              ? "rounded-[28px] border-2 border-[#7EBCE0] border-b-[4px] border-b-[#4BA3D6] bg-[linear-gradient(155deg,#FCFEFF_0%,#EBF6FD_100%)] p-5 text-[#0F2033]"
               : "rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]",
         className
       )}
@@ -411,7 +411,7 @@ export function SpendingRingCard({
             {/* Top Selection Pointer */}
             <path
               d={`M${C - 5} 3 L${C + 5} 3 L${C} 10 Z`}
-              className={darkCard ? "fill-[#FEE88C]" : "fill-[#0F2033] dark:fill-[#F8FAFC]"}
+              className={darkCard ? "fill-[#FEE88C]" : "fill-[#006BA0]"}
             />
           </svg>
 
@@ -468,7 +468,7 @@ export function SpendingRingCard({
                         : "border-[#6E97B8]/35 bg-[#17293B]/65 text-[#C6E8F8] hover:border-[#6E97B8] hover:bg-[#17293B]"
                       : active
                         ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
-                        : "border-[#0F2033]/25 bg-[#FBF7F0] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
+                        : "border-[#0F2033]/25 bg-[#F3F7FB] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">

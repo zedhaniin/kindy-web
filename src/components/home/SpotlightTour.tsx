@@ -6,8 +6,8 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 const TOUR_STEPS = [
   {
     target: "pet-card",
-    title: "1. Pet Streak & Lemari Kindy",
-    body: "Ketuk pet biar menyapa, ubah namanya lewat ikon pensil, atau buka Lemari Kindy untuk ganti aksesoris, kasih camilan & cek misi harian!",
+    title: "1. Pet Streak & Kamar Kindy",
+    body: "Ketuk pet biar menyapa, ubah namanya lewat ikon pensil, atau buka Kamar Kindy untuk ganti aksesoris, kasih camilan & cek misi harian!",
   },
   {
     target: "mini-calendar",
@@ -27,7 +27,7 @@ const TOUR_STEPS = [
   {
     target: "main-nav",
     title: "5. Navigasi Utama",
-    body: "Pindah ke fitur lain lewat menu bawah di HP (ikon pet di tengah langsung ke Lemari Kindy) atau sidebar di desktop.",
+    body: "Pindah ke fitur lain lewat menu bawah di HP (ikon pet di tengah langsung ke Kamar Kindy) atau sidebar di desktop.",
   },
 ] as const;
 
@@ -112,7 +112,7 @@ export function SpotlightTour({
 
       {/* Floating Popover Card */}
       <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md sm:bottom-10">
-        <div className="duo-card rounded-[28px] bg-[#FBF7F0] p-5">
+        <div className="duo-card rounded-[28px] bg-[#FCFEFF] p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="rounded-full border-2 border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
               LANGKAH {stepIdx + 1} / {TOUR_STEPS.length}

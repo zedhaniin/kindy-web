@@ -1,0 +1,1159 @@
+import { useEffect, useRef } from 'react';
+import { EMPTY_EQUIPPED, EquippedAccessories } from '../lib/kindyAccessories';
+import {
+  blendRigPose,
+  createInitialRigPose,
+  evaluateTargetPose,
+  MONSTER_ACTIONS,
+  MonsterActionId,
+  RigPose,
+} from '../lib/monsterRigEngine';
+
+interface LittleMonsterRigProps {
+  activeAction: MonsterActionId;
+  actionTriggerId: number;
+  pointerGaze: { x: number; y: number };
+  equippedAccessories?: EquippedAccessories;
+  onActionComplete: () => void;
+  onProgressChange?: (progress: number) => void;
+}
+
+export function LittleMonsterRig({
+  activeAction,
+  actionTriggerId,
+  pointerGaze,
+  equippedAccessories = EMPTY_EQUIPPED,
+  onActionComplete,
+  onProgressChange,
+}: LittleMonsterRigProps) {
+  // Mutable refs for zero-re-render 60fps imperative SVG rig updates
+  const activeActionRef = useRef<MonsterActionId>(activeAction);
+  const actionStartRef = useRef<number>(0);
+  const actionActiveRef = useRef<boolean>(false);
+  const gazeRef = useRef(pointerGaze);
+  const onCompleteRef = useRef(onActionComplete);
+  const onProgressRef = useRef(onProgressChange);
+  const poseRef = useRef<RigPose>(createInitialRigPose());
+
+  // SVG DOM bone refs
+  const shadowRef = useRef<SVGEllipseElement>(null);
+  const bodyRootRef = useRef<SVGGElement>(null);
+  const tuftRef = useRef<SVGGElement>(null);
+  const headAccessoryRef = useRef<SVGGElement>(null);
+  const leftHornRef = useRef<SVGGElement>(null);
+  const rightHornRef = useRef<SVGGElement>(null);
+  const leftFootRef = useRef<SVGGElement>(null);
+  const rightFootRef = useRef<SVGGElement>(null);
+  const leftArmRef = useRef<SVGGElement>(null);
+  const rightArmRef = useRef<SVGGElement>(null);
+  const faceGroupRef = useRef<SVGGElement>(null);
+  const leftBrowRef = useRef<SVGRectElement>(null);
+  const rightBrowRef = useRef<SVGRectElement>(null);
+  const eyesNormalRef = useRef<SVGGElement>(null);
+  const eyesHappyRef = useRef<SVGGElement>(null);
+  const eyesDreamyRef = useRef<SVGGElement>(null);
+  const eyesWinkRef = useRef<SVGGElement>(null);
+  const leftEyeBlinkRef = useRef<SVGGElement>(null);
+  const rightEyeBlinkRef = useRef<SVGGElement>(null);
+  const pupilsRef = useRef<SVGGElement>(null);
+  const winkPupilRef = useRef<SVGGElement>(null);
+  const leftBlushRef = useRef<SVGEllipseElement>(null);
+  const rightBlushRef = useRef<SVGEllipseElement>(null);
+  const mouthWavyRef = useRef<SVGPathElement>(null);
+  const mouthOpenRef = useRef<SVGGElement>(null);
+  const mouthChewRef = useRef<SVGGElement>(null);
+  const mouthSipRef = useRef<SVGEllipseElement>(null);
+  const propGroupRef = useRef<SVGGElement>(null);
+  const propBiscuitRef = useRef<SVGGElement>(null);
+  const propMochiRef = useRef<SVGGElement>(null);
+  const propMilkRef = useRef<SVGGElement>(null);
+  const biscuitBiteMaskRef = useRef<SVGCircleElement>(null);
+  const steamGroupRef = useRef<SVGGElement>(null);
+  const crumbsGroupRef = useRef<SVGGElement>(null);
+  const sparklesGroupRef = useRef<SVGGElement>(null);
+
+  useEffect(() => {
+    gazeRef.current = pointerGaze;
+  }, [pointerGaze]);
+
+  useEffect(() => {
+    onCompleteRef.current = onActionComplete;
+  }, [onActionComplete]);
+
+  useEffect(() => {
+    onProgressRef.current = onProgressChange;
+  }, [onProgressChange]);
+
+  // Trigger a new action smoothly from the current pose without resetting rigRef!
+  useEffect(() => {
+    activeActionRef.current = activeAction;
+    if (activeAction === 'idle') {
+      actionActiveRef.current = false;
+      onProgressRef.current?.(0);
+    } else {
+      actionStartRef.current = performance.now();
+      actionActiveRef.current = true;
+    }
+  }, [activeAction, actionTriggerId]);
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastTime = performance.now();
+    let nextBlinkAt = performance.now() + 2600 + Math.random() * 2000;
+    let blinkStartAt = -1;
+    let lastProgressReport = 0;
+
+    const mediaQuery =
+      typeof window !== 'undefined' && window.matchMedia
+        ? window.matchMedia('(prefers-reduced-motion: reduce)')
+        : null;
+
+    const applyPoseToDom = (p: RigPose, timeSec: number) => {
+      // Ground shadow
+      if (shadowRef.current) {
+        shadowRef.current.setAttribute(
+          'transform',
+          `translate(200 338) scale(${p.shadowScaleX.toFixed(4)} 1)`
+        );
+        shadowRef.current.setAttribute('opacity', p.shadowOpacity.toFixed(3));
+      }
+
+      // Main pear-mochi body root (pivoted at bottom contact center 200, 324)
+      if (bodyRootRef.current) {
+        bodyRootRef.current.setAttribute(
+          'transform',
+          `translate(${(200 + p.bodyX).toFixed(2)} ${(324 + p.bodyY).toFixed(2)}) rotate(${p.bodyRotate.toFixed(2)}) scale(${p.scaleX.toFixed(4)} ${p.scaleY.toFixed(4)}) translate(-200 -324)`
+        );
+      }
+
+      // Hair tuft & crown accessory secondary follow-through
+      if (tuftRef.current) {
+        tuftRef.current.setAttribute(
+          'transform',
+          `translate(200 ${(97 + p.hornLagY * 0.7).toFixed(2)}) rotate(${p.tuftTilt.toFixed(2)}) translate(-200 -97)`
+        );
+      }
+      if (headAccessoryRef.current) {
+        headAccessoryRef.current.setAttribute(
+          'transform',
+          `translate(200 ${(98 + p.hornLagY * 0.65).toFixed(2)}) rotate(${(p.tuftTilt * 0.38).toFixed(2)}) translate(-200 -98)`
+        );
+      }
+
+      // Butter-yellow horns with subtle vertical lag & spread
+      if (leftHornRef.current) {
+        leftHornRef.current.setAttribute(
+          'transform',
+          `translate(148 ${(115 + p.hornLagY).toFixed(2)}) rotate(${(-p.hornSpread).toFixed(2)}) translate(-148 -115)`
+        );
+      }
+      if (rightHornRef.current) {
+        rightHornRef.current.setAttribute(
+          'transform',
+          `translate(252 ${(115 + p.hornLagY).toFixed(2)}) rotate(${p.hornSpread.toFixed(2)}) translate(-252 -115)`
+        );
+      }
+
+      // Stubby feet
+      if (leftFootRef.current) {
+        leftFootRef.current.setAttribute(
+          'transform',
+          `translate(154 ${(312 + p.leftFootY).toFixed(2)}) rotate(${p.leftFootAngle.toFixed(2)}) translate(-154 -312)`
+        );
+      }
+      if (rightFootRef.current) {
+        rightFootRef.current.setAttribute(
+          'transform',
+          `translate(246 ${(312 + p.rightFootY).toFixed(2)}) rotate(${p.rightFootAngle.toFixed(2)}) translate(-246 -312)`
+        );
+      }
+
+      // Plump tapered-blunt organic flipper arms
+      if (leftArmRef.current) {
+        leftArmRef.current.setAttribute(
+          'transform',
+          `translate(${(116 + p.leftArmX).toFixed(2)} ${(204 + p.leftArmY).toFixed(2)}) rotate(${p.leftArmAngle.toFixed(2)}) translate(-116 -204)`
+        );
+      }
+      if (rightArmRef.current) {
+        rightArmRef.current.setAttribute(
+          'transform',
+          `translate(${(284 + p.rightArmX).toFixed(2)} ${(204 + p.rightArmY).toFixed(2)}) rotate(${p.rightArmAngle.toFixed(2)}) translate(-284 -204)`
+        );
+      }
+
+      // Face parallax layer
+      if (faceGroupRef.current) {
+        faceGroupRef.current.setAttribute(
+          'transform',
+          `translate(${p.faceX.toFixed(2)} ${p.faceY.toFixed(2)})`
+        );
+      }
+
+      // Eyebrows
+      if (leftBrowRef.current) {
+        leftBrowRef.current.setAttribute(
+          'transform',
+          `translate(160 ${(146 + p.eyebrowLift).toFixed(2)}) rotate(${(-11 - p.eyebrowTilt).toFixed(2)}) translate(-160 -146)`
+        );
+      }
+      if (rightBrowRef.current) {
+        rightBrowRef.current.setAttribute(
+          'transform',
+          `translate(240 ${(146 + p.eyebrowLift).toFixed(2)}) rotate(${(11 + p.eyebrowTilt).toFixed(2)}) translate(-240 -146)`
+        );
+      }
+
+      // Eye modes & blink squash
+      const blinkScaleY = Math.max(0.08, 1 - p.blinkAmount * 0.92);
+      if (eyesNormalRef.current) {
+        eyesNormalRef.current.style.display = p.eyeMode === 'normal' ? 'inline' : 'none';
+      }
+      if (eyesHappyRef.current) {
+        eyesHappyRef.current.style.display = p.eyeMode === 'happy' ? 'inline' : 'none';
+      }
+      if (eyesDreamyRef.current) {
+        eyesDreamyRef.current.style.display = p.eyeMode === 'dreamy' ? 'inline' : 'none';
+      }
+      if (eyesWinkRef.current) {
+        eyesWinkRef.current.style.display = p.eyeMode === 'wink' ? 'inline' : 'none';
+      }
+      if (leftEyeBlinkRef.current) {
+        leftEyeBlinkRef.current.setAttribute(
+          'transform',
+          `translate(160 172) scale(1 ${blinkScaleY.toFixed(3)}) translate(-160 -172)`
+        );
+      }
+      if (rightEyeBlinkRef.current) {
+        rightEyeBlinkRef.current.setAttribute(
+          'transform',
+          `translate(240 172) scale(1 ${blinkScaleY.toFixed(3)}) translate(-240 -172)`
+        );
+      }
+      if (pupilsRef.current) {
+        pupilsRef.current.setAttribute(
+          'transform',
+          `translate(${p.gazeX.toFixed(2)} ${p.gazeY.toFixed(2)})`
+        );
+      }
+      if (winkPupilRef.current) {
+        winkPupilRef.current.setAttribute(
+          'transform',
+          `translate(${(p.gazeX * 0.65).toFixed(2)} ${(p.gazeY * 0.65).toFixed(2)})`
+        );
+      }
+
+      // Blush ovals & cheek puff
+      const blushScale = 1 + p.cheekPuff * 0.24;
+      if (leftBlushRef.current) {
+        leftBlushRef.current.setAttribute('opacity', Math.min(1, p.blushOpacity).toFixed(3));
+        leftBlushRef.current.setAttribute(
+          'transform',
+          `translate(140 192) scale(${blushScale.toFixed(3)} ${blushScale.toFixed(3)}) translate(-140 -192)`
+        );
+      }
+      if (rightBlushRef.current) {
+        rightBlushRef.current.setAttribute('opacity', Math.min(1, p.blushOpacity).toFixed(3));
+        rightBlushRef.current.setAttribute(
+          'transform',
+          `translate(260 192) scale(${blushScale.toFixed(3)} ${blushScale.toFixed(3)}) translate(-260 -192)`
+        );
+      }
+
+      // Mouth modes
+      if (mouthWavyRef.current) {
+        mouthWavyRef.current.style.display = p.mouthMode === 'wavy' ? 'inline' : 'none';
+      }
+      if (mouthOpenRef.current) {
+        mouthOpenRef.current.style.display = p.mouthMode === 'open_happy' ? 'inline' : 'none';
+        const openScale = 0.65 + p.mouthOpen * 0.45;
+        mouthOpenRef.current.setAttribute(
+          'transform',
+          `translate(200 184) scale(${(0.9 + p.mouthOpen * 0.14).toFixed(3)} ${openScale.toFixed(3)}) translate(-200 -184)`
+        );
+      }
+      if (mouthChewRef.current) {
+        mouthChewRef.current.style.display = p.mouthMode === 'chew' ? 'inline' : 'none';
+        const chewSy = 0.36 + p.mouthOpen * 0.78;
+        const chewSx = 1.08 - p.mouthOpen * 0.16;
+        mouthChewRef.current.setAttribute(
+          'transform',
+          `translate(200 185) scale(${chewSx.toFixed(3)} ${chewSy.toFixed(3)}) translate(-200 -185)`
+        );
+      }
+      if (mouthSipRef.current) {
+        mouthSipRef.current.style.display = p.mouthMode === 'sip' ? 'inline' : 'none';
+        const sipR = 0.8 + p.mouthOpen * 0.32;
+        mouthSipRef.current.setAttribute(
+          'transform',
+          `translate(200 186) scale(${sipR.toFixed(3)} ${sipR.toFixed(3)}) translate(-200 -186)`
+        );
+      }
+
+      // Synchronized 2.5D Food & Drink Props
+      if (propGroupRef.current) {
+        const showProp = p.propMode !== 'none' && p.propOpacity > 0.01;
+        propGroupRef.current.style.display = showProp ? 'inline' : 'none';
+        propGroupRef.current.setAttribute('opacity', p.propOpacity.toFixed(3));
+        propGroupRef.current.setAttribute(
+          'transform',
+          `translate(${(200 + p.propX).toFixed(2)} ${(222 + p.propY).toFixed(2)}) rotate(${p.propRotate.toFixed(2)}) scale(${p.propScale.toFixed(3)})`
+        );
+      }
+      if (propBiscuitRef.current) {
+        propBiscuitRef.current.style.display = p.propMode === 'biscuit' ? 'inline' : 'none';
+      }
+      if (biscuitBiteMaskRef.current) {
+        // Bite mark grows gently on the upper-left corner of the star biscuit
+        biscuitBiteMaskRef.current.setAttribute('r', (p.biteStage * 19).toFixed(2));
+      }
+      if (propMochiRef.current) {
+        propMochiRef.current.style.display = p.propMode === 'mochi' ? 'inline' : 'none';
+      }
+      if (propMilkRef.current) {
+        propMilkRef.current.style.display = p.propMode === 'milk' ? 'inline' : 'none';
+      }
+
+      // Rising warm steam curls for Warm Cloud Milk
+      if (steamGroupRef.current) {
+        const showSteam = p.steamOpacity > 0.02;
+        steamGroupRef.current.style.display = showSteam ? 'inline' : 'none';
+        steamGroupRef.current.setAttribute('opacity', (p.steamOpacity * 0.85).toFixed(3));
+        const steamDrift = (timeSec * 14) % 14;
+        const steamSway = Math.sin(timeSec * 3.2) * 2.5;
+        steamGroupRef.current.setAttribute(
+          'transform',
+          `translate(${steamSway.toFixed(2)} ${(-steamDrift * 0.65).toFixed(2)})`
+        );
+      }
+
+      // Floating crunchy biscuit crumbs
+      if (crumbsGroupRef.current) {
+        const showCrumbs = p.crumbProgress > 0.02 && p.crumbProgress < 0.98;
+        crumbsGroupRef.current.style.display = showCrumbs ? 'inline' : 'none';
+        if (showCrumbs) {
+          const c = p.crumbProgress;
+          const crumbAlpha = Math.sin(c * Math.PI) * 0.9;
+          crumbsGroupRef.current.setAttribute('opacity', crumbAlpha.toFixed(3));
+          crumbsGroupRef.current.setAttribute(
+            'transform',
+            `translate(200 ${(196 + c * 22).toFixed(2)}) scale(${(0.8 + c * 0.45).toFixed(3)})`
+          );
+        }
+      }
+
+      // Joyful butter-yellow 4-point sparkles (matching 2x2 pose sheet motif)
+      if (sparklesGroupRef.current) {
+        const showSparkles = p.sparkleOpacity > 0.02;
+        sparklesGroupRef.current.style.display = showSparkles ? 'inline' : 'none';
+        if (showSparkles) {
+          const floatY = -p.sparklePhase * 12;
+          const pulse = 0.86 + Math.sin(timeSec * 7) * 0.12;
+          sparklesGroupRef.current.setAttribute('opacity', p.sparkleOpacity.toFixed(3));
+          sparklesGroupRef.current.setAttribute(
+            'transform',
+            `translate(200 ${(160 + floatY).toFixed(2)}) scale(${pulse.toFixed(3)}) translate(-200 -160)`
+          );
+        }
+      }
+    };
+
+    const tick = (now: number) => {
+      const dtSec = (now - lastTime) / 1000;
+      lastTime = now;
+      const timeSec = now / 1000;
+      const reducedMotion = Boolean(mediaQuery?.matches);
+
+      // Organic blink timer (every 2.8s–5.2s, ~160ms full blink)
+      let blinkAmount = 0;
+      if (blinkStartAt < 0 && now >= nextBlinkAt) {
+        blinkStartAt = now;
+      }
+      if (blinkStartAt >= 0) {
+        const blinkElapsed = now - blinkStartAt;
+        const blinkDuration = 165;
+        if (blinkElapsed < blinkDuration) {
+          blinkAmount = Math.sin((blinkElapsed / blinkDuration) * Math.PI);
+        } else {
+          blinkStartAt = -1;
+          nextBlinkAt = now + 2700 + Math.random() * 2500;
+        }
+      }
+
+      // Compute normalized action progress
+      const currentAction = activeActionRef.current;
+      let progress = 0;
+      if (currentAction !== 'idle' && actionActiveRef.current) {
+        const meta = MONSTER_ACTIONS[currentAction];
+        const elapsedSec = (now - actionStartRef.current) / 1000;
+        progress = meta.durationSec > 0 ? elapsedSec / meta.durationSec : 1;
+
+        if (progress >= 1) {
+          actionActiveRef.current = false;
+          activeActionRef.current = 'idle';
+          progress = 1;
+          onProgressRef.current?.(0);
+          onCompleteRef.current();
+        } else if (now - lastProgressReport > 48) {
+          lastProgressReport = now;
+          onProgressRef.current?.(progress);
+        }
+      }
+
+      const target = evaluateTargetPose({
+        timeSec,
+        activeAction: actionActiveRef.current ? currentAction : 'idle',
+        actionProgress: progress,
+        pointerGazeX: gazeRef.current.x,
+        pointerGazeY: gazeRef.current.y,
+        blinkAmount,
+        reducedMotion,
+      });
+
+      blendRigPose(poseRef.current, target, dtSec);
+      applyPoseToDom(poseRef.current, timeSec);
+
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => window.cancelAnimationFrame(rafId);
+  }, []);
+
+  return (
+    <svg
+      viewBox="0 0 400 380"
+      className="w-full h-full max-w-[390px] max-h-[370px] select-none overflow-visible"
+      role="img"
+      aria-label="Friendly Little Monster 2.5D animated companion"
+    >
+      <defs>
+        {/* Soft-matte 2.5D plush-clay pear body gradient */}
+        <radialGradient id="lm-body-grad" cx="38%" cy="26%" r="74%" fx="34%" fy="20%">
+          <stop offset="0%" stopColor="#B8E2FA" />
+          <stop offset="48%" stopColor="#8CCBF0" />
+          <stop offset="82%" stopColor="#70B2DC" />
+          <stop offset="100%" stopColor="#5D9CC6" />
+        </radialGradient>
+
+        {/* Bottom ambient occlusion inside torso for tactile 2.5D roundness */}
+        <linearGradient id="lm-body-ao" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+          <stop offset="58%" stopColor="#8CCBF0" stopOpacity="0" />
+          <stop offset="100%" stopColor="#467FA7" stopOpacity="0.34" />
+        </linearGradient>
+
+        {/* Ice-blue forehead scalloped patch */}
+        <linearGradient id="lm-forehead-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E1F4FD" />
+          <stop offset="100%" stopColor="#C6E8F8" />
+        </linearGradient>
+
+        {/* Ice-blue rounded belly patch */}
+        <radialGradient id="lm-belly-grad" cx="46%" cy="24%" r="75%">
+          <stop offset="0%" stopColor="#DFF3FC" />
+          <stop offset="65%" stopColor="#C6E8F8" />
+          <stop offset="100%" stopColor="#A9D4EC" />
+        </radialGradient>
+
+        {/* Blunt butter-yellow horn matte clay shading */}
+        <radialGradient id="lm-horn-grad" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stopColor="#FFF5BE" />
+          <stop offset="58%" stopColor="#FEE88C" />
+          <stop offset="100%" stopColor="#E2BE58" />
+        </radialGradient>
+
+        {/* Top 3-lobe hair tuft gradient */}
+        <radialGradient id="lm-tuft-grad" cx="40%" cy="25%" r="75%">
+          <stop offset="0%" stopColor="#C2E7FB" />
+          <stop offset="65%" stopColor="#94D0F3" />
+          <stop offset="100%" stopColor="#72B4DD" />
+        </radialGradient>
+
+        {/* Plump stubby arm clay gradient */}
+        <radialGradient id="lm-arm-grad" cx="38%" cy="24%" r="76%">
+          <stop offset="0%" stopColor="#B3DFF8" />
+          <stop offset="55%" stopColor="#88C8EE" />
+          <stop offset="100%" stopColor="#61A0CA" />
+        </radialGradient>
+
+        {/* Stubby feet deeper ambient occlusion gradient */}
+        <radialGradient id="lm-foot-grad" cx="45%" cy="25%" r="72%">
+          <stop offset="0%" stopColor="#7DBCE4" />
+          <stop offset="100%" stopColor="#548FB8" />
+        </radialGradient>
+
+        {/* Soft peach blush radial fade */}
+        <radialGradient id="lm-blush-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#F3B88C" stopOpacity="0.88" />
+          <stop offset="60%" stopColor="#F3B88C" stopOpacity="0.4" />
+          <stop offset="100%" stopColor="#F3B88C" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Ground contact shadow */}
+        <radialGradient id="lm-shadow-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#3B6280" stopOpacity="0.55" />
+          <stop offset="65%" stopColor="#567C9A" stopOpacity="0.22" />
+          <stop offset="100%" stopColor="#567C9A" stopOpacity="0" />
+        </radialGradient>
+
+        {/* Classic Chocolate-Chip Cookie soft clay gradient */}
+        <radialGradient id="lm-biscuit-grad" cx="35%" cy="28%" r="75%">
+          <stop offset="0%" stopColor="#F6DAA0" />
+          <stop offset="58%" stopColor="#DFB065" />
+          <stop offset="100%" stopColor="#B8823D" />
+        </radialGradient>
+
+        {/* Mint Mochi velvety sage gradient */}
+        <radialGradient id="lm-mochi-grad" cx="38%" cy="28%" r="74%">
+          <stop offset="0%" stopColor="#EBF9F1" />
+          <stop offset="58%" stopColor="#C6E8D6" />
+          <stop offset="100%" stopColor="#94C5AB" />
+        </radialGradient>
+
+        {/* Warm Cloud Milk ceramic cup gradient */}
+        <linearGradient id="lm-cup-grad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#F1F5F9" />
+          <stop offset="100%" stopColor="#D7E2EE" />
+        </linearGradient>
+
+        {/* Soft-matte 2.5D Accessory Clay Gradients */}
+        <radialGradient id="lm-acc-beanie" cx="38%" cy="24%" r="76%">
+          <stop offset="0%" stopColor="#E4F6EC" />
+          <stop offset="60%" stopColor="#C6E8D6" />
+          <stop offset="100%" stopColor="#92C4AA" />
+        </radialGradient>
+        <radialGradient id="lm-acc-beret" cx="36%" cy="26%" r="76%">
+          <stop offset="0%" stopColor="#FDE4D3" />
+          <stop offset="60%" stopColor="#F3C5A7" />
+          <stop offset="100%" stopColor="#D59A78" />
+        </radialGradient>
+        <radialGradient id="lm-acc-bowtie" cx="36%" cy="28%" r="75%">
+          <stop offset="0%" stopColor="#FCD3CB" />
+          <stop offset="58%" stopColor="#F1ABA0" />
+          <stop offset="100%" stopColor="#D38073" />
+        </radialGradient>
+        <linearGradient id="lm-acc-scarf" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FFF8EE" />
+          <stop offset="62%" stopColor="#F6E5D0" />
+          <stop offset="100%" stopColor="#DEC2A1" />
+        </linearGradient>
+        <radialGradient id="lm-acc-hp" cx="35%" cy="25%" r="75%">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="65%" stopColor="#E7F2FA" />
+          <stop offset="100%" stopColor="#BED8EC" />
+        </radialGradient>
+
+        {/* Clip path matching the exact pear-mochi body silhouette */}
+        <clipPath id="lm-body-clip">
+          <path d="M 200 96 C 248 96 276 132 287 186 C 299 242 308 286 278 308 C 254 324 226 324 200 324 C 174 324 146 324 122 308 C 92 286 101 242 113 186 C 124 132 152 96 200 96 Z" />
+        </clipPath>
+
+        {/* Dynamic bite mask for Star Biscuit */}
+        <mask id="lm-biscuit-mask">
+          <rect x="-40" y="-40" width="80" height="80" fill="#FFFFFF" />
+          <circle ref={biscuitBiteMaskRef} cx="-14" cy="-14" r="0" fill="#000000" />
+        </mask>
+
+        {/* Soft subtle matte depth shadow for props & eyebrows */}
+        <filter id="lm-soft-shadow" x="-25%" y="-25%" width="150%" height="150%">
+          <feDropShadow dx="0" dy="3" stdDeviation="3.5" floodColor="#1E3F5E" floodOpacity="0.14" />
+        </filter>
+      </defs>
+
+      {/* Floor Ambient Contact Shadow */}
+      <ellipse
+        ref={shadowRef}
+        cx="0"
+        cy="0"
+        rx="88"
+        ry="15"
+        fill="url(#lm-shadow-grad)"
+        transform="translate(200 338)"
+        opacity="0.2"
+      />
+
+      {/* Joyful Butter-Yellow 4-Point Sparkles (matching 2x2 pose sheet motif) */}
+      <g ref={sparklesGroupRef} style={{ display: 'none' }} opacity="0">
+        <path
+          d="M 86 138 Q 86 126 98 126 Q 86 126 86 114 Q 86 126 74 126 Q 86 126 86 138 Z"
+          fill="#FEE88C"
+          filter="url(#lm-soft-shadow)"
+        />
+        <path
+          d="M 314 132 Q 314 121 325 121 Q 314 121 314 110 Q 314 121 303 121 Q 314 121 314 132 Z"
+          fill="#FEE88C"
+          filter="url(#lm-soft-shadow)"
+        />
+        <path
+          d="M 68 176 Q 68 170 74 170 Q 68 170 68 164 Q 68 170 62 170 Q 68 170 68 176 Z"
+          fill="#F9DC6A"
+        />
+        <path
+          d="M 332 172 Q 332 165 339 165 Q 332 165 332 158 Q 332 165 325 165 Q 332 165 332 172 Z"
+          fill="#F9DC6A"
+        />
+      </g>
+
+      {/* Main Rigged Friendly Little Monster Root */}
+      <g ref={bodyRootRef}>
+        {/* Stubby Feet (behind lower pear contour) */}
+        <g ref={leftFootRef}>
+          <ellipse cx="154" cy="318" rx="22" ry="15" transform="rotate(14 154 318)" fill="url(#lm-foot-grad)" />
+        </g>
+        <g ref={rightFootRef}>
+          <ellipse cx="246" cy="318" rx="22" ry="15" transform="rotate(-14 246 318)" fill="url(#lm-foot-grad)" />
+        </g>
+
+        {/* Top 3-Lobe Puffy Hair Tuft */}
+        <g ref={tuftRef}>
+          <ellipse cx="187" cy="96" rx="9" ry="7.5" transform="rotate(-24 187 96)" fill="url(#lm-tuft-grad)" />
+          <ellipse cx="213" cy="96" rx="9" ry="7.5" transform="rotate(24 213 96)" fill="url(#lm-tuft-grad)" />
+          <ellipse cx="200" cy="87" rx="10.5" ry="13.5" fill="url(#lm-tuft-grad)" />
+        </g>
+
+        {/* Left Blunt Butter-Yellow Horn */}
+        <g ref={leftHornRef}>
+          <path
+            d="M 159 112 C 149 93 136 86 127 92 C 118 98 119 117 132 132 C 142 124 151 118 159 112 Z"
+            fill="url(#lm-horn-grad)"
+          />
+        </g>
+
+        {/* Right Blunt Butter-Yellow Horn */}
+        <g ref={rightHornRef}>
+          <path
+            d="M 241 112 C 251 93 264 86 273 92 C 282 98 281 117 268 132 C 258 124 249 118 241 112 Z"
+            fill="url(#lm-horn-grad)"
+          />
+        </g>
+
+        {/* Plump Bottom-Heavy Pear-Mochi Body */}
+        <path
+          d="M 200 96 C 248 96 276 132 287 186 C 299 242 308 286 278 308 C 254 324 226 324 200 324 C 174 324 146 324 122 308 C 92 286 101 242 113 186 C 124 132 152 96 200 96 Z"
+          fill="url(#lm-body-grad)"
+        />
+
+        {/* Clipped Interior Details: Forehead Scallops, Belly Patch & Matte Ambient Occlusion */}
+        <g clipPath="url(#lm-body-clip)">
+          {/* Forehead 3-Lobe Scalloped Ice-Blue Patch */}
+          <path
+            d="M 154 90 L 246 90 L 244 122 C 240 134 224 135 218 125 C 213 139 187 139 182 125 C 176 135 160 134 156 122 Z"
+            fill="url(#lm-forehead-grad)"
+          />
+
+          {/* Large Rounded Ice-Blue Belly Patch */}
+          <ellipse cx="200" cy="282" rx="68" ry="62" fill="url(#lm-belly-grad)" />
+
+          {/* Signature 3-Lobe Scalloped Top Accent inside Belly Patch */}
+          <path
+            d="M 154 244 C 166 226 234 226 246 244 C 242 257 224 258 218 247 C 212 263 188 263 182 247 C 176 258 158 257 154 244 Z"
+            fill="#E3F5FE"
+            opacity="0.62"
+          />
+
+          {/* Subtle Velvety Diffuse Highlight & Bottom 2.5D Roundness Shade */}
+          <ellipse cx="164" cy="145" rx="54" ry="44" fill="#FFFFFF" opacity="0.16" />
+          <rect x="85" y="90" width="230" height="240" fill="url(#lm-body-ao)" />
+        </g>
+
+        {/* Expressive 2.5D Face Group */}
+        <g ref={faceGroupRef}>
+          {/* Soft Rounded Sky-Slate Eyebrow Pills */}
+          <rect
+            ref={leftBrowRef}
+            x="151"
+            y="142.5"
+            width="18"
+            height="7"
+            rx="3.5"
+            fill="#669BC3"
+            transform="translate(160 146) rotate(-11) translate(-160 -146)"
+          />
+          <rect
+            ref={rightBrowRef}
+            x="231"
+            y="142.5"
+            width="18"
+            height="7"
+            rx="3.5"
+            fill="#669BC3"
+            transform="translate(240 146) rotate(11) translate(-240 -146)"
+          />
+
+          {/* Soft Warm Peach Blush Ovals */}
+          <ellipse
+            ref={leftBlushRef}
+            cx="140"
+            cy="192"
+            rx="15"
+            ry="9.5"
+            fill="url(#lm-blush-grad)"
+            opacity="0.65"
+          />
+          <ellipse
+            ref={rightBlushRef}
+            cx="260"
+            cy="192"
+            rx="15"
+            ry="9.5"
+            fill="url(#lm-blush-grad)"
+            opacity="0.65"
+          />
+
+          {/* Eye Mode 1: Normal Deep Navy Oval Eyes + Specular Catchlights + Smooth Blink */}
+          <g ref={eyesNormalRef}>
+            <g ref={pupilsRef}>
+              <g ref={leftEyeBlinkRef}>
+                <ellipse cx="160" cy="172" rx="11.2" ry="13.8" fill="#0F2033" />
+                <ellipse cx="161" cy="178" rx="6.5" ry="4" fill="#1E3C5C" opacity="0.65" />
+                <circle cx="156.2" cy="166.5" r="3.4" fill="#FFFFFF" />
+                <circle cx="164" cy="177.5" r="1.4" fill="#FFFFFF" opacity="0.55" />
+              </g>
+              <g ref={rightEyeBlinkRef}>
+                <ellipse cx="240" cy="172" rx="11.2" ry="13.8" fill="#0F2033" />
+                <ellipse cx="241" cy="178" rx="6.5" ry="4" fill="#1E3C5C" opacity="0.65" />
+                <circle cx="236.2" cy="166.5" r="3.4" fill="#FFFFFF" />
+                <circle cx="244" cy="177.5" r="1.4" fill="#FFFFFF" opacity="0.55" />
+              </g>
+            </g>
+          </g>
+
+          {/* Eye Mode 2: Happy Curved Arches (^ ^) */}
+          <g ref={eyesHappyRef} style={{ display: 'none' }}>
+            <path
+              d="M 149 175 Q 160 161 171 175"
+              fill="none"
+              stroke="#0F2033"
+              strokeWidth="5.8"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 229 175 Q 240 161 251 175"
+              fill="none"
+              stroke="#0F2033"
+              strokeWidth="5.8"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Eye Mode 3: Dreamy Cozy Closed Eyes (u u) for Mochi & Warm Milk */}
+          <g ref={eyesDreamyRef} style={{ display: 'none' }}>
+            <path
+              d="M 149 171 Q 160 183 171 171"
+              fill="none"
+              stroke="#0F2033"
+              strokeWidth="5.5"
+              strokeLinecap="round"
+            />
+            <path
+              d="M 229 171 Q 240 183 251 171"
+              fill="none"
+              stroke="#0F2033"
+              strokeWidth="5.5"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Eye Mode 4: Playful Friendly Wink (for Tap Wave) */}
+          <g ref={eyesWinkRef} style={{ display: 'none' }}>
+            <g ref={winkPupilRef}>
+              <ellipse cx="160" cy="172" rx="11.2" ry="13.8" fill="#0F2033" />
+              <ellipse cx="161" cy="178" rx="6.5" ry="4" fill="#1E3C5C" opacity="0.65" />
+              <circle cx="156.2" cy="166.5" r="3.4" fill="#FFFFFF" />
+            </g>
+            <path
+              d="M 229 175 Q 240 161 251 175"
+              fill="none"
+              stroke="#0F2033"
+              strokeWidth="5.8"
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* Mouth Mode 1: Signature Centered Wavy 'w' Smile */}
+          <path
+            ref={mouthWavyRef}
+            d="M 184.5 182 Q 192.2 191.5 200 183.5 Q 207.8 191.5 215.5 182"
+            fill="none"
+            stroke="#12273D"
+            strokeWidth="5.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+
+          {/* Mouth Mode 2: Joyful Open Smile */}
+          <g ref={mouthOpenRef} style={{ display: 'none' }}>
+            <path
+              d="M 186 180 Q 200 182 214 180 C 214 196 208 201 200 201 C 192 201 186 196 186 180 Z"
+              fill="#12273D"
+            />
+            <ellipse cx="200" cy="195" rx="7.5" ry="4.5" fill="#EA9095" />
+          </g>
+
+          {/* Mouth Mode 3: Rhythmic Chewing Mouth */}
+          <g ref={mouthChewRef} style={{ display: 'none' }}>
+            <ellipse cx="200" cy="186" rx="9.5" ry="8.5" fill="#12273D" />
+            <ellipse cx="200" cy="190" rx="5.5" ry="3" fill="#EA9095" />
+          </g>
+
+          {/* Mouth Mode 4: Gentle Sipping 'o' Mouth */}
+          <ellipse
+            ref={mouthSipRef}
+            cx="200"
+            cy="186"
+            rx="6.2"
+            ry="7"
+            fill="#12273D"
+            style={{ display: 'none' }}
+          />
+
+          {/* FACE SLOT ACCESSORIES (Inherit 2.5D Spherical Gaze Parallax) */}
+          {equippedAccessories.face === 'bandaid' && (
+            <g transform="translate(136 189) rotate(-17)" filter="url(#lm-soft-shadow)">
+              <rect x="-15" y="-6.2" width="30" height="12.4" rx="6.2" fill="#FBE6CF" />
+              <rect x="-6" y="-5.6" width="12" height="11.2" rx="2.2" fill="#FFF8F0" />
+              <circle cx="-10" cy="-2" r="1" fill="#D2A77D" />
+              <circle cx="-10" cy="2" r="1" fill="#D2A77D" />
+              <circle cx="10" cy="-2" r="1" fill="#D2A77D" />
+              <circle cx="10" cy="2" r="1" fill="#D2A77D" />
+            </g>
+          )}
+
+          {equippedAccessories.face === 'glasses' && (
+            <g>
+              {/* Soft translucent lens sheen */}
+              <circle cx="160" cy="172" r="20.5" fill="#E8F6FE" opacity="0.18" />
+              <circle cx="240" cy="172" r="20.5" fill="#E8F6FE" opacity="0.18" />
+              <path
+                d="M 148 164 Q 152 158 159 158"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
+              <path
+                d="M 228 164 Q 232 158 239 158"
+                fill="none"
+                stroke="#FFFFFF"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                opacity="0.55"
+              />
+              {/* Matte deep-slate circular frames & gentle curved bridge */}
+              <circle cx="160" cy="172" r="20.5" fill="none" stroke="#233C56" strokeWidth="4.2" />
+              <circle cx="240" cy="172" r="20.5" fill="none" stroke="#233C56" strokeWidth="4.2" />
+              <path
+                d="M 180.5 170 Q 200 163 219.5 170"
+                fill="none"
+                stroke="#233C56"
+                strokeWidth="4"
+                strokeLinecap="round"
+              />
+              <line x1="139.5" y1="169" x2="128" y2="165" stroke="#233C56" strokeWidth="3.6" strokeLinecap="round" />
+              <line x1="260.5" y1="169" x2="272" y2="165" stroke="#233C56" strokeWidth="3.6" strokeLinecap="round" />
+            </g>
+          )}
+        </g>
+
+        {/* NECK SLOT ACCESSORIES (Sit Cleanly Above Belly, Behind Foreground Food/Drink Props) */}
+        {equippedAccessories.neck === 'scarf' && (
+          <g filter="url(#lm-soft-shadow)">
+            {/* Draped rounded scarf tail on right chest */}
+            <path
+              d="M 224 214 L 249 212 C 253 226 254 246 247 256 C 240 262 227 260 223 252 C 221 242 222 226 224 214 Z"
+              fill="url(#lm-acc-scarf)"
+            />
+            <line x1="230" y1="248" x2="245" y2="249" stroke="#C6E8D6" strokeWidth="3.5" strokeLinecap="round" />
+            {/* Plump wrapped knit collar */}
+            <path
+              d="M 124 203 C 156 222 244 222 276 203 C 283 209 282 222 272 228 C 238 244 162 244 128 228 C 118 222 117 209 124 203 Z"
+              fill="url(#lm-acc-scarf)"
+            />
+            {/* Subtle cozy knit vertical ribs */}
+            <g stroke="#D9BC9B" strokeWidth="2.2" strokeLinecap="round" opacity="0.65">
+              <line x1="154" y1="216" x2="152" y2="233" />
+              <line x1="178" y1="221" x2="177" y2="238" />
+              <line x1="202" y1="222" x2="202" y2="239" />
+              <line x1="226" y1="220" x2="227" y2="237" />
+              <line x1="250" y1="215" x2="252" y2="232" />
+            </g>
+          </g>
+        )}
+
+        {equippedAccessories.neck === 'bowtie' && (
+          <g filter="url(#lm-soft-shadow)">
+            {/* Left & Right Plump Ribbon Loops */}
+            <path
+              d="M 196 214 L 166 200 C 160 206 160 225 167 231 L 196 219 Z"
+              fill="url(#lm-acc-bowtie)"
+            />
+            <path
+              d="M 204 214 L 234 200 C 240 206 240 225 233 231 L 204 219 Z"
+              fill="url(#lm-acc-bowtie)"
+            />
+            {/* Soft inner ribbon creases */}
+            <line x1="176" y1="212" x2="192" y2="216" stroke="#C87568" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+            <line x1="224" y1="212" x2="208" y2="216" stroke="#C87568" strokeWidth="2" strokeLinecap="round" opacity="0.55" />
+            {/* Center Rounded Knot */}
+            <rect x="191.5" y="206.5" width="17" height="19" rx="7.5" fill="url(#lm-acc-bowtie)" />
+            <ellipse cx="198" cy="212" rx="3.5" ry="2.2" fill="#FFFFFF" opacity="0.35" />
+          </g>
+        )}
+
+        {equippedAccessories.neck === 'star_necklace' && (
+          <g filter="url(#lm-soft-shadow)">
+            {/* Soft Rounded Slate Cord */}
+            <path
+              d="M 134 201 Q 200 236 266 201"
+              fill="none"
+              stroke="#5A7E9E"
+              strokeWidth="3.4"
+              strokeLinecap="round"
+            />
+            {/* Tiny Plump Butter-Yellow Star Charm */}
+            <g transform="translate(200 228) scale(0.58)">
+              <path
+                d="M 0 -24 C 3.8 -24 6.8 -12.5 9.8 -9.5 C 12.8 -6.5 24.5 -7.5 25.5 -3.6 C 26.5 0.3 15.8 6.8 14.8 10.8 C 13.8 14.8 18.8 24.5 14.8 26.5 C 10.8 28.5 3 19.8 0 19.8 C -3 19.8 -10.8 28.5 -14.8 26.5 C -18.8 24.5 -13.8 14.8 -14.8 10.8 C -15.8 6.8 -26.5 0.3 -25.5 -3.6 C -24.5 -7.5 -12.8 -6.5 -9.8 -9.5 C -6.8 -12.5 -3.8 -24 0 -24 Z"
+                fill="url(#lm-horn-grad)"
+              />
+            </g>
+          </g>
+        )}
+
+        {/* HEAD SLOT ACCESSORIES (Secondary Bounce & Sway Follow-Through) */}
+        <g ref={headAccessoryRef}>
+          {equippedAccessories.head === 'beanie' && (
+            <g filter="url(#lm-soft-shadow)">
+              {/* Fluffy Cream Pom-Pom */}
+              <circle cx="200" cy="60" r="12.5" fill="#FFF8E6" />
+              <ellipse cx="196" cy="56" rx="5" ry="3.5" fill="#FFFFFF" opacity="0.65" />
+              {/* Cozy Sage-Mint Knit Dome Nestling Between Horns */}
+              <path
+                d="M 152 103 C 153 72 173 61 200 61 C 227 61 247 72 248 103 Z"
+                fill="url(#lm-acc-beanie)"
+              />
+              {/* Rolled Ribbed Cream Cuff */}
+              <rect x="147" y="96" width="106" height="19" rx="9.5" fill="#F4FBF7" />
+              <g stroke="#B4DBC6" strokeWidth="2.4" strokeLinecap="round" opacity="0.8">
+                <line x1="164" y1="98.5" x2="164" y2="112.5" />
+                <line x1="182" y1="98.5" x2="182" y2="112.5" />
+                <line x1="200" y1="98.5" x2="200" y2="112.5" />
+                <line x1="218" y1="98.5" x2="218" y2="112.5" />
+                <line x1="236" y1="98.5" x2="236" y2="112.5" />
+              </g>
+            </g>
+          )}
+
+          {equippedAccessories.head === 'headphones' && (
+            <g filter="url(#lm-soft-shadow)">
+              {/* Padded Studio Headband Arching Cleanly Over Crown */}
+              <path
+                d="M 116 172 C 110 86 148 64 200 64 C 252 64 290 86 284 172"
+                fill="none"
+                stroke="#537594"
+                strokeWidth="10"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 172 67 Q 200 61 228 67"
+                fill="none"
+                stroke="#8CCBF0"
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+              {/* Left Plush Earcup */}
+              <rect x="97" y="150" width="24" height="44" rx="12" fill="url(#lm-acc-hp)" />
+              <rect x="117" y="155" width="7" height="34" rx="3.5" fill="#FEE88C" />
+              {/* Right Plush Earcup */}
+              <rect x="279" y="150" width="24" height="44" rx="12" fill="url(#lm-acc-hp)" />
+              <rect x="276" y="155" width="7" height="34" rx="3.5" fill="#FEE88C" />
+            </g>
+          )}
+
+          {equippedAccessories.head === 'beret' && (
+            <g transform="translate(200 88) rotate(-10) translate(-200 -88)" filter="url(#lm-soft-shadow)">
+              {/* Tiny Top Beret Stem */}
+              <path
+                d="M 197 67 Q 198 55 206 55"
+                fill="none"
+                stroke="#C68967"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+              {/* Soft Slanted Pastel-Peach Beret Body */}
+              <path
+                d="M 148 97 C 144 74 168 62 204 63 C 238 64 258 78 250 99 C 242 110 156 110 148 97 Z"
+                fill="url(#lm-acc-beret)"
+              />
+              <ellipse cx="182" cy="78" rx="22" ry="7" transform="rotate(-12 182 78)" fill="#FFF4EC" opacity="0.4" />
+            </g>
+          )}
+
+          {equippedAccessories.head === 'crown' && (
+            <g filter="url(#lm-soft-shadow)">
+              <path
+                d="M 171 95 L 168 66 L 185 78 L 200 58 L 215 78 L 232 66 L 229 95 C 228 100 216 102 200 102 C 184 102 172 100 171 95 Z"
+                fill="url(#lm-horn-grad)"
+              />
+              <circle cx="168.5" cy="65" r="3.6" fill="#FFF4B8" />
+              <circle cx="200" cy="57" r="4.2" fill="#FFF4B8" />
+              <circle cx="231.5" cy="65" r="3.6" fill="#FFF4B8" />
+              <circle cx="200" cy="88" r="4.5" fill="#8CCBF0" />
+            </g>
+          )}
+
+          {equippedAccessories.head === 'sprout' && (
+            <g filter="url(#lm-soft-shadow)">
+              <path
+                d="M 200 94 Q 200 76 200 68"
+                fill="none"
+                stroke="#6BA785"
+                strokeWidth="4.6"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 199 74 C 180 74 170 60 175 51 C 187 49 199 61 199 74 Z"
+                fill="#A7DABE"
+              />
+              <path
+                d="M 201 72 C 220 72 230 57 224 49 C 212 47 201 59 201 72 Z"
+                fill="#C6E8D6"
+              />
+            </g>
+          )}
+        </g>
+
+        {/* Floating Crunchy Cookie Crumbs */}
+        <g ref={crumbsGroupRef} style={{ display: 'none' }} opacity="0">
+          <circle cx="-18" cy="-4" r="3" fill="#DFB065" />
+          <circle cx="19" cy="-2" r="2.6" fill="#6D4832" />
+          <circle cx="-10" cy="9" r="2.2" fill="#C48F47" />
+          <circle cx="11" cy="11" r="2.8" fill="#E9C27B" />
+        </g>
+
+        {/* Synchronized 2.5D Food & Drink Prop Layer */}
+        <g ref={propGroupRef} style={{ display: 'none' }} opacity="0" filter="url(#lm-soft-shadow)">
+          {/* Food 1: Classic Round Chocolate-Chip Cookie */}
+          <g ref={propBiscuitRef} style={{ display: 'none' }} mask="url(#lm-biscuit-mask)">
+            {/* Soft organic baked round cookie base */}
+            <path
+              d="M 0 -22 C 9 -23 18 -18 21 -10 C 24 -2 23 8 18 15 C 12 22 3 24 -6 22 C -15 20 -22 13 -23 4 C -24 -6 -19 -16 -11 -20 C -7 -22 -4 -22 0 -22 Z"
+              fill="url(#lm-biscuit-grad)"
+            />
+            {/* Subtle soft baked highlight */}
+            <ellipse
+              cx="-6"
+              cy="-9"
+              rx="8.5"
+              ry="4.5"
+              transform="rotate(-24 -6 -9)"
+              fill="#FFF6DE"
+              opacity="0.34"
+            />
+            {/* Plump rounded dark-cocoa chocolate chips */}
+            <ellipse cx="-8" cy="-6" rx="3.4" ry="2.8" transform="rotate(-14 -8 -6)" fill="#5C3B28" />
+            <ellipse cx="7" cy="-9" rx="3.1" ry="2.6" transform="rotate(18 7 -9)" fill="#6C4630" />
+            <ellipse cx="11" cy="4" rx="3.5" ry="2.9" transform="rotate(-10 11 4)" fill="#5C3B28" />
+            <ellipse cx="-2" cy="5" rx="3.2" ry="2.7" transform="rotate(12 -2 5)" fill="#6C4630" />
+            <ellipse cx="-12" cy="8" rx="2.9" ry="2.5" transform="rotate(-20 -12 8)" fill="#5C3B28" />
+            <ellipse cx="2" cy="14" rx="2.6" ry="2.2" fill="#6C4630" />
+          </g>
+
+          {/* Food 2: Pillowy Sage-Mint Mochi */}
+          <g ref={propMochiRef} style={{ display: 'none' }}>
+            <path
+              d="M -25 6 C -26 -11 -14 -21 0 -21 C 14 -21 26 -11 25 6 C 24 18 14 22 0 22 C -14 22 -24 18 -25 6 Z"
+              fill="url(#lm-mochi-grad)"
+            />
+            <ellipse cx="-7" cy="-9" rx="7.5" ry="4" transform="rotate(-18 -7 -9)" fill="#FFFFFF" opacity="0.55" />
+            <circle cx="9" cy="-4" r="2.2" fill="#7FB598" opacity="0.45" />
+          </g>
+
+          {/* Drink: Warm Cloud Milk Ceramic Mug + Steam */}
+          <g ref={propMilkRef} style={{ display: 'none' }}>
+            {/* Rising Warm Steam Wisps */}
+            <g ref={steamGroupRef} style={{ display: 'none' }} opacity="0">
+              <path
+                d="M -9 -25 Q -13 -34 -8 -42"
+                fill="none"
+                stroke="#B9D9EE"
+                strokeWidth="2.8"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 1 -28 Q 6 -38 0 -48"
+                fill="none"
+                stroke="#CBE3F4"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 11 -25 Q 15 -34 10 -41"
+                fill="none"
+                stroke="#B9D9EE"
+                strokeWidth="2.6"
+                strokeLinecap="round"
+              />
+            </g>
+            {/* Cup Handle */}
+            <path
+              d="M 20 -9 C 31 -9 31 11 20 11"
+              fill="none"
+              stroke="#9FD2F2"
+              strokeWidth="6"
+              strokeLinecap="round"
+            />
+            {/* Cup Body */}
+            <path
+              d="M -21 -16 L 21 -16 L 18 15 C 17 22 10 25 0 25 C -10 25 -17 22 -18 15 Z"
+              fill="url(#lm-cup-grad)"
+            />
+            {/* Warm Milk Surface Rim */}
+            <ellipse cx="0" cy="-16" rx="21" ry="5.5" fill="#F8FAFC" stroke="#D5E2EE" strokeWidth="1.5" />
+            <ellipse cx="0" cy="-15.5" rx="16" ry="3.2" fill="#FFF7DF" />
+            {/* Tiny Butter-Yellow Star Emblem on Mug */}
+            <path
+              d="M 0 -2 Q 0 5 7 5 Q 0 5 0 12 Q 0 5 -7 5 Q 0 5 0 -2 Z"
+              fill="#FEE88C"
+            />
+          </g>
+        </g>
+
+        {/* Polished Organic Tapered-Blunt Flipper Arms (Tapered Silhouette, Smooth Blunt Rounded Tip) */}
+        <g ref={leftArmRef}>
+          <path
+            d="M 118 195 C 106 193 96 205 88 223 C 77 247 75 266 85 275 C 95 284 111 278 120 258 C 128 238 128 197 118 195 Z"
+            fill="url(#lm-arm-grad)"
+          />
+          <ellipse
+            cx="98"
+            cy="238"
+            rx="6.8"
+            ry="15"
+            transform="rotate(22 98 238)"
+            fill="#FFFFFF"
+            opacity="0.16"
+          />
+        </g>
+        <g ref={rightArmRef}>
+          <path
+            d="M 282 195 C 294 193 304 205 312 223 C 323 247 325 266 315 275 C 305 284 289 278 280 258 C 272 238 272 197 282 195 Z"
+            fill="url(#lm-arm-grad)"
+          />
+          <ellipse
+            cx="302"
+            cy="238"
+            rx="6.8"
+            ry="15"
+            transform="rotate(-22 302 238)"
+            fill="#FFFFFF"
+            opacity="0.15"
+          />
+        </g>
+      </g>
+    </svg>
+  );
+}

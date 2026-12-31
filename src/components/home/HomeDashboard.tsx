@@ -25,10 +25,10 @@ import {
   type CheckInCompletedPayload,
 } from "@/components/checkin/MoodCheckInView";
 import { BreathingModal } from "@/components/home/BreathingModal";
-import { PetStreakStage } from "@/components/home/PetStreakStage";
 import { SpotlightTour } from "@/components/home/SpotlightTour";
 import { useAppNotifications } from "@/components/layout/AppShell";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { PetWardrobeWorkspace } from "@/components/pet/PetWardrobeWorkspace";
 import { DocumentFolderCard } from "@/components/ui/DocumentFolderCard";
 import type { MoodType } from "@/db/schema";
 import type { HomeCalendarDay } from "@/lib/home";
@@ -296,14 +296,17 @@ export function HomeDashboard(props: HomeDashboardProps) {
         </div>
       )}
 
-      {/* 2. Compact Pet Streak Card */}
-      <PetStreakStage
+      {/* 2. Living Kamar Kindy (Slim Header + Room + Compact Level Bar on Home) */}
+      <PetWardrobeWorkspace
+        dataTour="pet-card"
+        variant="home"
         username={props.user.username}
-        petNickname={props.user.petNickname}
+        initialPetNickname={props.user.petNickname}
         todayMood={todayMood}
-        petState={petState}
+        initialPetState={props.petState}
+        dailyQuests={props.dailyQuests}
+        controlledPetState={petState}
         onPetStateChange={setPetState}
-        onPetRenamed={() => router.refresh()}
       />
 
       {/* 3. Kalender Mingguan Gallery Preview (Weekly only + Cek Mood + Direct ke /calendar) */}
@@ -442,8 +445,9 @@ export function HomeDashboard(props: HomeDashboardProps) {
           flapHex="#C6E8D6"
           borderHex="#4D9470"
           lipHex="#367555"
+          sheetCount={openTasksCount > 1 ? 3 : openTasksCount === 1 ? 2 : 1}
           href="/task"
-          icon={<SquareCheck className="h-3.5 w-3.5 text-[#206B47]" />}
+          icon={<SquareCheck className="h-3 w-3 text-[#206B47]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
             Tugas Aktif
@@ -465,8 +469,9 @@ export function HomeDashboard(props: HomeDashboardProps) {
           flapHex="#FEE88C"
           borderHex="#CFA019"
           lipHex="#A87E00"
+          sheetCount={props.focusMinutesToday > 0 ? 3 : 2}
           href="/focus"
-          icon={<Timer className="h-3.5 w-3.5 text-[#9A5B00]" />}
+          icon={<Timer className="h-3 w-3 text-[#9A5B00]" />}
         >
           <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
             Fokus Hari Ini
@@ -488,18 +493,10 @@ export function HomeDashboard(props: HomeDashboardProps) {
           flapHex="#C6E8F8"
           borderHex="#2E86B8"
           lipHex="#1A6591"
+          sheetCount={waterCount >= 4 ? 3 : waterCount >= 1 ? 2 : 1}
           href="/wellness"
-          icon={<Droplets className="h-3.5 w-3.5 text-[#006BA0]" />}
-        >
-          <div className="flex items-end justify-between gap-1">
-            <div>
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
-                Hidrasi
-              </p>
-              <p className="mt-0.5 font-[family-name:var(--font-titan)] text-xl tabular-nums text-[#006BA0] sm:text-2xl">
-                {waterCount}/{props.waterTarget}
-              </p>
-            </div>
+          icon={<Droplets className="h-3 w-3 text-[#006BA0]" />}
+          trailing={
             <button
               type="button"
               onClick={(e) => {
@@ -513,7 +510,14 @@ export function HomeDashboard(props: HomeDashboardProps) {
             >
               <Plus className="h-4 w-4" />
             </button>
-          </div>
+          }
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Hidrasi
+          </p>
+          <p className="mt-0.5 font-[family-name:var(--font-titan)] text-xl tabular-nums text-[#006BA0] sm:text-2xl">
+            {waterCount}/{props.waterTarget}
+          </p>
         </DocumentFolderCard>
 
         <DocumentFolderCard
@@ -523,20 +527,10 @@ export function HomeDashboard(props: HomeDashboardProps) {
           flapHex="#FED6B8"
           borderHex="#C97942"
           lipHex="#A05827"
+          sheetCount={3}
           href="/wallet"
-          icon={<Wallet className="h-3.5 w-3.5 text-[#94471E]" />}
-        >
-          <div className="flex items-end justify-between gap-1">
-            <div className="min-w-0">
-              <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
-                Saldo Total
-              </p>
-              <p className="mt-0.5 truncate font-mono text-base font-extrabold tabular-nums text-[#0F2033] sm:text-lg">
-                {hideWallet
-                  ? "Rp ••••••"
-                  : formatRupiah(props.walletSummary.totalBalanceIdr)}
-              </p>
-            </div>
+          icon={<Wallet className="h-3 w-3 text-[#94471E]" />}
+          trailing={
             <button
               type="button"
               onClick={(e) => {
@@ -557,7 +551,16 @@ export function HomeDashboard(props: HomeDashboardProps) {
                 <Eye className="h-3.5 w-3.5" />
               )}
             </button>
-          </div>
+          }
+        >
+          <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#0F2033]/75">
+            Saldo Total
+          </p>
+          <p className="mt-0.5 truncate font-mono text-base font-extrabold tabular-nums text-[#0F2033] sm:text-lg">
+            {hideWallet
+              ? "Rp ••••••"
+              : formatRupiah(props.walletSummary.totalBalanceIdr)}
+          </p>
         </DocumentFolderCard>
       </section>
 
@@ -578,7 +581,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
           </div>
 
           {homeTasks.length === 0 ? (
-            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
+            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] p-4 text-center text-xs font-medium text-[#3C5269]">
               Belum ada tugas aktif. Tambah satu hal ringan di halaman Task
               kapan sempat.
             </div>
@@ -613,8 +616,8 @@ export function HomeDashboard(props: HomeDashboardProps) {
                         className={cn(
                           "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
                           done
-                            ? "border-[#004E75] bg-[#006BA0] text-[#FFFDF8]"
-                            : "border-[#7A94AC] bg-[#FFFDF8]"
+                            ? "border-[#004E75] bg-[#006BA0] text-[#FCFEFF]"
+                            : "border-[#7A94AC] bg-[#FCFEFF]"
                         )}
                       >
                         {done && <Check className="h-3 w-3" />}
@@ -655,7 +658,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
           </div>
 
           {props.upcomingEvents.length === 0 ? (
-            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-4 text-center text-xs font-medium text-[#3C5269]">
+            <div className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] p-4 text-center text-xs font-medium text-[#3C5269]">
               Belum ada acara terjadwal dalam waktu dekat. Ketuk jam di
               Kalender untuk menambahkan agenda baru.
             </div>
@@ -681,7 +684,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                       <div className="flex min-w-0 items-center gap-2.5">
                         <span
                           style={{ borderColor: evStyle.border }}
-                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-[#FFFDF8]"
+                          className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] bg-[#FCFEFF]"
                         >
                           <Clock className="h-3.5 w-3.5 text-[#006BA0]" />
                         </span>
@@ -689,7 +692,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                       </div>
                       <span
                         style={{ borderColor: evStyle.border }}
-                        className="shrink-0 rounded-full border bg-[#FFFDF8] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]"
+                        className="shrink-0 rounded-full border bg-[#FCFEFF] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]"
                       >
                         {ev.localDate.slice(5)} ·{" "}
                         {ev.isAllDay ? "Seharian" : ev.startTime}

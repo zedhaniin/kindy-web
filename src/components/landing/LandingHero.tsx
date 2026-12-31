@@ -20,7 +20,10 @@ import {
   Wind,
   Zap,
 } from "lucide-react";
-import { KindySpeechBubble } from "@/components/mascot/KindySpeechBubble";
+import {
+  KindyMonsterFace2D,
+  KindyWordmark2D,
+} from "@/components/brand/KindyMonster2DAssets";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import type { MoodType } from "@/db/schema";
 import { MOOD_MAP } from "@/lib/moods";
@@ -321,59 +324,59 @@ export function LandingHero({
 
   return (
     <>
-      {/* Centered Kinetic Intro Curtain */}
+      {/* Centered Sky Splash Intro Curtain (Matches Official Onboarding Splash) */}
       {splashState !== "done" && (
         <div
           aria-hidden="true"
           onClick={() => setSplashState("done")}
           style={{ transitionDuration: `${INTRO_SLIDE_DURATION_MS}ms` }}
           className={cn(
-            "fixed inset-0 z-50 flex flex-col items-center justify-center overflow-hidden bg-[#FEE88C] px-4 transition-transform ease-in-out",
+            "fixed inset-0 z-50 flex cursor-pointer flex-col items-center justify-between overflow-hidden bg-[#52B3EC] px-6 py-10 transition-transform ease-in-out sm:py-14",
             splashState === "closing" ? "-translate-y-full" : "translate-y-0"
           )}
         >
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-14 rounded-full bg-[#FCFEFF]/35"
+          />
+
           <motion.div
-            initial={{ opacity: 0, scale: 0.92, y: 12 }}
+            initial={{ opacity: 0, scale: 0.9, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 280, damping: 22 }}
             className="flex flex-col items-center text-center"
           >
-            <KindySpeechBubble
-              align="center"
-              className="mb-3 max-w-[290px] shadow-[0_4px_0_#0F2033]"
-            >
-              <p className="text-xs font-extrabold leading-snug text-[#0F2033] sm:text-sm">
-                “Hai! Aku Kindy, siap nemenin harimu!”
-              </p>
-            </KindySpeechBubble>
-
             <motion.div
-              animate={{ y: [0, -6, 0], rotate: [0, -3, 2, -2, 0] }}
+              animate={{ y: [0, -7, 0] }}
               transition={{
                 repeat: Number.POSITIVE_INFINITY,
-                duration: 1.4,
+                duration: 1.5,
                 ease: "easeInOut",
               }}
             >
-              <MoodPeekMonster
-                mood={null}
-                waving
-                waveArcColor="#006BA0"
-                outlined
-                size={215}
-                className="h-auto w-[176px] sm:w-[215px]"
+              <KindyMonsterFace2D
+                size={184}
+                mood="smiling"
+                title="Kindy 2D tersenyum"
+                className="h-auto w-[156px] sm:w-[184px]"
               />
             </motion.div>
+          </motion.div>
 
-            <p className="mt-1 font-[family-name:var(--font-titan)] text-6xl tracking-tight text-[#006BA0] sm:text-8xl">
-              kindy
-            </p>
-            <p className="mt-1.5 font-[family-name:var(--font-hand)] text-xl font-bold text-[#0F2033] sm:text-2xl">
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.12, duration: 0.35 }}
+            className="flex flex-col items-center gap-2 text-center"
+          >
+            <KindyWordmark2D
+              colorClass="text-[#FCFEFF]"
+              sizeClass="text-[46px] sm:text-[56px]"
+            />
+            <p className="text-xs font-semibold text-[#FCFEFF]/85 sm:text-sm">
               temen kebiasaanmu sehari-hari
             </p>
           </motion.div>
-
-
         </div>
       )}
 
@@ -402,7 +405,7 @@ export function LandingHero({
             {!isLoggedIn && (
               <Link
                 href="/login"
-                className="kindy-pill-btn inline-flex items-center bg-[#FBF7F0] px-6 py-3 text-sm font-bold text-[#0F2033]"
+                className="kindy-pill-btn inline-flex items-center bg-[#FCFEFF] px-6 py-3 text-sm font-bold text-[#0F2033]"
               >
                 Masuk Akun
               </Link>

@@ -30,9 +30,9 @@
 }
 
 :root {
-  /* Neutrals (Light-Only Warm Oat Cream v4.0, no pure #FFFFFF or #000000) */
-  --bg-base: #FBF7F0;
-  --bg-surface: #F8FAFC;
+  /* Neutrals (Light-Only Clean White v4.1, no pure #FFFFFF or #000000) */
+  --bg-base: #F6F9FC;
+  --bg-surface: #FCFEFF;
   --bg-sunken: #E4ECF4;
   --border-ui: #0F2033;
   --border-soft: rgba(15, 32, 51, 0.18);
@@ -251,7 +251,7 @@ textarea {
 
   /* Kindy v4.1 Tactile Flat / Same-Hue Lip (terisolasi dalam .kindy-app) */
   .kindy-app .duo-card {
-    background-color: #FFFDF8;
+    background-color: #FCFEFF;
     border: 2px solid #DCE6F0;
     border-bottom-width: 4px;
     border-bottom-color: #C4D4E4;
@@ -299,7 +299,7 @@ textarea {
   }
 
   .kindy-app .duo-btn-secondary {
-    background-color: #FFFDF8;
+    background-color: #FCFEFF;
     color: #0F2033;
     border-color: #7A94AC;
     border-bottom-color: #5F7A94;
@@ -334,7 +334,7 @@ textarea {
   }
 
   .kindy-app .duo-input {
-    background-color: #FFFDF8;
+    background-color: #FCFEFF;
     color: #0F2033;
     border: 2px solid #7A94AC;
     border-radius: 1rem;
@@ -475,6 +475,69 @@ textarea {
   animation: kindy-sparkle-pop 650ms ease-out forwards;
 }
 
+@keyframes monster-tap-ripple {
+  0% {
+    transform: scale(0.45);
+    opacity: 0.72;
+  }
+
+  100% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.monster-tap-ripple {
+  animation: monster-tap-ripple 600ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Kindy 2.5D Cozy Room Living Ambient Animations */
+.room-svg-fill {
+  transition: fill 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.room-svg-stroke {
+  transition: stroke 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.room-svg-stop {
+  transition: stop-color 650ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes room-cloud-drift {
+  0%, 100% {
+    transform: translateX(-10px);
+  }
+  50% {
+    transform: translateX(14px);
+  }
+}
+
+@keyframes room-star-pulse {
+  0%, 100% {
+    opacity: 0.42;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.room-cloud-drift-slow {
+  animation: room-cloud-drift 15s ease-in-out infinite;
+}
+
+.room-cloud-drift-mid {
+  animation: room-cloud-drift 11.5s ease-in-out infinite reverse;
+}
+
+.room-star-twinkle {
+  animation: room-star-pulse 3.6s ease-in-out infinite;
+}
+
+.room-star-twinkle-delay {
+  animation: room-star-pulse 4.4s ease-in-out 1.4s infinite;
+}
+
 @keyframes kindy-shimmer {
   0% {
     background-position: 200% 0;
@@ -501,7 +564,12 @@ textarea {
   .animate-kindy-squash,
   .animate-kindy-jar-shake,
   .animate-kindy-marble-drop,
-  .animate-kindy-sparkle-pop {
+  .animate-kindy-sparkle-pop,
+  .monster-tap-ripple,
+  .room-cloud-drift-slow,
+  .room-cloud-drift-mid,
+  .room-star-twinkle,
+  .room-star-twinkle-delay {
     animation: none !important;
   }
 
@@ -521,8 +589,8 @@ textarea {
 /* Force crisp daylight Palet 1 tokens on `/` even if user previously enabled .dark */
 .kindy-light-lock {
   color-scheme: light;
-  --bg-base: #FBF7F0;
-  --bg-surface: #F8FAFC;
+  --bg-base: #F6F9FC;
+  --bg-surface: #FCFEFF;
   --bg-sunken: #E4ECF4;
   --border-ui: #0F2033;
   --border-soft: rgba(15, 32, 51, 0.2);

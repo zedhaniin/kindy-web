@@ -148,7 +148,7 @@ export function SwipeNoteRow({
         className={cn(
           "relative z-10 touch-pan-y select-none cursor-grab active:cursor-grabbing",
           isSoft
-            ? "bg-[#FFFDF8] p-4 text-[#0F2033]"
+            ? "bg-[#FCFEFF] p-4 text-[#0F2033]"
             : landingStyle
               ? "bg-[#F8FAFC] px-3.5 py-2.5 text-[#0F2033]"
               : "bg-bg-surface p-4 text-text-primary"

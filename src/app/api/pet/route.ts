@@ -8,8 +8,14 @@ import {
   ACCESSORY_BY_ID,
   applyPetXpGain,
   getMonthlyFreezeQuota,
+  resolveEquippedAccessories,
+  serializeHeadAndFace,
   syncAndGetPetStreakState,
 } from "@/lib/pet-streak";
+import {
+  type FaceAccessoryId,
+  type HeadAccessoryId,
+} from "@/lib/pet-streak-shared";
 import { getLocalDateKey } from "@/lib/timezone";
 
 const petActionSchema = z.discriminatedUnion("action", [
@@ -19,7 +25,7 @@ const petActionSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("equip"),
-    slot: z.enum(["head", "neck"]),
+    slot: z.enum(["head", "face", "neck"]),
     accessoryId: z.string().trim().max(32).nullable(),
   }),
   z.object({
@@ -153,14 +159,31 @@ export async function POST(request: Request) {
         }
       }
 
-      await db
-        .update(users)
-        .set(
+      if (data.slot === "neck") {
+        await db
+          .update(users)
+          .set({ equippedAccessoryNeck: data.accessoryId })
+          .where(eq(users.id, user.id));
+      } else {
+        const current = resolveEquippedAccessories(
+          user.equippedAccessoryHead,
+          user.equippedAccessoryNeck
+        );
+        const nextHead =
           data.slot === "head"
-            ? { equippedAccessoryHead: data.accessoryId }
-            : { equippedAccessoryNeck: data.accessoryId }
-        )
-        .where(eq(users.id, user.id));
+            ? (data.accessoryId as HeadAccessoryId | null)
+            : current.head;
+        const nextFace =
+          data.slot === "face"
+            ? (data.accessoryId as FaceAccessoryId | null)
+            : current.face;
+        await db
+          .update(users)
+          .set({
+            equippedAccessoryHead: serializeHeadAndFace(nextHead, nextFace),
+          })
+          .where(eq(users.id, user.id));
+      }
 
       const petState = await syncAndGetPetStreakState(user.id, tz);
       return NextResponse.json({

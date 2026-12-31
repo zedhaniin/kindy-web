@@ -19,6 +19,12 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import {
+  KindyDatePicker,
+  KindySelect,
+  KindyTimePicker,
+} from "@/components/ui/KindyFormControls";
+import { KindyModal } from "@/components/ui/KindyModal";
 import type { MoodType, TaskPriority, TaskStatus } from "@/db/schema";
 import {
   buildEventIcsContent,
@@ -398,7 +404,7 @@ export function CalendarWorkspace({
               className={cn(
                 "cursor-pointer rounded-full px-4 py-1.5 text-xs font-bold transition-colors",
                 viewMode === v.id
-                  ? "bg-[#006BA0] text-[#FFFDF8]"
+                  ? "bg-[#006BA0] text-[#FCFEFF]"
                   : "text-[#3C5269] hover:text-[#0F2033]"
               )}
             >
@@ -439,44 +445,37 @@ export function CalendarWorkspace({
         </div>
       </header>
 
-      {/* Add Event Drawer */}
-      <AnimatePresence>
-        {formOpen && (
-          <motion.form
-            initial={{ opacity: 0, y: -8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            onSubmit={handleCreateEvent}
-            className="duo-card space-y-3 rounded-[28px] p-5"
-          >
-            <div className="flex items-center justify-between">
-              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                Acara / Pengingat Baru
-              </h2>
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                aria-label="Tutup form"
-                className="duo-btn-secondary cursor-pointer rounded-full p-1.5"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
+      {/* Add Event Pop-up Modal */}
+      <KindyModal
+        open={formOpen}
+        onClose={() => setFormOpen(false)}
+        title="Acara / Pengingat Baru"
+        subtitle="Tambahkan jadwal harian dan atur pengingatnya dengan nyaman."
+      >
+        <form onSubmit={handleCreateEvent} className="space-y-4">
+          {error && (
+            <p className="text-xs font-bold text-[#942929]">{error}</p>
+          )}
 
-            {error && (
-              <p className="text-xs font-bold text-[#942929]">{error}</p>
-            )}
-
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+              Judul Acara
+            </label>
             <input
               type="text"
               required
               maxLength={160}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="Judul acara (mis. Belajar bareng / Janji dokter)"
+              placeholder="Mis. Belajar bareng / Janji dokter"
               className="duo-input w-full px-4 py-2.5 text-sm font-bold"
             />
+          </div>
 
+          <div>
+            <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+              Catatan Acara
+            </label>
             <input
               type="text"
               maxLength={500}
@@ -485,77 +484,97 @@ export function CalendarWorkspace({
               placeholder="Catatan singkat acara (opsional)"
               className="duo-input w-full px-4 py-2 text-xs font-medium"
             />
+          </div>
 
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-5">
-              <input
-                type="date"
-                required
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Tanggal
+              </label>
+              <KindyDatePicker
                 value={eventDate}
-                onChange={(e) => setEventDate(e.target.value)}
-                className="duo-input px-3 py-2 font-mono text-xs font-bold"
+                onChange={(val) => {
+                  if (val) setEventDate(val);
+                }}
               />
-              <label className="flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3 py-2 text-xs font-bold text-[#0F2033]">
+            </div>
+
+            <div className="flex flex-col justify-end">
+              <label className="flex h-[38px] cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-3.5 text-xs font-bold text-[#0F2033]">
                 <input
                   type="checkbox"
                   checked={isAllDay}
                   onChange={(e) => setIsAllDay(e.target.checked)}
                   className="h-4 w-4 accent-[#006BA0]"
                 />
-                <span>Seharian</span>
+                <span>Acara Seharian</span>
               </label>
-              {!isAllDay && (
-                <>
-                  <input
-                    type="time"
-                    value={startTime}
-                    onChange={(e) => setStartTime(e.target.value)}
-                    className="duo-input px-3 py-2 font-mono text-xs font-bold"
-                  />
-                  <input
-                    type="time"
-                    value={endTime}
-                    onChange={(e) => setEndTime(e.target.value)}
-                    className="duo-input px-3 py-2 font-mono text-xs font-bold"
-                  />
-                </>
-              )}
-              <select
-                aria-label="Pengingat acara"
-                value={reminderMinutesBefore}
-                onChange={(e) => setReminderMinutesBefore(e.target.value)}
-                className={cn(
-                  "duo-input px-3 py-2 text-xs font-bold",
-                  isAllDay && "sm:col-span-3"
-                )}
-              >
-                <option value="">Tanpa pengingat</option>
-                <option value="0">Pas jam mulai</option>
-                <option value="15">15 mnt sebelum</option>
-                <option value="30">30 mnt sebelum</option>
-                <option value="60">1 jam sebelum</option>
-              </select>
             </div>
 
-            <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setFormOpen(false)}
-                className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
-              >
-                Batal
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
-              >
-                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                <span>Simpan Acara</span>
-              </button>
+            {!isAllDay && (
+              <>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                    Jam Mulai
+                  </label>
+                  <KindyTimePicker
+                    value={startTime}
+                    onChange={setStartTime}
+                    clearable={false}
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                    Jam Selesai
+                  </label>
+                  <KindyTimePicker
+                    value={endTime}
+                    onChange={setEndTime}
+                    clearable={false}
+                    align="right"
+                  />
+                </div>
+              </>
+            )}
+
+            <div className="sm:col-span-2">
+              <label className="mb-1 block text-[11px] font-bold text-[#3C5269]">
+                Pengingat
+              </label>
+              <KindySelect
+                ariaLabel="Pengingat acara"
+                value={reminderMinutesBefore}
+                onChange={setReminderMinutesBefore}
+                options={[
+                  { value: "", label: "Tanpa pengingat" },
+                  { value: "0", label: "Pas jam mulai" },
+                  { value: "15", label: "15 menit sebelum" },
+                  { value: "30", label: "30 menit sebelum" },
+                  { value: "60", label: "1 jam sebelum" },
+                ]}
+              />
             </div>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          </div>
+
+          <div className="flex justify-end gap-2 border-t-2 border-[#EBF1F6] pt-3">
+            <button
+              type="button"
+              onClick={() => setFormOpen(false)}
+              className="duo-btn-secondary cursor-pointer rounded-full px-4 py-2 text-xs font-bold"
+            >
+              Batal
+            </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-bold disabled:opacity-60"
+            >
+              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+              <span>Simpan Acara</span>
+            </button>
+          </div>
+        </form>
+      </KindyModal>
 
       {/* Main 2-Column TimeFrame Split: Left Sidebar (4 cols) + Right Time-Grid / Month Stage (8 cols) */}
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
@@ -618,8 +637,8 @@ export function CalendarWorkspace({
                       isSelected
                         ? "border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] text-[#0F2033]"
                         : inActiveWeek
-                          ? "bg-[#FFFDF8]/65 text-[#0F2033]"
-                          : "text-[#0F2033] hover:bg-[#FFFDF8]/50",
+                          ? "bg-[#FCFEFF]/75 text-[#0F2033]"
+                          : "text-[#0F2033] hover:bg-[#FCFEFF]/55",
                       isToday && !isSelected && "ring-2 ring-[#006BA0]"
                     )}
                   >
@@ -656,7 +675,7 @@ export function CalendarWorkspace({
             </div>
 
             {checklistTasks.length === 0 ? (
-              <p className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] p-3 text-xs font-medium text-[#3C5269]">
+              <p className="mt-3 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] p-3 text-xs font-medium text-[#3C5269]">
                 Belum ada tugas bertanggal di sekitar tanggal ini.
               </p>
             ) : (
@@ -674,8 +693,8 @@ export function CalendarWorkspace({
                           className={cn(
                             "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition-colors",
                             done
-                              ? "border-[#3D8561] bg-[#206B47] text-[#FFFDF8]"
-                              : "border-[#7A94AC] bg-[#FFFDF8]"
+                              ? "border-[#3D8561] bg-[#206B47] text-[#FCFEFF]"
+                              : "border-[#7A94AC] bg-[#FCFEFF]"
                           )}
                         >
                           {done && <Check className="h-3 w-3" />}
@@ -926,7 +945,7 @@ export function CalendarWorkspace({
                           className={cn(
                             "font-mono text-[10px] font-extrabold tabular-nums",
                             isToday
-                              ? "rounded-full bg-[#006BA0] px-1.5 text-[#FFFDF8]"
+                              ? "rounded-full bg-[#006BA0] px-1.5 text-[#FCFEFF]"
                               : "text-[#0F2033]"
                           )}
                         >
@@ -971,7 +990,7 @@ export function CalendarWorkspace({
             </div>
           ) : (
             /* WEEK / DAY VIEW: TimeFrame Hourly Time-Grid */
-            <div className="overflow-x-auto rounded-[22px] border-2 border-[#DCE6F0] bg-[#FFFDF8]">
+            <div className="overflow-x-auto rounded-[22px] border-2 border-[#DCE6F0] bg-[#FCFEFF]">
               <div
                 className={cn(
                   viewMode === "week" ? "min-w-[660px]" : "min-w-full"
@@ -979,7 +998,7 @@ export function CalendarWorkspace({
               >
                 {/* Sticky Column Day Headers + Mood Expressions */}
                 <div
-                  className="grid border-b-2 border-[#DCE6F0] bg-[#FBF7F0]"
+                  className="grid border-b-2 border-[#DCE6F0] bg-[#F3F7FB]"
                   style={{
                     gridTemplateColumns: `64px repeat(${timeGridDays.length}, minmax(0, 1fr))`,
                   }}
@@ -1007,7 +1026,7 @@ export function CalendarWorkspace({
                             className={cn(
                               "font-mono text-sm font-extrabold tabular-nums",
                               isTd
-                                ? "rounded-full bg-[#006BA0] px-2 py-0.5 text-xs text-[#FFFDF8]"
+                                ? "rounded-full bg-[#006BA0] px-2 py-0.5 text-xs text-[#FCFEFF]"
                                 : "text-[#0F2033]"
                             )}
                           >
@@ -1089,7 +1108,7 @@ export function CalendarWorkspace({
                   }}
                 >
                   {/* Hour Labels Column */}
-                  <div className="border-r-2 border-[#DCE6F0] bg-[#FBF7F0]">
+                  <div className="border-r-2 border-[#DCE6F0] bg-[#F3F7FB]">
                     {HOURS.map((hr) => (
                       <div
                         key={hr}
@@ -1195,7 +1214,7 @@ export function CalendarWorkspace({
                               href="/task"
                               style={{ top: `${topPx}px` }}
                               className={cn(
-                                "absolute inset-x-1 z-10 flex items-center gap-1.5 rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-2 py-1 text-[10px] font-bold text-[#0F2033]",
+                                "absolute inset-x-1 z-10 flex items-center gap-1.5 rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FCFEFF] px-2 py-1 text-[10px] font-bold text-[#0F2033]",
                                 t.status === "done" && "line-through opacity-55"
                               )}
                             >

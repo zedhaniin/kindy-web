@@ -2,34 +2,41 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
-  ArrowLeft,
+  BedDouble,
   Check,
   CheckCircle2,
   Cookie,
   CupSoda,
+  Glasses,
   Info,
   ListChecks,
   Lock,
   Pencil,
   RefreshCw,
-  Snowflake,
-  Trophy,
+  Volume2,
+  VolumeX,
   X,
 } from "lucide-react";
-import { Mascot, type MascotPose } from "@/components/mascot/Mascot";
-import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import {
-  AccessorySvg,
-  HEAD_OFFSET_CLASS,
-  NECK_OFFSET_CLASS,
-} from "@/components/pet/PetAccessories";
+  InteractivePetMonster,
+  usePetSound,
+} from "@/components/mascot/InteractivePetMonster";
+import {
+  KindyRoomBackdrop,
+  ROOM_THEMES,
+  StreakHeartsBar,
+  useAutoRoomTimeTheme,
+} from "@/components/mascot/KindyRoomBackdrop";
+import { AccessorySvg } from "@/components/pet/PetAccessories";
 import type { MoodType } from "@/db/schema";
-import { MOOD_MAP } from "@/lib/moods";
+import { MONSTER_ACTIONS, type MonsterActionId } from "@/lib/monsterRigEngine";
+import { playEquipCue } from "@/lib/monsterSound";
 import {
   PET_ACCESSORIES,
+  resolveEquippedAccessories,
   type DailyQuestDto,
   type PetAccessorySlot,
   type PetFeedItem,
@@ -37,10 +44,9 @@ import {
 } from "@/lib/pet-streak-shared";
 import { cn } from "@/lib/utils";
 
-type PetViewMode = "quests" | "wardrobe";
-type WardrobeTab = "all" | "head" | "neck";
+type PetShelfTab = "quests" | "feed" | "all" | "head" | "face" | "neck";
 
-/** Custom SVG Coat Hanger icon for Wardrobe switcher */
+/** Custom SVG Coat Hanger icon for Wardrobe tab */
 function WardrobeHangerIcon({ className }: { className?: string }) {
   return (
     <svg
@@ -59,66 +65,183 @@ function WardrobeHangerIcon({ className }: { className?: string }) {
   );
 }
 
+/** Custom SVG Hat/Beanie icon matching reference tab bar */
+function HeadTabIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className ?? "h-5 w-5"}
+    >
+      <circle cx="12" cy="5.2" r="2" />
+      <path d="M5.5 14.5C5.5 10.6 8.3 7.5 12 7.5s6.5 3.1 6.5 7v1.2H5.5v-1.2Z" />
+      <rect x="4" y="16.4" width="16" height="3.2" rx="1.6" />
+    </svg>
+  );
+}
+
+/** Custom SVG Scarf icon matching reference tab bar */
+function NeckTabIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className ?? "h-5 w-5"}
+    >
+      <path d="M4.2 8.2C7.4 11.4 16.6 11.4 19.8 8.2c.9 1 .6 3.2-1.4 4.1-3.8 1.6-9 1.6-12.8 0-2-.9-2.3-3.1-1.4-4.1Z" />
+      <path d="M13.4 12.6h3.4l1.5 6.8-3.6-1.4-1.3-5.4Z" />
+    </svg>
+  );
+}
+
+/** Classic Chocolate-Chip Cookie SVG matching Kindy food prop */
+function CookieTreatArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className={className ?? "h-12 w-12"}>
+      <path
+        d="M 24 6 C 31.5 5.2 39 9.5 41.5 16 C 44 22.5 43.2 30.5 39 36.2 C 34 42 26.5 43.5 19 41.8 C 11.5 40.2 5.8 34.4 5 27 C 4.2 18.8 8.2 10.5 15 7.2 C 18.2 5.8 20.8 6 24 6 Z"
+        fill="#DFB065"
+        stroke="#9A682B"
+        strokeWidth="2.2"
+      />
+      <ellipse cx="19" cy="17" rx="6.5" ry="3.2" transform="rotate(-22 19 17)" fill="#FFF6DE" opacity="0.45" />
+      <ellipse cx="17.5" cy="19" rx="2.7" ry="2.2" fill="#5C3B28" />
+      <ellipse cx="29.5" cy="16.5" rx="2.5" ry="2.1" fill="#6C4630" />
+      <ellipse cx="32.5" cy="27" rx="2.8" ry="2.3" fill="#5C3B28" />
+      <ellipse cx="22.5" cy="28" rx="2.6" ry="2.2" fill="#6C4630" />
+      <ellipse cx="14.5" cy="30.5" rx="2.3" ry="2" fill="#5C3B28" />
+      <ellipse cx="25.5" cy="35" rx="2.1" ry="1.8" fill="#6C4630" />
+    </svg>
+  );
+}
+
+/** Warm Cloud Milk Ceramic Mug SVG matching Kindy drink prop */
+function MilkTreatArt({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className={className ?? "h-12 w-12"}>
+      <path d="M 18 11 Q 15.5 6.5 19 4" fill="none" stroke="#8CCBF0" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M 27 10 Q 30.5 5.5 26.5 3" fill="none" stroke="#8CCBF0" strokeWidth="2.2" strokeLinecap="round" />
+      <path d="M 35 20.5 C 42 20.5 42 32.5 35 32.5" fill="none" stroke="#7EBCE0" strokeWidth="3.8" strokeLinecap="round" />
+      <path
+        d="M 11 16 L 35 16 L 33.2 35 C 32.6 39.8 28.4 41.5 23 41.5 C 17.6 41.5 13.4 39.8 12.8 35 Z"
+        fill="#FCFEFF"
+        stroke="#94B5CE"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <ellipse cx="23" cy="16" rx="12" ry="3.4" fill="#F8FAFC" stroke="#94B5CE" strokeWidth="1.8" />
+      <ellipse cx="23" cy="16" rx="9" ry="1.9" fill="#FFF4CF" />
+      <path d="M 23 24.5 Q 23 28.5 27 28.5 Q 23 28.5 23 32.5 Q 23 28.5 19 28.5 Q 23 28.5 23 24.5 Z" fill="#FEE88C" stroke="#CFA019" strokeWidth="1" />
+    </svg>
+  );
+}
+
 export function PetWardrobeWorkspace({
   username,
   initialPetNickname,
   todayMood,
   initialPetState,
   dailyQuests,
+  controlledPetState,
+  onPetStateChange,
+  dataTour,
+  variant = "room",
 }: {
   username: string;
   initialPetNickname: string;
   todayMood: MoodType | null;
   initialPetState: PetStreakState;
   dailyQuests: DailyQuestDto[];
+  controlledPetState?: PetStreakState;
+  onPetStateChange?: (next: PetStreakState) => void;
+  dataTour?: string;
+  variant?: "home" | "room";
 }) {
   const router = useRouter();
-  const moodMeta = todayMood ? MOOD_MAP[todayMood] : null;
-  const stageColor = "#EAF6FC";
+  void todayMood;
+  void username;
+  const isHomeCompact = variant === "home";
+  const roomTime = useAutoRoomTimeTheme();
+  const currentRoom = ROOM_THEMES[roomTime];
+  const isNight = currentRoom.isDark;
 
-  const [petState, setPetState] = useState<PetStreakState>(initialPetState);
+  const [internalPetState, setInternalPetState] =
+    useState<PetStreakState>(initialPetState);
+  const petState = controlledPetState ?? internalPetState;
+  const updatePetState = onPetStateChange ?? setInternalPetState;
   const [petName, setPetName] = useState(initialPetNickname);
   const [renaming, setRenaming] = useState(false);
   const [nameDraft, setNameDraft] = useState(initialPetNickname);
   const [savingName, setSavingName] = useState(false);
 
-  const [viewMode, setViewMode] = useState<PetViewMode>("quests");
-  const [tab, setTab] = useState<WardrobeTab>("all");
-  const [tapPose, setTapPose] = useState<MascotPose | null>(null);
-  const [bounceKey, setBounceKey] = useState(0);
-  const [tapIdx, setTapIdx] = useState(0);
+  const [activeTab, setActiveTab] = useState<PetShelfTab>("quests");
+  const [soundEnabled, toggleSound] = usePetSound();
+  const roomStageRef = useRef<HTMLElement>(null);
+  const [roomGaze, setRoomGaze] = useState({ x: 0, y: 0 });
+  const [activeRigAction, setActiveRigAction] =
+    useState<MonsterActionId>("idle");
+  const [rigAction, setRigAction] = useState<{
+    id: MonsterActionId;
+    triggerId: number;
+  } | null>(null);
+  const rigTriggerRef = useRef(0);
+  const nextSnackRef = useRef<"eat_biscuit" | "eat_biscuit_cozy">(
+    "eat_biscuit"
+  );
   const [actionToast, setActionToast] = useState<string | null>(null);
   const [busyAction, setBusyAction] = useState(false);
-  const [dragOverZone, setDragOverZone] = useState(false);
   const [infoOpen, setInfoOpen] = useState(false);
 
-  const activePose: MascotPose =
-    tapPose ?? (moodMeta?.isNegative ? "comfort" : "wave");
+  function triggerRigAction(id: MonsterActionId) {
+    rigTriggerRef.current += 1;
+    setRigAction({ id, triggerId: rigTriggerRef.current });
+  }
 
   const xpPercent = Math.min(
     100,
     Math.round((petState.petXp / Math.max(1, petState.petXpNeeded)) * 100)
   );
   const completedQuestsCount = dailyQuests.filter((q) => q.completed).length;
+  const equippedAccessories = resolveEquippedAccessories(
+    petState.equippedAccessoryHead,
+    petState.equippedAccessoryNeck
+  );
 
   const filteredAccessories = PET_ACCESSORIES.filter((acc) => {
-    if (tab === "head") return acc.slot === "head";
-    if (tab === "neck") return acc.slot === "neck";
+    if (activeTab === "head") return acc.slot === "head";
+    if (activeTab === "face") return acc.slot === "face";
+    if (activeTab === "neck") return acc.slot === "neck";
     return true;
   });
+
+  const shelfTabs: Array<{
+    id: PetShelfTab;
+    label: string;
+    hasDot?: boolean;
+  }> = [
+    {
+      id: "quests",
+      label: "Misi Harian",
+      hasDot: completedQuestsCount < dailyQuests.length,
+    },
+    {
+      id: "feed",
+      label: "Makanan & Minuman",
+      hasDot: petState.petFoodCount + petState.petDrinkCount > 0,
+    },
+    { id: "all", label: "Semua Wardrobe" },
+    { id: "head", label: "Aksesoris Kepala" },
+    { id: "face", label: "Aksesoris Wajah" },
+    { id: "neck", label: "Aksesoris Leher" },
+  ];
 
   function showToast(label: string) {
     setActionToast(label);
     window.setTimeout(() => {
       setActionToast((curr) => (curr === label ? null : curr));
-    }, 1800);
-  }
-
-  function handleDirectTapPet() {
-    const cycle: MascotPose[] = ["celebrate", "hero", "wave"];
-    setTapIdx((i) => i + 1);
-    setTapPose(cycle[tapIdx % cycle.length]);
-    setBounceKey((k) => k + 1);
+    }, 2100);
   }
 
   async function handleSaveRename(e: React.FormEvent) {
@@ -135,7 +258,7 @@ export function PetWardrobeWorkspace({
       if (res.ok) {
         setPetName(cleaned);
         setRenaming(false);
-        setBounceKey((k) => k + 1);
+        triggerRigAction("tap_wave");
         showToast(`Nama diubah ke ${cleaned}`);
         router.refresh();
       }
@@ -155,13 +278,24 @@ export function PetWardrobeWorkspace({
       });
       const data = await res.json();
       if (res.ok && data.petState) {
-        setPetState(data.petState);
-        setTapPose("celebrate");
-        setBounceKey((k) => k + 1);
+        updatePetState(data.petState);
+        let feedAnim: MonsterActionId = "drink_milk";
+        if (item === "food") {
+          feedAnim = nextSnackRef.current;
+          nextSnackRef.current =
+            nextSnackRef.current === "eat_biscuit"
+              ? "eat_biscuit_cozy"
+              : "eat_biscuit";
+        }
+        triggerRigAction(feedAnim);
         showToast(
           data.leveledUp
             ? `Naik Level ${data.petState.petLevel}! (+${data.xpGain ?? 15} XP)`
-            : `+${data.xpGain ?? 15} XP`
+            : item === "drink"
+              ? `Segerr! Susu hangat (+${data.xpGain ?? 15} XP)`
+              : feedAnim === "eat_biscuit"
+                ? `Nyam! Biskuit bintang renyah (+${data.xpGain ?? 15} XP)`
+                : `Enak! Ngemil biskuit santai (+${data.xpGain ?? 15} XP)`
         );
         router.refresh();
       } else if (data.message) {
@@ -186,8 +320,9 @@ export function PetWardrobeWorkspace({
       });
       const data = await res.json();
       if (res.ok && data.petState) {
-        setPetState(data.petState);
-        setBounceKey((k) => k + 1);
+        updatePetState(data.petState);
+        playEquipCue(Boolean(accessoryId), soundEnabled);
+        triggerRigAction(accessoryId ? "tap_hop" : "tap_wave");
         showToast(accessoryId ? "Outfit terpasang!" : "Disimpan ke lemari");
         router.refresh();
       } else if (data.message) {
@@ -209,9 +344,8 @@ export function PetWardrobeWorkspace({
       });
       const data = await res.json();
       if (res.ok && data.petState) {
-        setPetState(data.petState);
-        setTapPose("celebrate");
-        setBounceKey((k) => k + 1);
+        updatePetState(data.petState);
+        triggerRigAction("tap_hop");
         showToast("Streak berhasil dipulihkan!");
         router.refresh();
       } else if (data.message) {
@@ -222,16 +356,18 @@ export function PetWardrobeWorkspace({
     }
   }
 
-  function handleDropOnPet(e: React.DragEvent<HTMLDivElement>) {
+  function handleDropOnPet(e: React.DragEvent<HTMLElement>) {
     e.preventDefault();
-    setDragOverZone(false);
     const accId = e.dataTransfer.getData("application/x-kindy-accessory");
     const accSlot = e.dataTransfer.getData(
       "application/x-kindy-slot"
     ) as PetAccessorySlot;
     const feedItem = e.dataTransfer.getData("application/x-kindy-feed");
 
-    if (accId && (accSlot === "head" || accSlot === "neck")) {
+    if (
+      accId &&
+      (accSlot === "head" || accSlot === "face" || accSlot === "neck")
+    ) {
       void handleEquipAccessory(accSlot, accId);
       return;
     }
@@ -241,9 +377,9 @@ export function PetWardrobeWorkspace({
   }
 
   return (
-    <div className="duo-card overflow-hidden rounded-[32px]">
-      {/* 1A. Mobile Slim Pet Strip (< lg, below floating pill navbar) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#DCE6F0] bg-[#FFFDF8] px-4 py-2.5 lg:hidden">
+    <div data-tour={dataTour} className="duo-card overflow-hidden rounded-[32px]">
+      {/* 1. Unified Slim Pet Header (Mobile & Desktop, Matching Clean Room View) */}
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#DCE6F0] bg-[#FCFEFF] px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="min-w-0">
           {renaming ? (
             <form
@@ -258,7 +394,7 @@ export function PetWardrobeWorkspace({
                 onChange={(e) => setNameDraft(e.target.value)}
                 autoFocus
                 aria-label="Nama baru pet"
-                className="duo-input w-32 rounded-full px-3 py-0.5 text-xs font-bold"
+                className="duo-input w-36 rounded-full px-3 py-0.5 text-xs font-bold sm:w-44"
               />
               <button
                 type="submit"
@@ -282,9 +418,9 @@ export function PetWardrobeWorkspace({
             </form>
           ) : (
             <div className="flex items-center gap-2">
-              <span className="font-[family-name:var(--font-fredoka)] text-lg font-bold tracking-tight text-[#0F2033]">
+              <h1 className="font-[family-name:var(--font-fredoka)] text-lg font-bold tracking-tight text-[#0F2033] sm:text-xl">
                 {petName}
-              </span>
+              </h1>
               <button
                 type="button"
                 onClick={() => {
@@ -292,559 +428,500 @@ export function PetWardrobeWorkspace({
                   setRenaming(true);
                 }}
                 aria-label={`Ubah nama ${petName}`}
-                className="duo-btn-butter inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full"
+                className="duo-btn-butter inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full sm:h-7 sm:w-7"
               >
-                <Pencil className="h-3 w-3" />
+                <Pencil className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
               </button>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="font-mono text-[10px] font-bold text-[#3C5269]">
+        <div className="flex items-center gap-2 sm:gap-2.5">
+          <span className="font-mono text-[10px] font-bold text-[#3C5269] sm:text-xs">
             Pulih {petState.freezeRemaining}/{petState.freezeQuota}
           </span>
           <button
             type="button"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? "Matikan suara pet" : "Aktifkan suara pet"}
+            title={soundEnabled ? "Suara pet aktif" : "Suara pet mati"}
+            className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full sm:h-8 sm:w-8"
+          >
+            {soundEnabled ? (
+              <Volume2 className="h-3.5 w-3.5 text-[#006BA0] sm:h-4 sm:w-4" />
+            ) : (
+              <VolumeX className="h-3.5 w-3.5 text-[#3C5269] sm:h-4 sm:w-4" />
+            )}
+          </button>
+          <button
+            type="button"
             onClick={() => setInfoOpen(true)}
             aria-label="Info aturan streak"
-            className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold"
+            className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold sm:px-3 sm:py-1.5 sm:text-xs"
           >
-            <Info className="h-3 w-3 text-[#006BA0]" />
+            <Info className="h-3 w-3 text-[#006BA0] sm:h-3.5 sm:w-3.5" />
             <span>Aturan</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* 1B. Desktop Colored Top Banner Card (lg+) */}
-      <header className="hidden border-b-2 border-[#004E75] bg-[#006BA0] px-6 pt-5 pb-4 text-[#F8FAFC] lg:block">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          {/* Left: Mini Emblem + Pet Name & Rename */}
-          <div className="flex min-w-0 items-center gap-3">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border-2 border-[#CFA019] bg-[#FEE88C]">
-              <MoodPeekMonster outlined size={36} className="-mb-1.5" />
-            </span>
+      {/* 2. Living 2.5D Room Stage (Auto Pagi / Sore / Malam, Spacious Room + Invisible Drop) */}
+      <section
+        ref={roomStageRef}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={handleDropOnPet}
+        onPointerMove={(e) => {
+          const rect = roomStageRef.current?.getBoundingClientRect();
+          if (!rect || rect.width === 0 || rect.height === 0) return;
+          const normX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+          const normY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          setRoomGaze({
+            x: Math.max(-1, Math.min(1, normX)),
+            y: Math.max(-1, Math.min(1, normY)),
+          });
+        }}
+        onPointerLeave={() => setRoomGaze({ x: 0, y: 0 })}
+        className={cn(
+          "relative flex min-h-[385px] flex-col justify-between overflow-hidden border-b-2 p-4 transition-colors duration-500 sm:min-h-[465px] sm:p-6 lg:min-h-[505px]",
+          isNight ? "border-[#304968]" : "border-[#DCE6F0]"
+        )}
+      >
+        <KindyRoomBackdrop
+          themeId={roomTime}
+          pointerParallax={roomGaze}
+          activeAuraColor={MONSTER_ACTIONS[activeRigAction].auraColor}
+          streakDays={petState.currentStreak}
+        />
 
-            <div className="min-w-0">
-              {renaming ? (
-                <form
-                  onSubmit={handleSaveRename}
-                  className="flex items-center gap-1.5"
-                >
-                  <input
-                    type="text"
-                    required
-                    maxLength={40}
-                    value={nameDraft}
-                    onChange={(e) => setNameDraft(e.target.value)}
-                    autoFocus
-                    aria-label="Nama baru pet"
-                    className="duo-input w-32 rounded-full px-3 py-0.5 text-xs font-bold sm:w-40"
-                  />
-                  <button
-                    type="submit"
-                    disabled={savingName || !nameDraft.trim()}
-                    aria-label="Simpan nama"
-                    className="duo-btn-mint inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
-                  >
-                    <Check className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNameDraft(petName);
-                      setRenaming(false);
-                    }}
-                    aria-label="Batal"
-                    className="duo-btn-secondary inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                </form>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <h1 className="truncate font-[family-name:var(--font-fredoka)] text-xl font-bold leading-none tracking-tight text-[#F8FAFC] sm:text-2xl">
-                    {petName}
-                  </h1>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setNameDraft(petName);
-                      setRenaming(true);
-                    }}
-                    aria-label={`Ubah nama ${petName}`}
-                    className="duo-btn-secondary inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full"
-                  >
-                    <Pencil className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              )}
-              <p className="mt-0.5 font-mono text-[11px] font-bold text-[#C6E8F8]">
-                @{username} · Ruang Pet
-              </p>
-            </div>
-          </div>
+        {/* Top-Left: Bare Heart Health Bar (No Floating Pills in Room) */}
+        <div className="relative z-10 flex items-center gap-2.5">
+          <StreakHeartsBar
+            remaining={petState.freezeRemaining}
+            quota={petState.freezeQuota}
+            isFrozen={petState.streakStatus === "frozen"}
+            isNight={isNight}
+          />
 
-          {/* Right: Aturan + Back to Home */}
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setInfoOpen(true)}
-              aria-label="Info aturan streak"
-              className="duo-btn-secondary inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full sm:w-auto sm:gap-1.5 sm:px-3.5"
-            >
-              <Info className="h-4 w-4 text-[#006BA0]" />
-              <span className="hidden text-xs font-bold sm:inline">Aturan</span>
-            </button>
-
-            <Link
-              href="/home"
-              className="duo-btn-butter inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold"
-            >
-              <ArrowLeft className="h-3.5 w-3.5" />
-              <span>Home</span>
-            </Link>
-          </div>
+          {petState.streakStatus === "broken_recoverable" &&
+            petState.streakBrokenFrom > 0 && (
+              <button
+                type="button"
+                disabled={busyAction}
+                onClick={() => void handleRestoreStreak()}
+                className="duo-btn-butter inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold disabled:opacity-55"
+              >
+                <RefreshCw className="h-3 w-3" />
+                <span>Pulihkan ({petState.streakBrokenFrom})</span>
+              </button>
+            )}
         </div>
 
-        {/* Embedded Level + XP Progress Bar */}
-        <div className="mt-3.5 border-t border-[#C6E8F8]/30 pt-3">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold">
+        {/* Bottom-Center: Kindy Seated Cleanly on Room Oval Rug */}
+        <div className="relative z-10 mt-auto flex flex-col items-center justify-end pt-10 sm:pt-14">
+          <AnimatePresence>
+            {actionToast && (
+              <motion.span
+                initial={{ opacity: 0, y: 8, scale: 0.9 }}
+                animate={{ opacity: 1, y: -14, scale: 1.05 }}
+                exit={{ opacity: 0, y: -24 }}
+                className="pointer-events-none absolute -top-1 z-30 rounded-full border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] px-3.5 py-1 font-mono text-xs font-extrabold text-[#0F2033]"
+              >
+                {actionToast}
+              </motion.span>
+            )}
+          </AnimatePresence>
+
+          <InteractivePetMonster
+            petName={petName}
+            equippedHead={petState.equippedAccessoryHead}
+            equippedNeck={petState.equippedAccessoryNeck}
+            soundEnabled={soundEnabled}
+            externalAction={rigAction}
+            externalPointerGaze={roomGaze}
+            onActionChange={setActiveRigAction}
+            className="h-[210px] w-[224px] translate-y-2 sm:h-[258px] sm:w-[274px]"
+          />
+        </div>
+      </section>
+
+      {/* 3. Bottom Section: Clean Level Bar on Home OR Interactive Tab Shelf in Kamar Kindy */}
+      {isHomeCompact ? (
+        <div className="bg-[#FCFEFF] px-4 py-3.5 sm:px-6 sm:py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#0F2033]">
             <div className="flex items-center gap-2">
-              <span className="rounded-full border-2 border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
+              <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums">
                 Lv {petState.petLevel}
               </span>
-              <span className="font-mono text-[11px] text-[#C6E8F8]">
-                Kuota Pulih {petState.freezeRemaining}/{petState.freezeQuota}
+              <span className="text-xs font-bold text-[#3C5269]">
+                Level Pet
               </span>
             </div>
 
-            <span className="font-mono text-[11px] font-extrabold tabular-nums text-[#F8FAFC]">
+            <div className="flex items-center gap-3">
+              <span className="font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
+                {petState.petXp} / {petState.petXpNeeded} XP
+              </span>
+              <Link
+                href="/pet"
+                className="duo-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold"
+              >
+                <BedDouble className="h-3.5 w-3.5" />
+                <span>Kamar {petName}</span>
+              </Link>
+            </div>
+          </div>
+
+          <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full border-2 border-[#C4D4E4] bg-[#E4ECF4] p-0.5">
+            <div
+              style={{ width: `${Math.max(5, xpPercent)}%` }}
+              className="h-full rounded-full bg-[#006BA0] transition-all duration-300"
+            />
+          </div>
+        </div>
+      ) : (
+        <div className="bg-[#FCFEFF]">
+          {/* Slim Single-Row Level & XP Strip Above Tab Shelf */}
+          <div className="flex items-center gap-3 border-b-2 border-[#EBF1F6] px-4 py-2.5 sm:px-6">
+            <span className="shrink-0 rounded-full border-[1.5px] border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
+              Lv {petState.petLevel}
+            </span>
+
+            <div
+              aria-label={`Progress XP ${petState.petXp} dari ${petState.petXpNeeded}`}
+              className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-[#C4D4E4] bg-[#E4ECF4] p-0.5"
+            >
+              <div
+                style={{ width: `${Math.max(5, xpPercent)}%` }}
+                className="h-full rounded-full bg-[#006BA0] transition-all duration-300"
+              />
+            </div>
+
+            <span className="shrink-0 font-mono text-[11px] font-extrabold tabular-nums text-[#3C5269]">
               {petState.petXp} / {petState.petXpNeeded} XP
             </span>
           </div>
 
-          <div className="mt-2 h-3 w-full overflow-hidden rounded-full border-2 border-[#004E75] bg-[#FFFDF8] p-0.5">
-            <div
-              style={{ width: `${Math.max(6, xpPercent)}%` }}
-              className="h-full rounded-full bg-[#FEE88C] transition-all duration-300"
-            />
-          </div>
-        </div>
-      </header>
+          {/* Single Icon Tab Strip (Inspired by clean pet shelf reference) */}
+        <div
+          role="tablist"
+          aria-label="Menu ruang Kindy"
+          className="grid grid-cols-6 border-b-2 border-[#DCE6F0] px-1 pt-2 sm:px-6"
+        >
+          {shelfTabs.map((t) => {
+            const active = activeTab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                aria-label={t.label}
+                title={t.label}
+                onClick={() => setActiveTab(t.id)}
+                className={cn(
+                  "relative flex cursor-pointer flex-col items-center justify-center py-2.5 transition-colors",
+                  active
+                    ? "text-[#0F2033]"
+                    : "text-[#94A8BE] hover:text-[#3C5269]"
+                )}
+              >
+                <span className="relative inline-flex items-center justify-center">
+                  {t.id === "quests" && <ListChecks className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
+                  {t.id === "feed" && <Cookie className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
+                  {t.id === "all" && <WardrobeHangerIcon className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
+                  {t.id === "head" && <HeadTabIcon className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
+                  {t.id === "face" && <Glasses className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
+                  {t.id === "neck" && <NeckTabIcon className="h-5 w-5 sm:h-5.5 sm:w-5.5" />}
 
-      {/* 2. Clean Polos Pet Stage (Q4: no hills, clouds, or sun) */}
-      <section
-        style={{ backgroundColor: stageColor }}
-        className="relative overflow-hidden border-b-2 border-[#DCE6F0] transition-colors duration-300"
-      >
-        {/* Interactive Foreground: Mobile 2-col flanking top + Centered Kindy below | Desktop 1 row */}
-        <div className="relative z-10 grid grid-cols-2 items-start gap-3 px-4 pt-4 pb-5 sm:grid-cols-12 sm:items-center sm:px-6 sm:pt-5 sm:pb-6">
-          {/* Left Flank: Calendar-Shaped Streak Card + Rekor */}
-          <div className="col-span-1 flex flex-col items-start gap-2 sm:col-span-3 sm:order-1">
-            <div className="duo-card w-[92px] overflow-hidden rounded-2xl text-center sm:w-[104px]">
-              <div className="flex items-center justify-center gap-4 border-b-2 border-[#D47A7A] bg-[#F6C6C6] py-1">
-                <span className="h-2 w-2 rounded-full border border-[#AC5252] bg-[#FFFDF8]" />
-                <span className="h-2 w-2 rounded-full border border-[#AC5252] bg-[#FFFDF8]" />
-              </div>
-              <div className="px-2 py-1.5 sm:py-2">
-                <p className="font-[family-name:var(--font-titan)] text-2xl leading-none tabular-nums text-[#0F2033] sm:text-3xl">
-                  {petState.currentStreak}
-                </p>
-                <p className="mt-1 text-[9px] font-extrabold uppercase tracking-wider text-[#3C5269] sm:text-[10px]">
-                  Hari Streak
-                </p>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-1.5">
-              <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums text-[#0F2033] sm:text-[11px]">
-                <Trophy className="h-3 w-3 text-[#006BA0]" />
-                <span>Rekor {petState.longestStreak}</span>
-              </span>
-
-              {petState.streakStatus === "frozen" && (
-                <span className="inline-flex items-center gap-1 rounded-full border-2 border-[#4BA3D6] border-b-[3px] border-b-[#2E86B8] bg-[#E4F5FE] px-2.5 py-0.5 text-[10px] font-bold text-[#0F2033]">
-                  <Snowflake className="h-3 w-3 text-[#006BA0]" />
-                  <span>Beku</span>
+                  {t.hasDot && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-[#E56B3C]"
+                    />
+                  )}
                 </span>
-              )}
 
-              {moodMeta && (
                 <span
-                  style={{
-                    backgroundColor: moodMeta.badgeBgVar,
-                    borderColor: moodMeta.softBorderHex,
-                    borderBottomColor: moodMeta.softLipHex,
-                  }}
-                  className="inline-flex items-center rounded-full border-2 border-b-[3px] px-2.5 py-0.5 text-[10px] font-bold text-[#0F2033]"
-                >
-                  Mood: {moodMeta.label}
-                </span>
-              )}
-            </div>
-          </div>
-
-          {/* Right Flank: Bekal Pet Only (Draggable & Clickable) */}
-          <div className="col-span-1 flex flex-col items-end gap-1.5 sm:col-span-3 sm:order-3">
-            <span className="rounded-full border border-[#C4D4E4] bg-[#FFFDF8]/90 px-2.5 py-0.5 font-mono text-[9px] font-extrabold uppercase tracking-wider text-[#3C5269] sm:text-[10px]">
-              Bekal · +15 XP
-            </span>
-            <div className="flex flex-col items-stretch gap-1.5">
-              <button
-                type="button"
-                draggable={petState.petFoodCount > 0}
-                onDragStart={(e) =>
-                  e.dataTransfer.setData("application/x-kindy-feed", "food")
-                }
-                disabled={busyAction || petState.petFoodCount <= 0}
-                onClick={() => void handleFeed("food")}
-                title="Klik atau drag Camilan ke pet (+15 XP)"
-                className="duo-btn-peach inline-flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-3 py-1.5 text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-50 sm:px-3.5 sm:py-2 sm:text-xs"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <Cookie className="h-3.5 w-3.5 text-[#94471E]" />
-                  <span>Camilan</span>
-                </span>
-                <span className="rounded-full border border-[#D4844A] bg-[#FFFDF8] px-1.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
-                  x{petState.petFoodCount}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                draggable={petState.petDrinkCount > 0}
-                onDragStart={(e) =>
-                  e.dataTransfer.setData("application/x-kindy-feed", "drink")
-                }
-                disabled={busyAction || petState.petDrinkCount <= 0}
-                onClick={() => void handleFeed("drink")}
-                title="Klik atau drag Minuman ke pet (+15 XP)"
-                className="duo-btn-secondary inline-flex cursor-pointer items-center justify-between gap-2 rounded-2xl px-3 py-1.5 text-[11px] font-bold disabled:cursor-not-allowed disabled:opacity-50 sm:px-3.5 sm:py-2 sm:text-xs"
-              >
-                <span className="inline-flex items-center gap-1.5">
-                  <CupSoda className="h-3.5 w-3.5 text-[#006BA0]" />
-                  <span>Minuman</span>
-                </span>
-                <span className="rounded-full border border-[#C4D4E4] bg-[#E4F5FE] px-1.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
-                  x{petState.petDrinkCount}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Center: Clean Centered Kindy */}
-          <div
-            onDragOver={(e) => {
-              e.preventDefault();
-              setDragOverZone(true);
-            }}
-            onDragLeave={() => setDragOverZone(false)}
-            onDrop={handleDropOnPet}
-            className="relative col-span-2 -mt-2 flex flex-col items-center justify-end sm:col-span-6 sm:order-2 sm:mt-0"
-          >
-            <AnimatePresence>
-              {actionToast && (
-                <motion.span
-                  initial={{ opacity: 0, y: 8, scale: 0.9 }}
-                  animate={{ opacity: 1, y: -14, scale: 1.05 }}
-                  exit={{ opacity: 0, y: -24 }}
-                  className="pointer-events-none absolute -top-2 z-30 rounded-full border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] px-3.5 py-1 font-mono text-xs font-extrabold text-[#0F2033]"
-                >
-                  {actionToast}
-                </motion.span>
-              )}
-            </AnimatePresence>
-
-            <div
-              className={cn(
-                "flex flex-col items-center rounded-full p-2 transition-all",
-                dragOverZone &&
-                  "bg-[#FFFDF8]/75 ring-4 ring-dashed ring-[#006BA0]"
-              )}
-            >
-              <motion.button
-                key={bounceKey}
-                type="button"
-                onClick={handleDirectTapPet}
-                aria-label={`Ketuk ${petName}`}
-                initial={{ scale: 0.95 }}
-                animate={{ scale: [0.95, 1.06, 1] }}
-                transition={{ duration: 0.34 }}
-                className="relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#006BA0]"
-              >
-                <Mascot
-                  pose={activePose}
-                  size={180}
-                  className="h-[158px] w-[158px] sm:h-[192px] sm:w-[192px]"
-                  float
-                  priority
+                  aria-hidden="true"
+                  className={cn(
+                    "mt-2 h-1 w-7 rounded-full transition-opacity",
+                    active ? "bg-[#0F2033] opacity-100" : "opacity-0"
+                  )}
                 />
+              </button>
+            );
+          })}
+        </div>
 
-                {petState.equippedAccessoryHead && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute z-20",
-                      HEAD_OFFSET_CLASS[petState.equippedAccessoryHead] ??
-                        "top-[8%] left-[47%] -translate-x-1/2"
-                    )}
-                  >
-                    <AccessorySvg id={petState.equippedAccessoryHead} />
-                  </span>
-                )}
+        {/* Active Shelf Body */}
+        <div className="p-4 sm:p-6">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+              {activeTab === "quests" && "Misi Harian"}
+              {activeTab === "feed" && "Makanan & Minuman"}
+              {activeTab === "all" && "Semua Wardrobe"}
+              {activeTab === "head" && "Aksesoris Kepala"}
+              {activeTab === "face" && "Aksesoris Wajah"}
+              {activeTab === "neck" && "Aksesoris Leher & Dada"}
+            </p>
 
-                {petState.equippedAccessoryNeck && (
-                  <span
-                    aria-hidden="true"
-                    className={cn(
-                      "pointer-events-none absolute z-20",
-                      NECK_OFFSET_CLASS[petState.equippedAccessoryNeck] ??
-                        "top-[47%] left-[47%] -translate-x-1/2"
-                    )}
-                  >
-                    <AccessorySvg id={petState.equippedAccessoryNeck} />
-                  </span>
-                )}
-              </motion.button>
-              <div
-                aria-hidden="true"
-                className="-mt-3 h-3.5 w-32 rounded-full bg-[#0F2033]/12"
-              />
-            </div>
-
-            {dragOverZone && (
-              <span className="mt-1 rounded-full border-2 border-[#CFA019] bg-[#FEE88C] px-3 py-0.5 text-[11px] font-bold text-[#0F2033]">
-                Lepas buat dipakai / dikasih!
+            {activeTab === "quests" ? (
+              <span className="rounded-full border border-[#5DA882] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#206B47]">
+                {completedQuestsCount}/5 Selesai
+              </span>
+            ) : (
+              <span className="text-[11px] font-medium text-[#3C5269]">
+                Tarik ke {petName} atau klik langsung
               </span>
             )}
           </div>
-        </div>
-      </section>
 
-      {/* 3. Integrated Cream Lower Sheet: Mode Bar + Misi Harian / Wardrobe */}
-      <div className="bg-[#FFFDF8] p-4 sm:p-6">
-        {/* Top Mode Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#DCE6F0] pb-4">
-          <div className="inline-flex items-center gap-1 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FBF7F0] p-1">
-            <button
-              type="button"
-              onClick={() => setViewMode("quests")}
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
-                viewMode === "quests"
-                  ? "bg-[#006BA0] text-[#F8FAFC]"
-                  : "text-[#3C5269] hover:text-[#0F2033]"
-              )}
-            >
-              <ListChecks className="h-3.5 w-3.5" />
-              <span>Misi Harian</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setViewMode("wardrobe")}
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors",
-                viewMode === "wardrobe"
-                  ? "bg-[#006BA0] text-[#F8FAFC]"
-                  : "text-[#3C5269] hover:text-[#0F2033]"
-              )}
-            >
-              <WardrobeHangerIcon className="h-4 w-4" />
-              <span>Wardrobe</span>
-            </button>
-          </div>
-
-          {viewMode === "quests" ? (
-            <span className="rounded-full border-2 border-[#5DA882] border-b-[3px] border-b-[#3D8561] bg-[#C6E8D6] px-3 py-1 font-mono text-xs font-extrabold tabular-nums text-[#206B47]">
-              {completedQuestsCount}/5 Selesai
-            </span>
-          ) : (
-            <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  { id: "all", label: "Semua" },
-                  { id: "head", label: "Kepala" },
-                  { id: "neck", label: "Leher" },
-                ] as const
-              ).map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  onClick={() => setTab(t.id)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3.5 py-1 text-xs font-bold",
-                    tab === t.id ? "duo-btn-butter" : "duo-btn-secondary"
-                  )}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Deck Content */}
-        <AnimatePresence mode="wait">
-          {viewMode === "quests" ? (
-            <motion.div
-              key="quests-deck"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="mt-4 space-y-3"
-            >
-              {petState.streakStatus === "broken_recoverable" &&
-                petState.streakBrokenFrom > 0 && (
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] p-3.5">
-                    <div className="text-xs">
-                      <p className="font-bold text-[#0F2033]">
-                        Streak {petState.streakBrokenFrom} hari sempat pecah
-                      </p>
-                      <p className="text-[11px] text-[#0F2033]/80">
-                        Kuota pulihkan bulan ini: {petState.freezeRemaining}/
-                        {petState.freezeQuota}
-                      </p>
+          <AnimatePresence mode="wait">
+            {activeTab === "quests" && (
+              <motion.div
+                key="quests-deck"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="space-y-3"
+              >
+                {petState.streakStatus === "broken_recoverable" &&
+                  petState.streakBrokenFrom > 0 && (
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] p-3.5">
+                      <div className="text-xs">
+                        <p className="font-bold text-[#0F2033]">
+                          Streak {petState.streakBrokenFrom} hari sempat pecah
+                        </p>
+                        <p className="text-[11px] text-[#0F2033]/80">
+                          Kuota pulihkan bulan ini: {petState.freezeRemaining}/
+                          {petState.freezeQuota}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={busyAction}
+                        onClick={() => void handleRestoreStreak()}
+                        className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
+                      >
+                        <RefreshCw className="h-3 w-3" />
+                        <span>Pulihkan</span>
+                      </button>
                     </div>
-                    <button
-                      type="button"
-                      disabled={busyAction}
-                      onClick={() => void handleRestoreStreak()}
-                      className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
-                    >
-                      <RefreshCw className="h-3 w-3" />
-                      <span>Pulihkan</span>
-                    </button>
-                  </div>
-                )}
+                  )}
 
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
-                {dailyQuests.map((quest) => {
-                  const pct = Math.min(
-                    100,
-                    Math.round((quest.progress / Math.max(1, quest.target)) * 100)
-                  );
-                  return (
-                    <div
-                      key={quest.id}
-                      className={cn(
-                        "rounded-2xl border-2 border-b-[4px] px-4 py-3 transition-colors",
-                        quest.completed
-                          ? "border-[#5DA882] border-b-[#3D8561] bg-[#C6E8D6]"
-                          : "border-[#E6C555] border-b-[#CFA019] bg-[#FFF8DB]"
-                      )}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span
-                            className={cn(
-                              "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                              quest.completed
-                                ? "border-[#3D8561] bg-[#206B47] text-[#FFFDF8]"
-                                : "border-[#CFA019] bg-[#FFFDF8]"
-                            )}
-                          >
-                            {quest.completed && <Check className="h-3 w-3" />}
-                          </span>
-                          <span
-                            className={cn(
-                              "truncate text-xs font-bold text-[#0F2033]",
-                              quest.completed && "line-through opacity-75"
-                            )}
-                          >
-                            {quest.title}
-                          </span>
-                        </div>
-
-                        <div className="flex shrink-0 items-center gap-1">
-                          <span
-                            className={cn(
-                              "rounded-full border bg-[#FFFDF8] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]",
-                              quest.completed
-                                ? "border-[#5DA882]"
-                                : "border-[#CFA019]"
-                            )}
-                          >
-                            +{quest.xpReward} XP
-                          </span>
-                          {quest.rewardItem && (
+                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                  {dailyQuests.map((quest) => {
+                    const pct = Math.min(
+                      100,
+                      Math.round(
+                        (quest.progress / Math.max(1, quest.target)) * 100
+                      )
+                    );
+                    return (
+                      <div
+                        key={quest.id}
+                        className={cn(
+                          "rounded-2xl border-2 border-b-[4px] px-4 py-3 transition-colors",
+                          quest.completed
+                            ? "border-[#5DA882] border-b-[#3D8561] bg-[#C6E8D6]"
+                            : "border-[#E6C555] border-b-[#CFA019] bg-[#FFF8DB]"
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex min-w-0 items-center gap-2">
                             <span
-                              title={
-                                quest.rewardItem === "food"
-                                  ? "Bonus 1 Camilan"
-                                  : "Bonus 1 Minuman"
-                              }
                               className={cn(
-                                "inline-flex h-5 w-5 items-center justify-center rounded-full border bg-[#FFFDF8]",
+                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
+                                quest.completed
+                                  ? "border-[#3D8561] bg-[#206B47] text-[#FCFEFF]"
+                                  : "border-[#CFA019] bg-[#FCFEFF]"
+                              )}
+                            >
+                              {quest.completed && <Check className="h-3 w-3" />}
+                            </span>
+                            <span
+                              className={cn(
+                                "truncate text-xs font-bold text-[#0F2033]",
+                                quest.completed && "line-through opacity-75"
+                              )}
+                            >
+                              {quest.title}
+                            </span>
+                          </div>
+
+                          <div className="flex shrink-0 items-center gap-1">
+                            <span
+                              className={cn(
+                                "rounded-full border bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]",
                                 quest.completed
                                   ? "border-[#5DA882]"
                                   : "border-[#CFA019]"
                               )}
                             >
-                              {quest.rewardItem === "food" ? (
-                                <Cookie className="h-3 w-3 text-[#94471E]" />
-                              ) : (
-                                <CupSoda className="h-3 w-3 text-[#006BA0]" />
-                              )}
+                              +{quest.xpReward} XP
                             </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="mt-2.5 flex items-center gap-2">
-                        <div
-                          className={cn(
-                            "h-2 flex-1 overflow-hidden rounded-full border bg-[#FFFDF8]",
-                            quest.completed
-                              ? "border-[#5DA882]"
-                              : "border-[#DFC260]"
-                          )}
-                        >
-                          <div
-                            style={{ width: `${pct}%` }}
-                            className={cn(
-                              "h-full rounded-full transition-all duration-300",
-                              quest.completed ? "bg-[#206B47]" : "bg-[#006BA0]"
+                            {quest.rewardItem && (
+                              <span
+                                title={
+                                  quest.rewardItem === "food"
+                                    ? "Bonus 1 Camilan"
+                                    : "Bonus 1 Minuman"
+                                }
+                                className={cn(
+                                  "inline-flex h-5 w-5 items-center justify-center rounded-full border bg-[#FCFEFF]",
+                                  quest.completed
+                                    ? "border-[#5DA882]"
+                                    : "border-[#CFA019]"
+                                )}
+                              >
+                                {quest.rewardItem === "food" ? (
+                                  <Cookie className="h-3 w-3 text-[#94471E]" />
+                                ) : (
+                                  <CupSoda className="h-3 w-3 text-[#006BA0]" />
+                                )}
+                              </span>
                             )}
-                          />
+                          </div>
                         </div>
-                        <span className="font-mono text-[10px] font-bold tabular-nums text-[#3C5269]">
-                          {quest.completed ? (
-                            <span className="inline-flex items-center gap-0.5 text-[#206B47]">
-                              <CheckCircle2 className="h-3 w-3" />
-                              Done
-                            </span>
-                          ) : (
-                            `${quest.progress}/${quest.target}`
-                          )}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="wardrobe-deck"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="mt-4 space-y-3"
-            >
-              <p className="text-xs font-medium text-[#3C5269]">
-                Seret item langsung ke badan {petName} di atas atau klik untuk pasang/lepas.
-              </p>
 
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+                        <div className="mt-2.5 flex items-center gap-2">
+                          <div
+                            className={cn(
+                              "h-2 flex-1 overflow-hidden rounded-full border bg-[#FCFEFF]",
+                              quest.completed
+                                ? "border-[#5DA882]"
+                                : "border-[#DFC260]"
+                            )}
+                          >
+                            <div
+                              style={{ width: `${pct}%` }}
+                              className={cn(
+                                "h-full rounded-full transition-all duration-300",
+                                quest.completed
+                                  ? "bg-[#206B47]"
+                                  : "bg-[#006BA0]"
+                              )}
+                            />
+                          </div>
+                          <span className="font-mono text-[10px] font-bold tabular-nums text-[#3C5269]">
+                            {quest.completed ? (
+                              <span className="inline-flex items-center gap-0.5 text-[#206B47]">
+                                <CheckCircle2 className="h-3 w-3" />
+                                Done
+                              </span>
+                            ) : (
+                              `${quest.progress}/${quest.target}`
+                            )}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </motion.div>
+            )}
+
+            {activeTab === "feed" && (
+              <motion.div
+                key="feed-deck"
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+              >
+                <button
+                  type="button"
+                  draggable={petState.petFoodCount > 0}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("application/x-kindy-feed", "food");
+                    const ghost = document.querySelector<HTMLElement>(
+                      '[data-drag-ghost="food"]'
+                    );
+                    if (ghost) e.dataTransfer.setDragImage(ghost, 28, 28);
+                  }}
+                  disabled={busyAction || petState.petFoodCount <= 0}
+                  onClick={() => void handleFeed("food")}
+                  className={cn(
+                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] border-2 p-4 text-center transition-all",
+                    petState.petFoodCount > 0
+                      ? "border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8]/45 text-[#0F2033] cursor-grab hover:bg-[#FED6B8]/65 active:translate-y-[2px] active:border-b-2 active:cursor-grabbing"
+                      : "cursor-not-allowed border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
+                  )}
+                >
+                  <span className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#FCFEFF]/85 p-2">
+                    <CookieTreatArt className="h-12 w-12" />
+                  </span>
+                  <div className="w-full">
+                    <p className="text-xs font-extrabold">Cookie Cokelat</p>
+                    <div className="mt-1.5 flex items-center justify-center gap-1.5">
+                      <span className="rounded-full border border-[#D4844A] bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
+                        x{petState.petFoodCount}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-[#94471E]">
+                        +15 XP
+                      </span>
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  draggable={petState.petDrinkCount > 0}
+                  onDragStart={(e) => {
+                    e.dataTransfer.setData("application/x-kindy-feed", "drink");
+                    const ghost = document.querySelector<HTMLElement>(
+                      '[data-drag-ghost="drink"]'
+                    );
+                    if (ghost) e.dataTransfer.setDragImage(ghost, 28, 28);
+                  }}
+                  disabled={busyAction || petState.petDrinkCount <= 0}
+                  onClick={() => void handleFeed("drink")}
+                  className={cn(
+                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] border-2 p-4 text-center transition-all",
+                    petState.petDrinkCount > 0
+                      ? "border-[#58A8D6] border-b-[4px] border-b-[#004E75] bg-[#C6E8F8]/50 text-[#0F2033] cursor-grab hover:bg-[#C6E8F8]/75 active:translate-y-[2px] active:border-b-2 active:cursor-grabbing"
+                      : "cursor-not-allowed border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
+                  )}
+                >
+                  <span className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#FCFEFF]/85 p-2">
+                    <MilkTreatArt className="h-12 w-12" />
+                  </span>
+                  <div className="w-full">
+                    <p className="text-xs font-extrabold">Susu Hangat</p>
+                    <div className="mt-1.5 flex items-center justify-center gap-1.5">
+                      <span className="rounded-full border border-[#58A8D6] bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
+                        x{petState.petDrinkCount}
+                      </span>
+                      <span className="font-mono text-[10px] font-bold text-[#006BA0]">
+                        +15 XP
+                      </span>
+                    </div>
+                  </div>
+                </button>
+              </motion.div>
+            )}
+
+            {(activeTab === "all" ||
+              activeTab === "head" ||
+              activeTab === "face" ||
+              activeTab === "neck") && (
+              <motion.div
+                key={`wardrobe-${activeTab}`}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.16 }}
+                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+              >
                 {filteredAccessories.map((acc) => {
                   const unlocked = petState.petLevel >= acc.unlockLevel;
                   const equipped =
-                    petState.equippedAccessoryHead === acc.id ||
-                    petState.equippedAccessoryNeck === acc.id;
+                    (acc.slot === "head" && equippedAccessories.head === acc.id) ||
+                    (acc.slot === "face" && equippedAccessories.face === acc.id) ||
+                    (acc.slot === "neck" && equippedAccessories.neck === acc.id);
 
                   return (
                     <button
@@ -861,6 +938,10 @@ export function PetWardrobeWorkspace({
                           "application/x-kindy-slot",
                           acc.slot
                         );
+                        const ghost = document.querySelector<HTMLElement>(
+                          `[data-drag-ghost="${acc.id}"]`
+                        );
+                        if (ghost) e.dataTransfer.setDragImage(ghost, 28, 28);
                       }}
                       disabled={!unlocked || busyAction}
                       onClick={() =>
@@ -871,24 +952,24 @@ export function PetWardrobeWorkspace({
                         )
                       }
                       className={cn(
-                        "flex flex-col items-center justify-between gap-2 rounded-[24px] p-3.5 text-center transition-all",
+                        "flex flex-col items-center justify-between gap-2 rounded-[22px] p-3.5 text-center transition-all",
                         !unlocked
                           ? "cursor-not-allowed border-2 border-[#DCE6F0] bg-[#EBF1F6] text-[#3C5269]"
                           : equipped
-                            ? "duo-btn-butter cursor-pointer"
+                            ? "cursor-pointer border-[2.5px] border-[#0F2033] bg-[#FEE88C]/50 text-[#0F2033]"
                             : "duo-card cursor-grab text-[#0F2033] hover:bg-[#F2F7FB] active:translate-y-[2px] active:cursor-grabbing"
                       )}
                     >
                       <span
                         className={cn(
-                          "flex h-12 w-full items-center justify-center rounded-2xl border p-1",
+                          "flex h-14 w-full items-center justify-center rounded-2xl border p-1",
                           equipped
-                            ? "border-[#CFA019] bg-[#FFFDF8]"
-                            : "border-[#DCE6F0] bg-[#FBF7F0]"
+                            ? "border-[#CFA019] bg-[#FCFEFF]"
+                            : "border-[#DCE6F0] bg-[#F3F7FB]"
                         )}
                       >
                         {unlocked ? (
-                          <AccessorySvg id={acc.id} className="h-9 w-12" />
+                          <AccessorySvg id={acc.id} className="h-10 w-12" />
                         ) : (
                           <Lock className="h-5 w-5 text-[#3C5269]" />
                         )}
@@ -901,20 +982,51 @@ export function PetWardrobeWorkspace({
                         <p className="mt-0.5 font-mono text-[10px] font-bold text-[#3C5269]">
                           {unlocked
                             ? equipped
-                              ? "Dipakai ✓ (Lepas)"
+                              ? "Dipakai ✓"
                               : acc.slot === "head"
-                                ? "Slot Kepala"
-                                : "Slot Leher"
-                            : `Buka di Lv ${acc.unlockLevel}`}
+                                ? "Kepala"
+                                : acc.slot === "face"
+                                  ? "Wajah"
+                                  : "Leher"
+                            : `Lv ${acc.unlockLevel}`}
                         </p>
                       </div>
                     </button>
                   );
                 })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+      )}
+
+      {/* Transparent SVG-Only Drag Ghosts so Only the Icon Floats While Dragging */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed -top-[9999px] -left-[9999px] flex items-center bg-transparent"
+      >
+        <div
+          data-drag-ghost="food"
+          className="flex h-14 w-14 items-center justify-center bg-transparent"
+        >
+          <CookieTreatArt className="h-12 w-12" />
+        </div>
+        <div
+          data-drag-ghost="drink"
+          className="flex h-14 w-14 items-center justify-center bg-transparent"
+        >
+          <MilkTreatArt className="h-12 w-12" />
+        </div>
+        {PET_ACCESSORIES.map((acc) => (
+          <div
+            key={acc.id}
+            data-drag-ghost={acc.id}
+            className="flex h-14 w-14 items-center justify-center bg-transparent"
+          >
+            <AccessorySvg id={acc.id} className="h-12 w-12" />
+          </div>
+        ))}
       </div>
 
       {/* Streak Freeze Info Modal */}
@@ -932,7 +1044,7 @@ export function PetWardrobeWorkspace({
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.94, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="duo-card relative w-full max-w-sm rounded-[28px] bg-[#FBF7F0] p-6 text-left"
+              className="duo-card relative w-full max-w-sm rounded-[28px] bg-[#FCFEFF] p-6 text-left"
             >
               <button
                 type="button"
@@ -951,15 +1063,15 @@ export function PetWardrobeWorkspace({
               </p>
 
               <ul className="mt-4 space-y-2 text-xs leading-relaxed text-[#0F2033]">
-                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] p-2.5">
+                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#F3F7FB] p-2.5">
                   <strong>Beku Aman (1–3 hari):</strong> Kalau libur 1–3 hari,
                   streak membeku aman &amp; belum motong kuota.
                 </li>
-                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] p-2.5">
+                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#F3F7FB] p-2.5">
                   <strong>Pulihkan (&gt;3 hari):</strong> Lewat 3 hari baru pecah
                   sementara &amp; bisa dikembalikan lewat tombol <em>Pulihkan</em>.
                 </li>
-                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FFFDF8] p-2.5">
+                <li className="rounded-xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#F3F7FB] p-2.5">
                   <strong>Kuota Bulanan by Level:</strong> Lv 1–20 dapat 3×,
                   Lv 21–40 dapat 4×, Lv 41–50 dapat 5× (reset tiap awal bulan).
                 </li>

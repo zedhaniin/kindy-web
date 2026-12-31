@@ -21,6 +21,7 @@ import {
 import { useFocusPip } from "@/components/focus/FocusPipProvider";
 import { useFocusTimer } from "@/components/focus/FocusTimerProvider";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { KindySelect } from "@/components/ui/KindyFormControls";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
 import {
   formatFocusClock,
@@ -32,6 +33,15 @@ import {
 import { cn } from "@/lib/utils";
 
 export type { FocusCategoryDto, FocusSessionDto, FocusTaskOption };
+
+function stepUpMultipleOf5(mins: number): number {
+  return Math.min(180, Math.floor(mins / 5) * 5 + 5);
+}
+
+function stepDownMultipleOf5(mins: number): number {
+  if (mins % 5 === 0) return Math.max(1, mins - 5);
+  return Math.max(1, Math.floor(mins / 5) * 5);
+}
 
 export function FocusWorkspace({
   initialCategories,
@@ -86,6 +96,8 @@ export function FocusWorkspace({
     useState<FocusCategoryDto[]>(initialCategories);
   const [newCatName, setNewCatName] = useState("");
   const [addingCat, setAddingCat] = useState(false);
+  const [customFocused, setCustomFocused] = useState(false);
+  const [customDraft, setCustomDraft] = useState("");
 
   // Sync default category or preselected task when timer is idle
   useEffect(() => {
@@ -225,7 +237,7 @@ export function FocusWorkspace({
               className={cn(
                 "rounded-full border-2 px-3.5 py-1 font-mono text-[11px] font-bold text-[#0F2033]",
                 isBreak
-                  ? "border-[#5DA882] bg-[#FFFDF8]"
+                  ? "border-[#5DA882] bg-[#FCFEFF]"
                   : "border-[#4BA3D6] bg-[#C6E8F8]"
               )}
             >
@@ -303,7 +315,7 @@ export function FocusWorkspace({
                   className={cn(
                     "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors",
                     isPipOpen
-                      ? "bg-[#006BA0] text-[#FFFDF8]"
+                      ? "bg-[#006BA0] text-[#FCFEFF]"
                       : "text-[#0F2033] hover:bg-[#E4ECF4]"
                   )}
                 >
@@ -353,7 +365,7 @@ export function FocusWorkspace({
                 <span className="font-mono text-5xl font-extrabold tracking-tight tabular-nums text-[#0F2033]">
                   {formatFocusClock(remainingMs)}
                 </span>
-                <span className="mt-1.5 rounded-full border border-[#DCE6F0] bg-[#FBF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#3C5269]">
+                <span className="mt-1.5 rounded-full border border-[#DCE6F0] bg-[#F3F7FB] px-2.5 py-0.5 text-[11px] font-bold text-[#3C5269]">
                   {targetLabel}
                 </span>
               </div>
@@ -365,44 +377,87 @@ export function FocusWorkspace({
               </p>
             )}
 
-            {/* Duration Presets & +/- when idle */}
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-1.5">
-              <button
-                type="button"
-                disabled={!isIdle || durationMinutes <= 1}
-                onClick={() => setDurationMinutes(durationMinutes - 5)}
-                aria-label="Kurangi 5 menit"
-                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
-              >
-                <Minus className="h-3.5 w-3.5" />
-              </button>
-
-              {PRESET_DURATIONS.map((mins) => (
+            {/* Duration Presets, Smart Kelipatan-5 +/- & Manual Minutes Input */}
+            <div className="mt-6 flex flex-col items-center gap-3">
+              <div className="flex flex-wrap items-center justify-center gap-1.5">
                 <button
-                  key={mins}
                   type="button"
-                  disabled={!isIdle}
-                  onClick={() => setDurationMinutes(mins)}
-                  className={cn(
-                    "cursor-pointer rounded-full px-3 py-1 font-mono text-xs font-bold tabular-nums disabled:cursor-not-allowed disabled:opacity-50",
-                    durationMinutes === mins
-                      ? "duo-btn-primary"
-                      : "duo-btn-secondary"
-                  )}
+                  disabled={!isIdle || durationMinutes <= 1}
+                  onClick={() =>
+                    setDurationMinutes(stepDownMultipleOf5(durationMinutes))
+                  }
+                  aria-label="Kurangi ke kelipatan 5 menit sebelumnya"
+                  className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
                 >
-                  {mins}m
+                  <Minus className="h-3.5 w-3.5" />
                 </button>
-              ))}
 
-              <button
-                type="button"
-                disabled={!isIdle || durationMinutes >= 180}
-                onClick={() => setDurationMinutes(durationMinutes + 5)}
-                aria-label="Tambah 5 menit"
-                className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
-              >
-                <Plus className="h-3.5 w-3.5" />
-              </button>
+                {PRESET_DURATIONS.map((mins) => (
+                  <button
+                    key={mins}
+                    type="button"
+                    disabled={!isIdle}
+                    onClick={() => setDurationMinutes(mins)}
+                    className={cn(
+                      "cursor-pointer rounded-full px-3 py-1 font-mono text-xs font-bold tabular-nums disabled:cursor-not-allowed disabled:opacity-50",
+                      durationMinutes === mins
+                        ? "duo-btn-primary"
+                        : "duo-btn-secondary"
+                    )}
+                  >
+                    {mins}m
+                  </button>
+                ))}
+
+                <button
+                  type="button"
+                  disabled={!isIdle || durationMinutes >= 180}
+                  onClick={() =>
+                    setDurationMinutes(stepUpMultipleOf5(durationMinutes))
+                  }
+                  aria-label="Tambah ke kelipatan 5 menit berikutnya"
+                  className="duo-btn-secondary inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
+
+              <label className="inline-flex items-center gap-2 rounded-full border-2 border-[#CFA019] bg-[#FCFEFF] px-3.5 py-1 text-xs font-bold text-[#0F2033]">
+                <span className="text-[11px] font-semibold text-[#3C5269]">
+                  Atur manual:
+                </span>
+                <input
+                  type="number"
+                  min={1}
+                  max={180}
+                  disabled={!isIdle}
+                  aria-label="Durasi fokus manual (menit)"
+                  value={customFocused ? customDraft : String(durationMinutes)}
+                  onFocus={() => {
+                    setCustomDraft(String(durationMinutes));
+                    setCustomFocused(true);
+                  }}
+                  onChange={(e) => {
+                    const raw = e.target.value;
+                    setCustomDraft(raw);
+                    const n = Number.parseInt(raw, 10);
+                    if (Number.isFinite(n) && n >= 1 && n <= 180) {
+                      setDurationMinutes(n);
+                    }
+                  }}
+                  onBlur={() => {
+                    const n = Number.parseInt(customDraft, 10);
+                    if (Number.isFinite(n)) {
+                      setDurationMinutes(Math.max(1, Math.min(180, n)));
+                    }
+                    setCustomFocused(false);
+                  }}
+                  className="w-12 bg-transparent text-center font-mono text-xs font-extrabold tabular-nums text-[#0F2033] focus:outline-none disabled:opacity-50"
+                />
+                <span className="font-mono text-[11px] font-bold text-[#3C5269]">
+                  menit
+                </span>
+              </label>
             </div>
           </div>
 
@@ -540,20 +595,18 @@ export function FocusWorkspace({
               >
                 Tautkan ke Tugas (Opsional)
               </label>
-              <select
+              <KindySelect
                 id="focus-task-link"
                 disabled={!isIdle}
                 value={selectedTaskId}
-                onChange={(e) => setSelectedTaskId(e.target.value)}
-                className="duo-input mt-1.5 w-full px-3.5 py-2 text-xs font-semibold disabled:opacity-65"
-              >
-                <option value="">Tanpa tautan tugas</option>
-                {todoTasks.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.title}
-                  </option>
-                ))}
-              </select>
+                onChange={setSelectedTaskId}
+                ariaLabel="Tautkan ke Tugas"
+                className="mt-1.5"
+                options={[
+                  { value: "", label: "Tanpa tautan tugas" },
+                  ...todoTasks.map((t) => ({ value: t.id, label: t.title })),
+                ]}
+              />
             </div>
 
             <div className="space-y-2.5">
@@ -588,7 +641,7 @@ export function FocusWorkspace({
               </div>
 
               {breakMinutes > 0 && (
-                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3.5 py-2.5 text-xs">
+                <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-3.5 py-2.5 text-xs">
                   <span className="font-semibold text-[#0F2033]">
                     Otomatis masuk istirahat setelah fokus
                   </span>
@@ -601,7 +654,7 @@ export function FocusWorkspace({
                 </label>
               )}
 
-              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#FBF7F0] px-3.5 py-2 text-[11px] font-medium text-[#3C5269]">
+              <div className="flex items-center gap-2 rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-3.5 py-2 text-[11px] font-medium text-[#3C5269]">
                 <Bell className="h-3.5 w-3.5 shrink-0 text-[#006BA0]" />
                 <span>
                   {notificationPermission === "granted"
@@ -620,12 +673,12 @@ export function FocusWorkspace({
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Riwayat Sesi Terbaru
               </h2>
-              <span className="rounded-full border-2 border-[#7EBCE0] bg-[#FFFDF8] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
+              <span className="rounded-full border-2 border-[#7EBCE0] bg-[#FCFEFF] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
                 {mergedSessions.length} sesi
               </span>
             </div>
             {mergedSessions.length === 0 ? (
-              <p className="rounded-2xl border-2 border-dashed border-[#7EBCE0] bg-[#FFFDF8] p-3.5 text-xs font-medium text-[#3C5269]">
+              <p className="rounded-2xl border-2 border-dashed border-[#7EBCE0] bg-[#FCFEFF] p-3.5 text-xs font-medium text-[#3C5269]">
                 Belum ada riwayat fokus. Mulai dari 5 atau 15 menit aja juga udah oke.
               </p>
             ) : (
@@ -635,7 +688,7 @@ export function FocusWorkspace({
                   return (
                     <li
                       key={s.id}
-                      className="flex items-center justify-between rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FFFDF8] px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FCFEFF] px-3.5 py-2.5 text-xs"
                     >
                       <div>
                         <p className="font-bold text-[#0F2033]">

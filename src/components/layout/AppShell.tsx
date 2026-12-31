@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import {
+  BedDouble,
   Bell,
   Calendar,
   Droplets,
@@ -15,17 +16,16 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Settings,
-  Sparkles,
   SquareCheck,
   Timer,
   Wallet,
   X,
 } from "lucide-react";
 import { KindyBrandMark } from "@/components/brand/KindyBrandMark";
+import { KindyMonsterFace2D } from "@/components/brand/KindyMonster2DAssets";
 import { FocusFloatingPill } from "@/components/focus/FocusFloatingPill";
 import { FocusPipProvider } from "@/components/focus/FocusPipProvider";
 import { FocusTimerProvider } from "@/components/focus/FocusTimerProvider";
-import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import { cn } from "@/lib/utils";
 
 export interface AppShellUserSummary {
@@ -63,7 +63,7 @@ const DESKTOP_GROUPS = [
     label: "Utama",
     items: [
       { href: "/home", label: "Home", icon: Home },
-      { href: "/pet", label: "Lemari Kindy", icon: Sparkles },
+      { href: "/pet", label: "Kamar Kindy", icon: BedDouble },
     ],
   },
   {
@@ -188,13 +188,13 @@ export function AppShell({
     >
       <FocusTimerProvider userId={userId}>
         <FocusPipProvider>
-          <div className="flex min-h-screen w-full flex-col bg-[#FBF7F0] text-[#0F2033] lg:flex-row">
+          <div className="flex min-h-screen w-full flex-col bg-[#F6F9FC] text-[#0F2033] lg:flex-row">
             {/* Desktop Collapsible Sidebar (>= lg) */}
             <aside
               data-tour="main-nav"
               aria-label="Navigasi utama desktop"
               className={cn(
-                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#DCE6F0] bg-[#FFFDF8] py-5 transition-[width] duration-200 lg:flex",
+                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between border-r-2 border-[#DCE6F0] bg-[#FCFEFF] py-5 transition-[width] duration-200 lg:flex",
                 collapsed ? "w-[80px] px-2.5" : "w-[252px] px-4"
               )}
             >
@@ -281,7 +281,7 @@ export function AppShell({
           </aside>
 
           {/* Mobile Sticky Light Floating Pill Header (< lg) */}
-          <div className="sticky top-0 z-20 bg-[#FBF7F0]/88 px-3 pt-2.5 pb-1.5 backdrop-blur-sm lg:hidden">
+          <div className="sticky top-0 z-20 bg-[#F6F9FC]/90 px-3 pt-2.5 pb-1.5 backdrop-blur-sm lg:hidden">
             <header className="duo-card mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-2">
               {/* Left: Compact User Avatar + @username */}
               {userSummary ? (
@@ -375,7 +375,7 @@ export function AppShell({
                   </div>
 
                   {notifs.length === 0 ? (
-                    <div className="rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#FBF7F0] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
+                    <div className="rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
                       Belum ada notifikasi baru. Semuanya aman terkendali.
                     </div>
                   ) : (
@@ -383,7 +383,7 @@ export function AppShell({
                       {notifs.map((n) => (
                         <li
                           key={n.id}
-                          className="rounded-2xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FBF7F0] p-3 text-xs"
+                          className="rounded-2xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#F3F7FB] p-3 text-xs"
                         >
                           {n.actionUrl ? (
                             <Link
@@ -473,18 +473,23 @@ export function AppShell({
               {/* Slot 3 (Center): Raised Circular Pet Medallion */}
               <Link
                 href="/pet"
-                aria-label="Buka Lemari Kindy"
+                aria-label="Buka Kamar Kindy"
                 className="flex flex-col items-center justify-end gap-0.5"
               >
                 <span
                   className={cn(
-                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-b-[4px] transition-transform active:translate-y-[2px]",
+                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-b-[4px] bg-[#52B3EC] transition-transform active:translate-y-[2px]",
                     pathname.startsWith("/pet")
-                      ? "border-[#CFA019] border-b-[#A87E00] bg-[#FEE88C]"
-                      : "border-[#4BA3D6] border-b-[#006BA0] bg-[#AEE2FA]"
+                      ? "border-[#006BA0] border-b-[#004E75]"
+                      : "border-[#2B87C2] border-b-[#006BA0]"
                   )}
                 >
-                  <MoodPeekMonster outlined size={42} className="-mb-2" />
+                  <KindyMonsterFace2D
+                    size={48}
+                    mood="icon"
+                    title="Kamar Kindy"
+                    className="h-full w-full"
+                  />
                 </span>
                 <span
                   className={cn(
@@ -573,7 +578,7 @@ export function AppShell({
                   exit={{ y: 40, opacity: 0 }}
                   transition={{ duration: 0.22 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="duo-card w-full max-w-md rounded-[28px] bg-[#FBF7F0] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+                  className="duo-card w-full max-w-md rounded-[28px] bg-[#FCFEFF] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div>

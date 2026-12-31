@@ -109,7 +109,7 @@ export default function ForgotPasswordPage() {
       mood={error ? "sad" : "calm"}
       monsterNote="Nggak apa-apa lupa, kita atur ulang pelan-pelan ya."
       badge={
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-soft)] bg-[var(--brand-pastel)] px-3 py-1 font-mono text-[11px] font-semibold text-text-primary">
+        <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#58A8D6] bg-[#C6E8F8] px-3 py-1 font-mono text-[11px] font-bold text-[#0F2033]">
           <KeyRound className="h-3.5 w-3.5" />
           RESET PASSWORD
         </span>
@@ -124,11 +124,11 @@ export default function ForgotPasswordPage() {
           </span>
         </div>
         <div className="grid grid-cols-2 gap-2">
-          <div className="h-1.5 rounded-full bg-[var(--brand-primary)]" />
+          <div className="h-1.5 rounded-full bg-[#006BA0]" />
           <div
             className={cn(
               "h-1.5 rounded-full transition-colors",
-              step === "reset" ? "bg-[var(--brand-primary)]" : "bg-bg-sunken"
+              step === "reset" ? "bg-[#006BA0]" : "bg-[#E4ECF4]"
             )}
           />
         </div>
@@ -144,7 +144,7 @@ export default function ForgotPasswordPage() {
       </p>
 
       {notice && (
-        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-soft)] bg-[var(--mood-happy-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-happy-fg)]">
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border-2 border-[#CFA019] bg-[#FEE88C]/55 px-4 py-3 text-xs font-medium text-[#805B00]">
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -153,9 +153,9 @@ export default function ForgotPasswordPage() {
       {error && (
         <div
           role="alert"
-          className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[var(--border-ui)] bg-[var(--mood-angry-bg)] px-4 py-3 text-xs font-medium text-[var(--mood-angry-fg)]"
+          className="mt-4 flex items-start gap-2.5 rounded-2xl border-2 border-[#D47A7A] border-b-[3px] border-b-[#AC5252] bg-[#F6C6C6] px-4 py-3 text-xs font-semibold text-[#7F1D1D]"
         >
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--semantic-expense)]" />
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#7F1D1D]" />
           <span>{error}</span>
         </div>
       )}
@@ -176,14 +176,14 @@ export default function ForgotPasswordPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="nama@email.com"
-              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
+              className="duo-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="kindy-pill-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3.5 text-sm font-bold text-[#FEE88C] disabled:opacity-55"
+            className="duo-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold disabled:opacity-55"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>{loading ? "Mengirim..." : "Kirim Kode Reset"}</span>
@@ -231,7 +231,7 @@ export default function ForgotPasswordPage() {
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="Minimal 8 karakter"
-              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
+              className="duo-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
           </div>
 
@@ -250,7 +250,7 @@ export default function ForgotPasswordPage() {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Ketik ulang password baru"
-              className="kindy-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
+              className="duo-input min-h-[46px] w-full px-4 py-3 text-sm leading-normal placeholder:text-[#3C5269]/65"
             />
             <div className="mt-2 flex flex-wrap items-center gap-3 text-[11px]">
               <span
@@ -281,7 +281,7 @@ export default function ForgotPasswordPage() {
           <button
             type="submit"
             disabled={loading || code.length < 6}
-            className="kindy-pill-btn inline-flex w-full cursor-pointer items-center justify-center gap-2 bg-[#0F2033] px-5 py-3.5 text-sm font-bold text-[#FEE88C] disabled:opacity-55"
+            className="duo-btn-primary inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3.5 text-sm font-bold disabled:opacity-55"
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
             <span>
@@ -291,7 +291,7 @@ export default function ForgotPasswordPage() {
         </form>
       )}
 
-      <div className="mt-5 border-t border-[var(--border-soft)] pt-4">
+      <div className="mt-5 border-t border-[#DCE6F0] pt-4">
         <Link
           href="/login"
           className="inline-flex items-center gap-1.5 text-xs font-medium text-text-secondary hover:text-text-primary"

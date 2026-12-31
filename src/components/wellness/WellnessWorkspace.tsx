@@ -16,8 +16,11 @@ import {
   X,
 } from "lucide-react";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
+import { CandyProgressBar } from "@/components/ui/CandyProgressBar";
+import { IconTile, type IconTileTone } from "@/components/ui/IconTile";
 import { KindyTimePicker } from "@/components/ui/KindyFormControls";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
+import { KindySealBadge } from "@/components/ui/KindySealBadge";
 import {
   ActivityRingsCard,
   type KindyActivityRingItem,
@@ -179,9 +182,9 @@ export function WellnessWorkspace({
             current: mealHabit.todayValue,
             target: mealHabit.targetValue,
             unit: mealHabit.unit,
-            color: "#18864D",
-            colorEnd: "#49C580",
-            bgTint: "var(--mood-calm-bg)",
+            color: "#2B87C2",
+            colorEnd: "#7EBCE0",
+            bgTint: "#E9F6FE",
           },
         ]
       : []),
@@ -192,9 +195,9 @@ export function WellnessWorkspace({
           current: moveOrSleepHabit.todayValue,
           target: moveOrSleepHabit.targetValue,
           unit: moveOrSleepHabit.unit,
-          color: "#D97706",
-          colorEnd: "#FCD34D",
-          bgTint: "var(--mood-happy-bg)",
+          color: "#52B3EC",
+          colorEnd: "#7EBCE0",
+          bgTint: "#E4F5FE",
         }
       : {
           id: "overall",
@@ -202,18 +205,19 @@ export function WellnessWorkspace({
           current: totalCompletedHabits,
           target: Math.max(1, habits.length),
           unit: "habit",
-          color: "#D97706",
-          colorEnd: "#FCD34D",
-          bgTint: "var(--mood-happy-bg)",
+          color: "#52B3EC",
+          colorEnd: "#7EBCE0",
+          bgTint: "#E4F5FE",
         },
   ];
 
-  const habitStyles = [
-    { bg: "#C6E8D6", border: "#5DA882", lip: "#3D8561" },
-    { bg: "#FEE88C", border: "#CFA019", lip: "#A87E00" },
-    { bg: "#C6E8F8", border: "#4BA3D6", lip: "#2E86B8" },
-    { bg: "#FED6B8", border: "#D4844A", lip: "#A85B26" },
-  ];
+  const habitToneByType: Record<HabitType, IconTileTone> = {
+    water: "sky",
+    meal: "peach",
+    sleep: "lavender",
+    exercise: "mint",
+    custom: "gold",
+  };
 
   return (
     <div className="space-y-6">
@@ -239,7 +243,7 @@ export function WellnessWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] px-4 py-3 text-[#0F2033]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] px-4 py-3 text-[#0F2033]"
           >
             <div className="flex items-center gap-3">
               <MoodPeekMonster mood="happy" cheering outlined size={64} />
@@ -333,7 +337,7 @@ export function WellnessWorkspace({
 
       {/* Activity Rings + Water Tracker */}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <ActivityRingsCard
             variant="soft"
             rings={activityRings}
@@ -343,7 +347,7 @@ export function WellnessWorkspace({
 
         {/* Water Tracker Hero Card */}
         {waterHabit && (
-          <section className="grid grid-cols-1 items-center gap-5 rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-6 sm:grid-cols-12 lg:col-span-7">
+          <section className="duo-card grid grid-cols-1 items-center gap-5 rounded-[28px] p-6 sm:grid-cols-12 lg:col-span-6">
             <div className="flex justify-center sm:col-span-4">
               <WaterBottleGraphic
                 percent={waterPercent}
@@ -362,7 +366,7 @@ export function WellnessWorkspace({
             </div>
 
             <div className="space-y-3 text-center sm:col-span-8 sm:text-left">
-              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7EBCE0] bg-[#FCFEFF] px-3 py-1 text-xs font-bold text-[#0F2033]">
+              <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#7EBCE0] bg-[#E9F6FE] px-3 py-1 text-xs font-bold text-[#0F2033]">
                 <Droplets className="h-3.5 w-3.5 text-[#006BA0]" />
                 <span>Water Tracker Harian</span>
               </div>
@@ -371,24 +375,24 @@ export function WellnessWorkspace({
                 <span className="font-[family-name:var(--font-titan)] text-4xl tabular-nums text-[#0F2033]">
                   {waterHabit.todayValue}
                 </span>
-                <span className="font-mono text-sm font-bold text-[#0F2033]/75 tabular-nums">
+                <span className="font-mono text-sm font-bold text-[#3C5269] tabular-nums">
                   / {waterHabit.targetValue} {waterHabit.unit}
                 </span>
               </div>
 
-              <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
+              <p className="text-xs font-medium leading-relaxed text-[#3C5269]">
                 {waterHabit.completed
                   ? "Target minum hari ini tercapai. Keren!"
-                  : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik atau geser botolnya, lalu tap +1 Gelas."}
+                  : "Satu teguk atau satu gelas kecil juga dihitung kok. Klik atau geser botolnya, lalu tap Tambah Gelas."}
               </p>
 
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-1 sm:justify-start">
+              <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1 sm:justify-start">
                 <button
                   type="button"
                   disabled={waterHabit.todayValue <= 0}
                   onClick={() => void handleStep(waterHabit, -1)}
                   aria-label="Kurangi 1 gelas"
-                  className="duo-btn-secondary inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
+                  className="duo-btn-secondary inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full disabled:opacity-40"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
@@ -396,10 +400,10 @@ export function WellnessWorkspace({
                 <button
                   type="button"
                   onClick={() => void handleStep(waterHabit, 1)}
-                  className="duo-btn-primary inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-2.5 text-sm font-bold"
+                  className="duo-btn-primary inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold"
                 >
                   <Plus className="h-4 w-4" />
-                  <span>+1 Gelas</span>
+                  <span>1 Gelas</span>
                 </button>
 
                 <KindyTimePicker
@@ -418,54 +422,69 @@ export function WellnessWorkspace({
       </div>
 
       {/* Other Daily Habits (Meal, Sleep, Exercise, Custom) */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        {otherHabits.map((h, idx) => {
+      <div
+        className={cn(
+          "grid grid-cols-1 gap-4 sm:grid-cols-2",
+          otherHabits.length % 2 !== 0 && "lg:grid-cols-3"
+        )}
+      >
+        {otherHabits.map((h) => {
           const Icon = HABIT_ICONS[h.type] ?? Sparkles;
-          const style = habitStyles[idx % habitStyles.length];
+          const tileTone = habitToneByType[h.type] ?? "sky";
           return (
             <div
               key={h.id}
-              style={{
-                backgroundColor: h.completed ? style.bg : "#FCFEFF",
-                borderColor: h.completed ? style.border : "#DCE6F0",
-                borderBottomColor: h.completed ? style.lip : "#C4D4E4",
-              }}
-              className="flex flex-col justify-between gap-4 rounded-[28px] border-2 border-b-[4px] p-5 transition-colors"
+              className={cn(
+                "kindy-surface-card flex flex-col justify-between gap-4 p-5 transition-colors",
+                h.completed && "!border-[#A9DFBF] !bg-[#F1FAF5]"
+              )}
             >
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span
-                    style={{
-                      backgroundColor: style.bg,
-                      borderColor: style.border,
-                    }}
-                    className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border-2 text-[#0F2033]"
-                  >
-                    <Icon className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                      {h.name}
-                    </h2>
-                    <p className="font-mono text-xs font-bold tabular-nums text-[#3C5269]">
-                      {h.todayValue} / {h.targetValue} {h.unit}
-                    </p>
+              <div className="space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <IconTile icon={Icon} tone={tileTone} size="md" />
+                    <div>
+                      <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
+                        {h.name}
+                      </h2>
+                      <p className="font-mono text-xs font-bold tabular-nums text-[#3C5269]">
+                        {h.todayValue} / {h.targetValue} {h.unit}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
+                    {h.completed && (
+                      <KindySealBadge
+                        variant="check"
+                        tone="mint"
+                        size="sm"
+                        className="scale-90"
+                      />
+                    )}
+                    {h.type === "custom" && (
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteHabit(h.id)}
+                        aria-label={`Hapus ${h.name}`}
+                        className="cursor-pointer rounded-full p-1.5 text-[#942929] hover:bg-[#FCEAEA]"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                {h.type === "custom" && (
-                  <button
-                    type="button"
-                    onClick={() => void handleDeleteHabit(h.id)}
-                    aria-label={`Hapus ${h.name}`}
-                    className="cursor-pointer rounded-full p-1.5 text-[#942929] hover:bg-[#F6C6C6]"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                )}
+                <CandyProgressBar
+                  tone={h.completed ? "mint" : "blue"}
+                  height="sm"
+                  showValue={false}
+                  value={h.todayValue}
+                  max={h.targetValue}
+                />
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t-2 border-[#DCE6F0] pt-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-[#E6EEF5] pt-3">
                 <KindyTimePicker
                   compact
                   clearable
@@ -492,7 +511,7 @@ export function WellnessWorkspace({
                       }
                       className={cn(
                         "inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-bold",
-                        h.completed ? "duo-btn-primary" : "duo-btn-secondary"
+                        h.completed ? "duo-btn-mint" : "duo-btn-secondary"
                       )}
                     >
                       <Check className="h-3.5 w-3.5" />
@@ -502,7 +521,7 @@ export function WellnessWorkspace({
                     <button
                       type="button"
                       onClick={() => void handleStep(h, 1)}
-                      className="duo-btn-butter inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
+                      className="duo-btn-gold inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
                     >
                       <Plus className="h-3.5 w-3.5" />
                       <span>Tambah</span>

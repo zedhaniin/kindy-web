@@ -10,25 +10,25 @@ const PHASES = [
     label: "Tarik napas pelan...",
     seconds: 4,
     scale: 1.16,
-    bg: "#AEE2FA",
-    border: "#4BA3D6",
-    lip: "#2E86B8",
+    bg: "#E4F5FE",
+    border: "#52B3EC",
+    lip: "#006BA0",
   },
   {
     label: "Tahan sebentar...",
     seconds: 4,
     scale: 1.16,
-    bg: "#FEE88C",
-    border: "#CFA019",
-    lip: "#A87E00",
+    bg: "#C6E8F8",
+    border: "#2B87C2",
+    lip: "#004E75",
   },
   {
     label: "Embuskan perlahan...",
     seconds: 4,
     scale: 0.92,
-    bg: "#C6E8D6",
-    border: "#5DA882",
-    lip: "#3D8561",
+    bg: "#F3F8FC",
+    border: "#7EBCE0",
+    lip: "#4BA3D6",
   },
 ] as const;
 
@@ -83,7 +83,7 @@ export function BreathingModal({
               <X className="h-4 w-4" />
             </button>
 
-            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#5DA882] bg-[#C6E8D6] px-3 py-1 font-mono text-[11px] font-bold text-[#206B47]">
+            <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#52B3EC] bg-[#E4F5FE] px-3 py-1 font-mono text-[11px] font-bold text-[#004E75]">
               <Wind className="h-3.5 w-3.5" />
               LATIHAN NAPAS 4-4-4
             </span>

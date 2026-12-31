@@ -10,7 +10,7 @@ export interface MoodPeekMonsterProps {
   glanceX?: number;
   /** Compact height/width sizing */
   size?: number;
-  /** Crisp 2D ink outline around body, horns, and paws (Plopp sticker look) */
+  /** Retained for caller compatibility (now clean lineless flat-2D Monster Kindy) */
   outlined?: boolean;
   /** Cute rounded paws gripping the bottom ledge */
   ledgePaws?: boolean;
@@ -26,15 +26,16 @@ export interface MoodPeekMonsterProps {
 }
 
 /**
- * Interactive SVG Friendly Little Monster peeking from the bottom edge.
- * Supports neutral blue default, 7 mood colors/expressions, crisp 2D outlines,
- * ledge-gripping paws, and cheerful waving greeting pose.
+ * Canonical lineless flat-2D Kindy Monster SVG (matches KindyMonsterMascot2D):
+ * - Outward-curving blunt horns + subtle crescent highlight
+ * - 3-lobe fluffy top tuft + 3-lobe scalloped forehead patch
+ * - Plump bottom-heavy pear-mochi silhouette + tapered-blunt flipper arms
+ * - Glossy #0F2033 oval bead eyes, wide-set peach cheeks, and 7 mood expressions
  */
 export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
   mood = null,
   glanceX = 0,
   size = 210,
-  outlined = false,
   ledgePaws = false,
   waving = false,
   cheering = false,
@@ -45,16 +46,13 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
   const active = mood ? MOOD_MAP[mood] : null;
   const bodyHex = active?.bodyHex ?? "#8CCBF0";
   const hornHex = active?.hornHex ?? "#FEE88C";
-  const bellyHex = active?.bellyHex ?? "#C6E8F8";
+  const bellyHex = active?.bellyHex ?? "#D4F0FD";
   const ink = "#0F2033";
-  const outlineStroke = outlined ? "#2B4C65" : "none";
-  const outlineWidth = outlined ? 3.2 : 0;
-  const armStroke = outlined ? outlineStroke : "rgba(15, 32, 51, 0.14)";
-  const armStrokeWidth = outlined ? outlineWidth : 1.6;
-  const cheekOpacity = mood === "happy" || mood === "angry" ? 0.58 : 0.36;
+  const browColor = mood ? "rgba(15, 32, 51, 0.34)" : "#5E96C2";
+  const cheekOpacity = mood === "happy" || mood === "angry" ? 0.65 : 0.45;
 
   const gx = Math.max(-4, Math.min(4, glanceX));
-  const vbHeight = sitting ? 220 : 178;
+  const vbHeight = sitting ? 222 : 178;
   const imgHeight = Math.round(size * (vbHeight / 240));
 
   return (
@@ -78,256 +76,277 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
       {sitting && (
         <ellipse
           cx="120"
-          cy="204"
-          rx="74"
-          ry="11"
-          fill="rgba(15, 32, 51, 0.11)"
-        />
-      )}
-      {/* Left & Right Rounded Horns */}
-      <path
-        d="M 67 47 C 57 24, 74 16, 86 30 C 90 36, 88 46, 82 50 Z"
-        fill={hornHex}
-        stroke={outlineStroke}
-        strokeWidth={outlineWidth}
-        strokeLinejoin="round"
-        className="transition-colors duration-200"
-      />
-      <path
-        d="M 173 47 C 183 24, 166 16, 154 30 C 150 36, 152 46, 158 50 Z"
-        fill={hornHex}
-        stroke={outlineStroke}
-        strokeWidth={outlineWidth}
-        strokeLinejoin="round"
-        className="transition-colors duration-200"
-      />
-
-      {/* Little top M head tuft */}
-      <path
-        d="M 111 28 C 110 16, 118 13, 121 22 C 123 13, 132 15, 129 28 Z"
-        fill={bodyHex}
-        stroke={outlineStroke}
-        strokeWidth={outlineWidth}
-        strokeLinejoin="round"
-        className="transition-colors duration-200"
-      />
-
-      {/* Pear-shaped plush body: full rounded sitting bottom or flat peek bottom */}
-      {sitting ? (
-        <path
-          d="M 38 154
-             C 38 112, 52 72, 74 46
-             C 88 28, 152 28, 166 46
-             C 188 72, 202 112, 202 154
-             C 202 184, 174 196, 120 196
-             C 66 196, 38 184, 38 154 Z"
-          fill={bodyHex}
-          stroke={outlineStroke}
-          strokeWidth={outlineWidth}
-          strokeLinejoin="round"
-          className="transition-colors duration-200"
-        />
-      ) : (
-        <path
-          d="M 38 174
-             C 38 126, 52 74, 74 46
-             C 88 28, 152 28, 166 46
-             C 188 74, 202 126, 202 174 Z"
-          fill={bodyHex}
-          stroke={outlineStroke}
-          strokeWidth={outlineWidth}
-          strokeLinejoin="round"
-          className="transition-colors duration-200"
+          cy="208"
+          rx="54"
+          ry="7"
+          fill="rgba(15, 32, 51, 0.12)"
         />
       )}
 
-      {/* Arms: cheering (both raised), waving (left raised), or resting */}
+      {/* Outward-Curving Blunt Monster Horns + Crescent Highlights */}
+      <g className="transition-colors duration-200">
+        <path
+          d="M 86 52 C 78 36, 66 30, 58 35 C 50 40, 51 56, 63 68 C 72 62, 79 57, 86 52 Z"
+          fill={hornHex}
+        />
+        <path
+          d="M 61 39.5 C 64.5 36.5, 71 38, 75.5 45 C 70.5 42.5, 65 43.2, 60.5 47.5 C 59 44.5, 59.3 41.2, 61 39.5 Z"
+          fill="#FCFEFF"
+          opacity="0.55"
+        />
+
+        <path
+          d="M 154 52 C 162 36, 174 30, 182 35 C 190 40, 189 56, 177 68 C 168 62, 161 57, 154 52 Z"
+          fill={hornHex}
+        />
+        <path
+          d="M 179 39.5 C 175.5 36.5, 169 38, 164.5 45 C 169.5 42.5, 175 43.2, 179.5 47.5 C 181 44.5, 180.7 41.2, 179 39.5 Z"
+          fill="#FCFEFF"
+          opacity="0.55"
+        />
+      </g>
+
+      {/* 3-Lobe Fluffy Monster Hair Tuft */}
+      <g className="transition-colors duration-200">
+        <ellipse
+          cx="110"
+          cy="35"
+          rx="6.6"
+          ry="5.2"
+          transform="rotate(-24 110 35)"
+          fill={bodyHex}
+        />
+        <ellipse
+          cx="130"
+          cy="35"
+          rx="6.6"
+          ry="5.2"
+          transform="rotate(24 130 35)"
+          fill={bodyHex}
+        />
+        <ellipse cx="120" cy="28" rx="7.6" ry="10.2" fill={bodyHex} />
+      </g>
+
+      {/* Stubby Mochi-Bean Feet Behind Sitting Bottom */}
+      {sitting && (
+        <g className="transition-colors duration-200">
+          <ellipse
+            cx="84"
+            cy="201"
+            rx="18"
+            ry="11"
+            transform="rotate(-8 84 201)"
+            fill={bodyHex}
+          />
+          <ellipse
+            cx="82"
+            cy="198"
+            rx="10"
+            ry="5"
+            transform="rotate(-8 82 198)"
+            fill={bellyHex}
+            opacity="0.5"
+          />
+          <ellipse
+            cx="156"
+            cy="201"
+            rx="18"
+            ry="11"
+            transform="rotate(8 156 201)"
+            fill={bodyHex}
+          />
+          <ellipse
+            cx="158"
+            cy="198"
+            rx="10"
+            ry="5"
+            transform="rotate(8 158 198)"
+            fill={bellyHex}
+            opacity="0.5"
+          />
+        </g>
+      )}
+
+      {/* Tapered-Blunt Flipper Arms */}
       {cheering ? (
         <g>
           <path
-            d="M 52 114 C 34 102, 20 84, 28 69 C 34 59, 49 65, 53 81 C 55 91, 56 101, 58 109"
+            d="M 58 118 C 36 108, 18 84, 26 70 C 32 58, 50 68, 62 92 C 67 102, 65 113, 58 118 Z"
             fill={bodyHex}
-            stroke={armStroke}
-            strokeWidth={armStrokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
             className="transition-colors duration-200"
           />
           <path
-            d="M 188 114 C 206 102, 220 84, 212 69 C 206 59, 191 65, 187 81 C 185 91, 184 101, 182 109"
+            d="M 182 118 C 204 108, 222 84, 214 70 C 208 58, 190 68, 178 92 C 173 102, 175 113, 182 118 Z"
             fill={bodyHex}
-            stroke={armStroke}
-            strokeWidth={armStrokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
             className="transition-colors duration-200"
+          />
+          <path
+            d="M 38 44 Q 38 50 44 50 Q 38 50 38 56 Q 38 50 32 50 Q 38 50 38 44 Z"
+            fill="#FEE88C"
+          />
+          <path
+            d="M 202 52 Q 202 57 207 57 Q 202 57 202 62 Q 202 57 197 57 Q 202 57 202 52 Z"
+            fill="#FEE88C"
           />
         </g>
       ) : waving ? (
         <g>
-          {/* Wave motion arcs */}
           <path
-            d="M 16 74 C 12 82, 12 91, 16 98"
-            stroke={waveArcColor ?? bellyHex}
-            strokeWidth="2.8"
+            d="M 22 76 C 16 86, 17 97, 24 106"
+            stroke={waveArcColor ?? "#52B3EC"}
+            strokeWidth="4"
             strokeLinecap="round"
-            opacity="0.78"
           />
           <path
-            d="M 24 68 C 20 75, 20 82, 23 89"
-            stroke={waveArcColor ?? bellyHex}
-            strokeWidth="2.4"
+            d="M 13 82 C 9.5 89, 10 97, 14.5 103"
+            stroke={waveArcColor ?? "#52B3EC"}
+            strokeWidth="3.2"
             strokeLinecap="round"
             opacity="0.58"
           />
-          {/* Raised left waving paw */}
           <path
-            d="M 52 114 C 36 106, 22 92, 28 77 C 33 66, 48 70, 52 84 C 55 93, 56 102, 58 110"
+            d="M 58 122 C 38 112, 24 91, 31 79 C 37 68, 52 78, 62 98 C 67 108, 65 117, 58 122 Z"
             fill={bodyHex}
-            stroke={armStroke}
-            strokeWidth={armStrokeWidth}
-            strokeLinecap="round"
-            strokeLinejoin="round"
             className="transition-colors duration-200"
           />
-          {/* Right resting arm */}
           <path
-            d="M 193 126 C 214 137, 218 160, 204 170 C 194 176, 184 166, 184 150"
+            d="M 183 120 C 201 129, 214 148, 206 161 C 199 171, 184 161, 176 144 C 172 134, 174 123, 183 120 Z"
             fill={bodyHex}
-            stroke={armStroke}
-            strokeWidth={armStrokeWidth}
-            strokeLinejoin="round"
             className="transition-colors duration-200"
           />
         </g>
       ) : !ledgePaws ? (
         <g>
           <path
-            d="M 47 126 C 26 137, 22 160, 36 170 C 46 176, 56 166, 56 150"
+            d="M 57 120 C 39 129, 26 148, 34 161 C 41 171, 56 161, 64 144 C 68 134, 66 123, 57 120 Z"
             fill={bodyHex}
-            stroke={outlineStroke}
-            strokeWidth={outlineWidth}
-            strokeLinejoin="round"
             className="transition-colors duration-200"
           />
           <path
-            d="M 193 126 C 214 137, 218 160, 204 170 C 194 176, 184 166, 184 150"
+            d="M 183 120 C 201 129, 214 148, 206 161 C 199 171, 184 161, 176 144 C 172 134, 174 123, 183 120 Z"
             fill={bodyHex}
-            stroke={outlineStroke}
-            strokeWidth={outlineWidth}
-            strokeLinejoin="round"
             className="transition-colors duration-200"
           />
         </g>
       ) : null}
 
-      {/* Forehead scalloped tuft */}
-      <path
-        d="M 94 36 Q 120 28 146 36 C 145 47, 138 53, 132 47 C 128 55, 120 55, 115 48 C 109 55, 100 52, 94 36 Z"
-        fill={bellyHex}
-        className="transition-colors duration-200"
-      />
-
-      {/* Scalloped chest/belly patch */}
+      {/* Plump Bottom-Heavy Pear-Mochi Body */}
       {sitting ? (
         <path
-          d="M 76 176 C 76 140, 94 126, 120 126 C 146 126, 164 140, 164 176 Q 120 188 76 176 Z"
-          fill={bellyHex}
+          d="M 120 36
+             C 156 36, 177 64, 186 104
+             C 194 144, 201 175, 178 192
+             C 160 204, 139 204, 120 204
+             C 101 204, 80 204, 62 192
+             C 39 175, 46 144, 54 104
+             C 63 64, 84 36, 120 36 Z"
+          fill={bodyHex}
           className="transition-colors duration-200"
         />
       ) : (
         <path
-          d="M 76 174 C 76 140, 94 126, 120 126 C 146 126, 164 140, 164 174 Z"
+          d="M 120 36
+             C 156 36, 177 64, 186 106
+             C 192 136, 196 158, 196 176
+             L 44 176
+             C 44 158, 48 136, 54 106
+             C 63 64, 84 36, 120 36 Z"
+          fill={bodyHex}
+          className="transition-colors duration-200"
+        />
+      )}
+
+      {/* Subtle Lower Tonal Depth */}
+      {sitting && (
+        <path
+          d="M 52 162 C 60 187, 86 197, 120 197 C 154 197, 180 187, 188 162 C 191 182, 174 204, 120 204 C 66 204, 49 182, 52 162 Z"
+          fill="#0F2033"
+          opacity="0.06"
+        />
+      )}
+
+      {/* 3-Lobe Scalloped Ice Forehead Patch */}
+      <path
+        d="M 86 41 C 96 36.5, 144 36.5, 154 41 L 153 58 C 150 66.5, 139 67, 134.5 60 C 130.5 70, 109.5 70, 105.5 60 C 101 67, 90 66.5, 87 58 Z"
+        fill={bellyHex}
+        className="transition-colors duration-200"
+      />
+
+      {/* Rounded Belly Patch + Scalloped Accent */}
+      {sitting ? (
+        <>
+          <ellipse cx="120" cy="168" rx="48" ry="34" fill={bellyHex} />
+          <path
+            d="M 86 146 C 95 133, 145 133, 154 146 C 150 155, 138 156, 133.5 148.5 C 129 158.5, 111 158.5, 106.5 148.5 C 102 156, 90 155, 86 146 Z"
+            fill="#FCFEFF"
+            opacity="0.38"
+          />
+        </>
+      ) : (
+        <path
+          d="M 72 176 C 72 138, 92 124, 120 124 C 148 124, 168 138, 168 176 Z"
           fill={bellyHex}
           className="transition-colors duration-200"
         />
       )}
 
-      {/* Plump stubby sitting feet tucked forward */}
-      {sitting && (
-        <g>
-          <g transform="rotate(-14 74 190)">
-            <ellipse
-              cx="74"
-              cy="190"
-              rx="22"
-              ry="14"
-              fill={bodyHex}
-              stroke={armStroke}
-              strokeWidth={armStrokeWidth}
-              className="transition-colors duration-200"
-            />
-            <ellipse
-              cx="72"
-              cy="191"
-              rx="10"
-              ry="6.5"
-              fill={bellyHex}
-              opacity="0.88"
-            />
-          </g>
-          <g transform="rotate(14 166 190)">
-            <ellipse
-              cx="166"
-              cy="190"
-              rx="22"
-              ry="14"
-              fill={bodyHex}
-              stroke={armStroke}
-              strokeWidth={armStrokeWidth}
-              className="transition-colors duration-200"
-            />
-            <ellipse
-              cx="168"
-              cy="191"
-              rx="10"
-              ry="6.5"
-              fill={bellyHex}
-              opacity="0.88"
-            />
-          </g>
-        </g>
-      )}
-
-      {/* Soft cheeks */}
+      {/* Wide-Set Warm Peach Cheeks */}
       <ellipse
-        cx="79"
-        cy="104"
-        rx="10"
-        ry="6"
-        fill={mood === "angry" ? "#F8FAFC" : "#F7A6A0"}
+        cx="75"
+        cy="108"
+        rx="10.5"
+        ry="6.2"
+        fill={mood === "angry" ? "#FCFEFF" : "#F4B48C"}
         opacity={cheekOpacity}
       />
       <ellipse
-        cx="161"
-        cy="104"
-        rx="10"
-        ry="6"
-        fill={mood === "angry" ? "#F8FAFC" : "#F7A6A0"}
+        cx="165"
+        cy="108"
+        rx="10.5"
+        ry="6.2"
+        fill={mood === "angry" ? "#FCFEFF" : "#F4B48C"}
         opacity={cheekOpacity}
       />
 
-      {/* Facial Expressions per 7 moods */}
+      {/* Canonical Monster Expressions Across 7 Moods */}
       {mood === "happy" && (
         <g transform={`translate(${gx * 0.5} 0)`}>
+          <rect
+            x="82"
+            y="72"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(-14 88.75 74.5)"
+          />
+          <rect
+            x="144.5"
+            y="72"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(14 151.25 74.5)"
+          />
           <path
-            d="M 85 90 Q 94 79 103 90"
+            d="M 81 95 Q 90.5 82 100 95"
             stroke={ink}
-            strokeWidth="4.4"
+            strokeWidth="4.8"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M 137 90 Q 146 79 155 90"
+            d="M 140 95 Q 149.5 82 159 95"
             stroke={ink}
-            strokeWidth="4.4"
+            strokeWidth="4.8"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M 109 103 Q 114.5 110 120 103 Q 125.5 110 131 103"
+            d="M 108 102 Q 114 109.5 120 103.5 Q 126 109.5 132 102"
             stroke={ink}
-            strokeWidth="3.8"
+            strokeWidth="4.2"
             strokeLinecap="round"
             strokeLinejoin="round"
             fill="none"
@@ -337,54 +356,40 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
 
       {mood === "calm" && (
         <g transform={`translate(${gx * 0.5} 0)`}>
+          <rect
+            x="82"
+            y="73"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(-8 88.75 75.5)"
+          />
+          <rect
+            x="144.5"
+            y="73"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(8 151.25 75.5)"
+          />
           <path
-            d="M 85 88 Q 94 94 103 88"
+            d="M 81 91 Q 90.5 100 100 91"
             stroke={ink}
-            strokeWidth="4"
+            strokeWidth="4.4"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M 137 88 Q 146 94 155 88"
+            d="M 140 91 Q 149.5 100 159 91"
             stroke={ink}
-            strokeWidth="4"
+            strokeWidth="4.4"
             strokeLinecap="round"
             fill="none"
           />
           <path
-            d="M 111 104 Q 120 109 129 104"
-            stroke={ink}
-            strokeWidth="3.6"
-            strokeLinecap="round"
-            fill="none"
-          />
-        </g>
-      )}
-
-      {mood === "energized" && (
-        <g>
-          <path
-            d="M 84 72 Q 94 66 104 72"
-            stroke={ink}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <path
-            d="M 136 72 Q 146 66 156 72"
-            stroke={ink}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            fill="none"
-          />
-          <circle cx={94 + gx} cy="88" r="8.2" fill={ink} />
-          <circle cx={146 + gx} cy="88" r="8.2" fill={ink} />
-          <circle cx={91 + gx} cy="84.5" r="2.8" fill="#F8FAFC" />
-          <circle cx={143 + gx} cy="84.5" r="2.8" fill="#F8FAFC" />
-          <circle cx={96 + gx} cy="90.5" r="1.4" fill="#F8FAFC" />
-          <circle cx={148 + gx} cy="90.5" r="1.4" fill="#F8FAFC" />
-          <path
-            d="M 109 103 Q 120 114 131 103"
+            d="M 110 104 Q 120 110 130 104"
             stroke={ink}
             strokeWidth="3.8"
             strokeLinecap="round"
@@ -393,60 +398,95 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
         </g>
       )}
 
+      {mood === "energized" && (
+        <g>
+          <rect
+            x="82"
+            y="71"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(-14 88.75 73.5)"
+          />
+          <rect
+            x="144.5"
+            y="71"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform="rotate(14 151.25 73.5)"
+          />
+          <ellipse cx={90 + gx} cy="93" rx="8.4" ry="10.4" fill={ink} />
+          <ellipse cx={90.8 + gx} cy="97.5" rx="4.5" ry="2.6" fill="#1E3C5C" opacity="0.7" />
+          <circle cx={86.8 + gx} cy="89" r="2.9" fill="#FCFEFF" />
+          <circle cx={93 + gx} cy="97" r="1.2" fill="#D8F0FF" opacity="0.85" />
+
+          <ellipse cx={150 + gx} cy="93" rx="8.4" ry="10.4" fill={ink} />
+          <ellipse cx={150.8 + gx} cy="97.5" rx="4.5" ry="2.6" fill="#1E3C5C" opacity="0.7" />
+          <circle cx={146.8 + gx} cy="89" r="2.9" fill="#FCFEFF" />
+          <circle cx={153 + gx} cy="97" r="1.2" fill="#D8F0FF" opacity="0.85" />
+
+          <path
+            d="M 109 101 Q 120 103 131 101 C 131 114, 126 118, 120 118 C 114 118, 109 114, 109 101 Z"
+            fill={ink}
+          />
+          <path
+            d="M 113 102 L 116.8 102.2 L 115 106 C 114.6 106.7, 113.7 106.6, 113.4 105.8 Z"
+            fill="#FCFEFF"
+          />
+          <ellipse cx="120" cy="113.5" rx="6" ry="3.3" fill="#F09498" />
+        </g>
+      )}
+
       {mood === "neutral" && (
         <g>
+          <rect x="82" y="74" width="14" height="4.8" rx="2.4" fill={browColor} />
+          <rect x="144" y="74" width="14" height="4.8" rx="2.4" fill={browColor} />
+          <ellipse cx={90 + gx} cy="93" rx="8" ry="9.4" fill={ink} />
+          <circle cx={87.5 + gx} cy="89.5" r="2.6" fill="#FCFEFF" />
+          <ellipse cx={150 + gx} cy="93" rx="8" ry="9.4" fill={ink} />
+          <circle cx={147.5 + gx} cy="89.5" r="2.6" fill="#FCFEFF" />
           <path
-            d="M 85 77 L 103 78"
+            d="M 110 104 Q 115 108.5 120 105 Q 125 108.5 130 104"
             stroke={ink}
-            strokeWidth="3.2"
+            strokeWidth="3.8"
             strokeLinecap="round"
-          />
-          <path
-            d="M 137 78 L 155 77"
-            stroke={ink}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-          />
-          <ellipse cx={94 + gx} cy="89" rx="7" ry="6.2" fill={ink} />
-          <ellipse cx={146 + gx} cy="89" rx="7" ry="6.2" fill={ink} />
-          <circle cx={92 + gx} cy="86.5" r="2" fill="#F8FAFC" />
-          <circle cx={144 + gx} cy="86.5" r="2" fill="#F8FAFC" />
-          <line
-            x1="112"
-            y1="105"
-            x2="128"
-            y2="105"
-            stroke={ink}
-            strokeWidth="3.6"
-            strokeLinecap="round"
+            strokeLinejoin="round"
+            fill="none"
           />
         </g>
       )}
 
       {mood === "sad" && (
         <g>
-          <path
-            d="M 83 78 Q 94 77 104 71"
-            stroke={ink}
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            fill="none"
+          <rect
+            x="81"
+            y="74"
+            width="14"
+            height="4.8"
+            rx="2.4"
+            fill={browColor}
+            transform="rotate(-18 88 76.4)"
           />
-          <path
-            d="M 157 78 Q 146 77 136 71"
-            stroke={ink}
-            strokeWidth="3.4"
-            strokeLinecap="round"
-            fill="none"
+          <rect
+            x="145"
+            y="74"
+            width="14"
+            height="4.8"
+            rx="2.4"
+            fill={browColor}
+            transform="rotate(18 152 76.4)"
           />
-          <ellipse cx={94 + gx} cy="90" rx="7.2" ry="8" fill={ink} />
-          <ellipse cx={146 + gx} cy="90" rx="7.2" ry="8" fill={ink} />
-          <circle cx={92 + gx} cy="87" r="2.4" fill="#F8FAFC" />
-          <circle cx={144 + gx} cy="87" r="2.4" fill="#F8FAFC" />
+          <ellipse cx={90 + gx} cy="94" rx="8.2" ry="9.8" fill={ink} />
+          <circle cx={87.2 + gx} cy="90" r="2.8" fill="#FCFEFF" />
+          <ellipse cx={150 + gx} cy="94" rx="8.2" ry="9.8" fill={ink} />
+          <circle cx={147.2 + gx} cy="90" r="2.8" fill="#FCFEFF" />
           <path
-            d="M 111 108 Q 120 101 129 108"
+            d="M 110 109 Q 120 101 130 109"
             stroke={ink}
-            strokeWidth="3.6"
+            strokeWidth="3.8"
             strokeLinecap="round"
             fill="none"
           />
@@ -455,28 +495,32 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
 
       {mood === "anxious" && (
         <g>
-          <path
-            d="M 84 77 Q 94 72 104 77"
-            stroke={ink}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            fill="none"
+          <rect
+            x="82"
+            y="73"
+            width="14"
+            height="4.8"
+            rx="2.4"
+            fill={browColor}
+            transform="rotate(-14 89 75.4)"
           />
-          <path
-            d="M 136 77 Q 146 72 156 77"
-            stroke={ink}
-            strokeWidth="3.2"
-            strokeLinecap="round"
-            fill="none"
+          <rect
+            x="144"
+            y="73"
+            width="14"
+            height="4.8"
+            rx="2.4"
+            fill={browColor}
+            transform="rotate(14 151 75.4)"
           />
-          <circle cx={94 + gx} cy="89" r="7.5" fill={ink} />
-          <circle cx={146 + gx} cy="89" r="7.5" fill={ink} />
-          <circle cx={92 + gx} cy="86" r="2.5" fill="#F8FAFC" />
-          <circle cx={144 + gx} cy="86" r="2.5" fill="#F8FAFC" />
+          <ellipse cx={90 + gx} cy="93.5" rx="8.4" ry="10.2" fill={ink} />
+          <circle cx={87.5 + gx} cy="89.5" r="2.8" fill="#FCFEFF" />
+          <ellipse cx={150 + gx} cy="93.5" rx="8.4" ry="10.2" fill={ink} />
+          <circle cx={147.5 + gx} cy="89.5" r="2.8" fill="#FCFEFF" />
           <path
-            d="M 109 105 Q 114.5 101 120 105 Q 125.5 109 131 105"
+            d="M 109 106 Q 114.5 101.5 120 106 Q 125.5 110.5 131 106"
             stroke={ink}
-            strokeWidth="3.4"
+            strokeWidth="3.6"
             strokeLinecap="round"
             fill="none"
           />
@@ -485,26 +529,34 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
 
       {mood === "angry" && (
         <g>
-          <path
-            d="M 84 73 L 104 81"
-            stroke={ink}
-            strokeWidth="3.6"
-            strokeLinecap="round"
+          <rect
+            x="82"
+            y="74"
+            width="14.5"
+            height="5"
+            rx="2.5"
+            fill={ink}
+            opacity="0.72"
+            transform="rotate(18 89.25 76.5)"
           />
-          <path
-            d="M 156 73 L 136 81"
-            stroke={ink}
-            strokeWidth="3.6"
-            strokeLinecap="round"
+          <rect
+            x="143.5"
+            y="74"
+            width="14.5"
+            height="5"
+            rx="2.5"
+            fill={ink}
+            opacity="0.72"
+            transform="rotate(-18 150.75 76.5)"
           />
-          <circle cx={94 + gx} cy="90" r="6.8" fill={ink} />
-          <circle cx={146 + gx} cy="90" r="6.8" fill={ink} />
-          <circle cx={92 + gx} cy="87.5" r="2.1" fill="#F8FAFC" />
-          <circle cx={144 + gx} cy="87.5" r="2.1" fill="#F8FAFC" />
+          <ellipse cx={90 + gx} cy="94" rx="7.6" ry="8.8" fill={ink} />
+          <circle cx={87.5 + gx} cy="90.8" r="2.4" fill="#FCFEFF" />
+          <ellipse cx={150 + gx} cy="94" rx="7.6" ry="8.8" fill={ink} />
+          <circle cx={147.5 + gx} cy="90.8" r="2.4" fill="#FCFEFF" />
           <path
-            d="M 111 108 Q 120 100 129 108"
+            d="M 110 108 Q 120 100 130 108"
             stroke={ink}
-            strokeWidth="3.6"
+            strokeWidth="3.8"
             strokeLinecap="round"
             fill="none"
           />
@@ -513,84 +565,89 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
 
       {!mood && (
         <g>
+          <rect
+            x="82"
+            y="73"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform={cheering ? "rotate(-16 88.75 75.5)" : "rotate(-11 88.75 75.5)"}
+          />
+          <rect
+            x="144.5"
+            y="73"
+            width="13.5"
+            height="5"
+            rx="2.5"
+            fill={browColor}
+            transform={cheering ? "rotate(16 151.25 75.5)" : "rotate(11 151.25 75.5)"}
+          />
+
           {cheering ? (
             <>
               <path
-                d="M 85 90 Q 94 79 103 90"
+                d="M 81 95 Q 90.5 82 100 95"
                 stroke={ink}
-                strokeWidth="4.4"
+                strokeWidth="4.8"
                 strokeLinecap="round"
                 fill="none"
               />
               <path
-                d="M 137 90 Q 146 79 155 90"
+                d="M 140 95 Q 149.5 82 159 95"
                 stroke={ink}
-                strokeWidth="4.4"
+                strokeWidth="4.8"
                 strokeLinecap="round"
                 fill="none"
               />
               <path
-                d="M 106 101 Q 120 103 134 101 C 134 115, 106 115, 106 101 Z"
+                d="M 109 101 Q 120 103 131 101 C 131 114, 126 118, 120 118 C 114 118, 109 114, 109 101 Z"
                 fill={ink}
-                stroke={ink}
-                strokeWidth="2"
-                strokeLinejoin="round"
               />
-              <ellipse cx="120" cy="109.5" rx="7" ry="3" fill="#F7A6A0" />
+              <path
+                d="M 113 102 L 116.8 102.2 L 115 106 C 114.6 106.7, 113.7 106.6, 113.4 105.8 Z"
+                fill="#FCFEFF"
+              />
+              <ellipse cx="120" cy="113.5" rx="6" ry="3.3" fill="#F09498" />
             </>
           ) : waving ? (
             <>
+              <ellipse cx={90 + gx} cy="93" rx="8.2" ry="10.2" fill={ink} />
+              <ellipse cx={90.8 + gx} cy="97.4" rx="4.5" ry="2.6" fill="#1E3C5C" opacity="0.7" />
+              <circle cx={87 + gx} cy="89" r="2.7" fill="#FCFEFF" />
               <path
-                d="M 84 74 Q 94 69 103 74"
+                d="M 140 95 Q 149.5 84 159 95"
                 stroke={ink}
-                strokeWidth="3.2"
+                strokeWidth="4.8"
                 strokeLinecap="round"
                 fill="none"
               />
               <path
-                d="M 137 74 Q 146 69 156 74"
-                stroke={ink}
-                strokeWidth="3.2"
-                strokeLinecap="round"
-                fill="none"
+                d="M 109 101 Q 120 103 131 101 C 131 114, 126 118, 120 118 C 114 118, 109 114, 109 101 Z"
+                fill={ink}
               />
-              <ellipse cx={94 + gx} cy="88" rx="7.2" ry="8" fill={ink} />
-              <ellipse cx={146 + gx} cy="88" rx="7.2" ry="8" fill={ink} />
-              <circle cx={91.5 + gx} cy="84.5" r="2.6" fill="#F8FAFC" />
-              <circle cx={143.5 + gx} cy="84.5" r="2.6" fill="#F8FAFC" />
               <path
-                d="M 108 102 Q 114 109 120 102 Q 126 109 132 102"
-                stroke={ink}
-                strokeWidth="3.8"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                fill="none"
+                d="M 113 102 L 116.8 102.2 L 115 106 C 114.6 106.7, 113.7 106.6, 113.4 105.8 Z"
+                fill="#FCFEFF"
               />
+              <ellipse cx="120" cy="113.5" rx="6" ry="3.3" fill="#F09498" />
             </>
           ) : (
             <>
+              <ellipse cx={90 + gx} cy="93" rx="8.2" ry="10.2" fill={ink} />
+              <ellipse cx={90.8 + gx} cy="97.4" rx="4.5" ry="2.6" fill="#1E3C5C" opacity="0.7" />
+              <circle cx={87 + gx} cy="89" r="2.7" fill="#FCFEFF" />
+              <circle cx={93 + gx} cy="97" r="1.15" fill="#D8F0FF" opacity="0.85" />
+
+              <ellipse cx={150 + gx} cy="93" rx="8.2" ry="10.2" fill={ink} />
+              <ellipse cx={150.8 + gx} cy="97.4" rx="4.5" ry="2.6" fill="#1E3C5C" opacity="0.7" />
+              <circle cx={147 + gx} cy="89" r="2.7" fill="#FCFEFF" />
+              <circle cx={153 + gx} cy="97" r="1.15" fill="#D8F0FF" opacity="0.85" />
+
               <path
-                d="M 86 76 L 102 76"
+                d="M 108 102 Q 114 109.5 120 103.5 Q 126 109.5 132 102"
                 stroke={ink}
-                strokeWidth="3"
-                strokeLinecap="round"
-                opacity="0.72"
-              />
-              <path
-                d="M 138 76 L 154 76"
-                stroke={ink}
-                strokeWidth="3"
-                strokeLinecap="round"
-                opacity="0.72"
-              />
-              <ellipse cx={94 + gx} cy="89" rx="6.8" ry="7.6" fill={ink} />
-              <ellipse cx={146 + gx} cy="89" rx="6.8" ry="7.6" fill={ink} />
-              <circle cx={91.5 + gx} cy="86" r="2.4" fill="#F8FAFC" />
-              <circle cx={143.5 + gx} cy="86" r="2.4" fill="#F8FAFC" />
-              <path
-                d="M 109 103 Q 114.5 109 120 103 Q 125.5 109 131 103"
-                stroke={ink}
-                strokeWidth="3.6"
+                strokeWidth="4.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 fill="none"
@@ -600,29 +657,11 @@ export const MoodPeekMonster: React.FC<MoodPeekMonsterProps> = ({
         </g>
       )}
 
-      {/* Cute rounded paws gripping the bottom ledge (Photo 1 style) */}
+      {/* Cute Soft Flipper Paws Resting on Edge */}
       {ledgePaws && (
-        <g>
-          <ellipse
-            cx="32"
-            cy="160"
-            rx="18"
-            ry="13"
-            fill={bodyHex}
-            stroke={outlined ? "#2B4C65" : "#0F2033"}
-            strokeWidth={outlined ? 3.2 : 2}
-            className="transition-colors duration-200"
-          />
-          <ellipse
-            cx="208"
-            cy="160"
-            rx="18"
-            ry="13"
-            fill={bodyHex}
-            stroke={outlined ? "#2B4C65" : "#0F2033"}
-            strokeWidth={outlined ? 3.2 : 2}
-            className="transition-colors duration-200"
-          />
+        <g className="transition-colors duration-200">
+          <ellipse cx="32" cy="158" rx="18" ry="13" fill={bodyHex} />
+          <ellipse cx="208" cy="158" rx="18" ry="13" fill={bodyHex} />
         </g>
       )}
     </svg>

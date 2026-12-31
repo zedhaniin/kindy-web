@@ -77,12 +77,7 @@ export function OnboardingCarousel({ fullName }: { fullName: string }) {
               transition={{ duration: 0.22 }}
               className="relative flex flex-1 flex-col items-center justify-between bg-[#52B3EC] px-6 pt-8 pb-10 select-none"
             >
-              <div className="flex w-full items-center justify-between">
-                <span className="w-14" aria-hidden="true" />
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-12 rounded-full bg-[#FCFEFF]/35"
-                />
+              <div className="flex w-full items-center justify-end">
                 <button
                   type="button"
                   disabled={finishing}

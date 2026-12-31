@@ -346,8 +346,8 @@ export function SettingsView({
       />
 
       {notice && (
-        <div className="flex items-center gap-2 rounded-[22px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] px-4 py-3 text-xs font-bold text-[#0F2033]">
-          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#206B47]" />
+        <div className="flex items-center gap-2 rounded-[22px] border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] px-4 py-3 text-xs font-bold text-[#004E75]">
+          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#006BA0]" />
           <span>{notice}</span>
         </div>
       )}
@@ -361,10 +361,10 @@ export function SettingsView({
         </div>
       )}
 
-      {/* Profile + Avatar (Sky Pastel Block) */}
+      {/* Profile + Avatar (Clean White Gamified Flat Card) */}
       <form
         onSubmit={handleSaveProfile}
-        className="space-y-5 rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-6"
+        className="duo-card space-y-5 rounded-[28px] p-6"
       >
         <div className="flex flex-wrap items-center gap-4">
           {avatarUrl ? (
@@ -376,7 +376,7 @@ export function SettingsView({
               className="h-17 w-17 rounded-full border-2 border-[#4BA3D6] object-cover"
             />
           ) : (
-            <div className="flex h-17 w-17 items-center justify-center rounded-full border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] font-[family-name:var(--font-fredoka)] text-2xl font-bold text-[#0F2033]">
+            <div className="flex h-17 w-17 items-center justify-center rounded-full border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] font-[family-name:var(--font-fredoka)] text-2xl font-bold text-[#004E75]">
               {initialLetter}
             </div>
           )}
@@ -556,10 +556,10 @@ export function SettingsView({
         </div>
       </form>
 
-      {/* Security & Linked Providers (Butter Yellow Block) */}
-      <div className="space-y-5 rounded-[28px] border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] p-6">
+      {/* Security & Linked Providers (Clean White Card) */}
+      <div className="duo-card space-y-5 rounded-[28px] p-6">
         <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#CFA019] bg-[#FCFEFF]">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border-2 border-[#7EBCE0] bg-[#E4F5FE]">
             <Shield className="h-4 w-4 text-[#006BA0]" />
           </span>
           <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
@@ -568,13 +568,13 @@ export function SettingsView({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="rounded-full border-2 border-[#CFA019] bg-[#FCFEFF] px-3.5 py-1 font-bold text-[#0F2033]">
+          <span className="rounded-full border-2 border-[#DCE6F0] bg-[#F3F7FB] px-3.5 py-1 font-bold text-[#0F2033]">
             Email: {initialUser.email}
           </span>
           {linkedProviders.map((p) => (
             <span
               key={p}
-              className="rounded-full border-2 border-[#4BA3D6] bg-[#C6E8F8] px-3.5 py-1 font-bold text-[#0F2033]"
+              className="rounded-full border-2 border-[#7EBCE0] bg-[#E4F5FE] px-3.5 py-1 font-bold text-[#004E75]"
             >
               {p === "google" ? "Terhubung: Google" : "Terhubung: Email & Password"}
             </span>
@@ -584,7 +584,7 @@ export function SettingsView({
         {hasCredentials && (
           <form
             onSubmit={handleChangePassword}
-            className="grid grid-cols-1 gap-3 border-t-2 border-[#CFA019]/35 pt-4 sm:grid-cols-3"
+            className="grid grid-cols-1 gap-3 border-t-2 border-[#EBF1F6] pt-4 sm:grid-cols-3"
           >
             <input
               type="password"
@@ -624,7 +624,7 @@ export function SettingsView({
           </form>
         )}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#CFA019]/35 pt-4 text-xs font-medium text-[#0F2033]">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t-2 border-[#EBF1F6] pt-4 text-xs font-medium text-[#0F2033]">
           <span>
             Butuh istirahat sejenak? Kamu bisa keluar kapan saja.
           </span>
@@ -640,46 +640,46 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Google Calendar (Mint Block) & Web Push (Surface Block) Integrations */}
+      {/* Google Calendar & Web Push Integrations (Clean White Cards) */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <div className="space-y-4 rounded-[28px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] p-6">
+        <div className="duo-card space-y-4 rounded-[28px] p-6">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#0F2033]" />
+              <Calendar className="h-4 w-4 text-[#006BA0]" />
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Google Calendar Sync
               </h2>
             </div>
             <span
               className={cn(
-                "rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]",
+                "rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold",
                 gcalConnected
-                  ? "border-[#CFA019] bg-[#FEE88C]"
-                  : "border-[#5DA882] bg-[#FCFEFF]"
+                  ? "border-[#52B3EC] bg-[#E4F5FE] text-[#004E75]"
+                  : "border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269]"
               )}
             >
               {gcalConnected ? "Terhubung" : "Belum Terhubung"}
             </span>
           </div>
 
-          <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
+          <p className="text-xs font-medium leading-relaxed text-[#3C5269]">
             Acara baru yang kamu buat atau ubah di Kalender Kindy bisa otomatis disinkronkan ke Google Calendar milikmu.
           </p>
 
           {!initialGcal.configured ? (
-            <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-3 text-xs font-medium text-[#3C5269]">
+            <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-4 py-3 text-xs font-medium text-[#3C5269]">
               OAuth Google belum diisi di <code className="font-mono font-bold text-[#0F2033]">.env.local</code> (<code className="font-mono">GOOGLE_CLIENT_ID</code> &amp; <code className="font-mono">GOOGLE_CLIENT_SECRET</code>). Fitur ini langsung aktif begitu kredensial diisi.
             </div>
           ) : gcalConnected ? (
             <div className="space-y-3">
-              <div className="rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-2.5 text-xs">
+              <div className="rounded-2xl border-2 border-[#DCE6F0] bg-[#F3F7FB] px-4 py-2.5 text-xs">
                 <span className="text-[#3C5269]">Akun Google: </span>
                 <span className="font-bold text-[#0F2033]">
                   {gcalEmail ?? "-"}
                 </span>
               </div>
 
-              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#5DA882] bg-[#FCFEFF] px-4 py-3 text-xs">
+              <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border-2 border-[#DCE6F0] bg-[#FCFEFF] px-4 py-3 text-xs">
                 <span className="font-bold text-[#0F2033]">
                   Auto-sync acara ke Google Calendar
                 </span>
@@ -776,10 +776,10 @@ export function SettingsView({
             </div>
             <span
               className={cn(
-                "rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold text-[#0F2033]",
+                "rounded-full border-2 px-2.5 py-0.5 text-[11px] font-bold",
                 pushSubCount > 0
-                  ? "border-[#CFA019] bg-[#FEE88C]"
-                  : "border-[#DCE6F0] bg-[#EBF1F6]"
+                  ? "border-[#52B3EC] bg-[#E4F5FE] text-[#004E75]"
+                  : "border-[#DCE6F0] bg-[#EBF1F6] text-[#0F2033]"
               )}
             >
               {pushSubCount > 0 ? `${pushSubCount} Perangkat Aktif` : "Nonaktif"}
@@ -903,12 +903,12 @@ export function SettingsView({
         </div>
       </div>
 
-      {/* Data Export & Permanent Account Deletion (Warm Peach Block) */}
-      <div className="space-y-4 rounded-[28px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8] p-6">
+      {/* Data Export & Permanent Account Deletion (Clean White Card) */}
+      <div className="duo-card space-y-4 rounded-[28px] p-6">
         <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
           Kepemilikan Data &amp; Akun
         </h2>
-        <p className="text-xs font-medium leading-relaxed text-[#0F2033]/85">
+        <p className="text-xs font-medium leading-relaxed text-[#3C5269]">
           Semua catatan, mood check-in, tugas, jadwal, dan transaksi milikmu sepenuhnya. Kamu bisa mengunduh salinan lengkap data JSON kapan saja, atau menghapus akun secara permanen.
         </p>
 

@@ -7,15 +7,22 @@ import { AnimatePresence, motion } from "motion/react";
 import {
   BedDouble,
   Check,
-  CheckCircle2,
   Cookie,
   CupSoda,
+  Droplets,
   Glasses,
+  HeartHandshake,
   Info,
   ListChecks,
   Lock,
+  type LucideIcon,
+  NotebookPen,
   Pencil,
   RefreshCw,
+  Smile,
+  Sparkles,
+  SquareCheck,
+  Timer,
   Volume2,
   VolumeX,
   X,
@@ -31,6 +38,11 @@ import {
   useAutoRoomTimeTheme,
 } from "@/components/mascot/KindyRoomBackdrop";
 import { AccessorySvg } from "@/components/pet/PetAccessories";
+import { CandyProgressBar } from "@/components/ui/CandyProgressBar";
+import { IconTile, type IconTileTone } from "@/components/ui/IconTile";
+import { KindySealBadge } from "@/components/ui/KindySealBadge";
+import { BinderRings, TapeTab } from "@/components/ui/StationeryAccents";
+import { StickerBadge } from "@/components/ui/StickerBadge";
 import type { MoodType } from "@/db/schema";
 import { MONSTER_ACTIONS, type MonsterActionId } from "@/lib/monsterRigEngine";
 import { playEquipCue } from "@/lib/monsterSound";
@@ -45,6 +57,32 @@ import {
 import { cn } from "@/lib/utils";
 
 type PetShelfTab = "quests" | "feed" | "all" | "head" | "face" | "neck";
+
+function getQuestMeta(quest: DailyQuestDto): {
+  icon: LucideIcon;
+  tone: IconTileTone;
+} {
+  const key = `${quest.questKey} ${quest.title}`.toLowerCase();
+  if (key.includes("mood") || key.includes("cek")) {
+    return { icon: Smile, tone: "gold" };
+  }
+  if (key.includes("fokus") || key.includes("focus")) {
+    return { icon: Timer, tone: "sky" };
+  }
+  if (key.includes("air") || key.includes("minum") || key.includes("water")) {
+    return { icon: Droplets, tone: "sky" };
+  }
+  if (key.includes("wellness") || key.includes("habit") || key.includes("olahraga")) {
+    return { icon: HeartHandshake, tone: "peach" };
+  }
+  if (key.includes("tugas") || key.includes("task")) {
+    return { icon: SquareCheck, tone: "lavender" };
+  }
+  if (key.includes("catat") || key.includes("note")) {
+    return { icon: NotebookPen, tone: "mint" };
+  }
+  return { icon: Sparkles, tone: "sky" };
+}
 
 /** Custom SVG Coat Hanger icon for Wardrobe tab */
 function WardrobeHangerIcon({ className }: { className?: string }) {
@@ -199,10 +237,6 @@ export function PetWardrobeWorkspace({
     setRigAction({ id, triggerId: rigTriggerRef.current });
   }
 
-  const xpPercent = Math.min(
-    100,
-    Math.round((petState.petXp / Math.max(1, petState.petXpNeeded)) * 100)
-  );
   const completedQuestsCount = dailyQuests.filter((q) => q.completed).length;
   const equippedAccessories = resolveEquippedAccessories(
     petState.equippedAccessoryHead,
@@ -377,9 +411,12 @@ export function PetWardrobeWorkspace({
   }
 
   return (
-    <div data-tour={dataTour} className="duo-card overflow-hidden rounded-[32px]">
+    <div
+      data-tour={dataTour}
+      className="kindy-surface-card relative rounded-[32px]"
+    >
       {/* 1. Unified Slim Pet Header (Mobile & Desktop, Matching Clean Room View) */}
-      <header className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#DCE6F0] bg-[#FCFEFF] px-4 py-2.5 sm:px-6 sm:py-3">
+      <header className="flex flex-wrap items-center justify-between gap-2 rounded-t-[32px] border-b-[1.5px] border-[#E6EEF5] bg-[#FCFEFF] px-4 py-2.5 sm:px-6 sm:py-3">
         <div className="min-w-0">
           {renaming ? (
             <form
@@ -525,7 +562,7 @@ export function PetWardrobeWorkspace({
                 initial={{ opacity: 0, y: 8, scale: 0.9 }}
                 animate={{ opacity: 1, y: -14, scale: 1.05 }}
                 exit={{ opacity: 0, y: -24 }}
-                className="pointer-events-none absolute -top-1 z-30 rounded-full border-2 border-[#CFA019] border-b-[3px] border-b-[#A87E00] bg-[#FEE88C] px-3.5 py-1 font-mono text-xs font-extrabold text-[#0F2033]"
+                className="pointer-events-none absolute -top-1 z-30 rounded-full border-2 border-[#52B3EC] border-b-[3px] border-b-[#006BA0] bg-[#E4F5FE] px-3.5 py-1 font-mono text-xs font-extrabold text-[#004E75]"
               >
                 {actionToast}
               </motion.span>
@@ -548,55 +585,62 @@ export function PetWardrobeWorkspace({
       {/* 3. Bottom Section: Clean Level Bar on Home OR Interactive Tab Shelf in Kamar Kindy */}
       {isHomeCompact ? (
         <div className="bg-[#FCFEFF] px-4 py-3.5 sm:px-6 sm:py-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold text-[#0F2033]">
-            <div className="flex items-center gap-2">
-              <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums">
-                Lv {petState.petLevel}
-              </span>
-              <span className="text-xs font-bold text-[#3C5269]">
-                Level Pet
-              </span>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 items-center gap-3">
+              <KindySealBadge
+                variant="level"
+                tone="gold"
+                size="md"
+                value={petState.petLevel}
+                label={`Level ${petState.petLevel}`}
+              />
+              <div className="min-w-0 flex-1">
+                <CandyProgressBar
+                  tone="gold"
+                  height="md"
+                  label={`Level ${petState.petLevel} · ${petName}`}
+                  value={petState.petXp}
+                  max={petState.petXpNeeded}
+                />
+              </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <span className="font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
-                {petState.petXp} / {petState.petXpNeeded} XP
-              </span>
-              <Link
-                href="/pet"
-                className="duo-btn-primary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-[11px] font-bold"
-              >
-                <BedDouble className="h-3.5 w-3.5" />
-                <span>Kamar {petName}</span>
-              </Link>
-            </div>
-          </div>
-
-          <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full border-2 border-[#C4D4E4] bg-[#E4ECF4] p-0.5">
-            <div
-              style={{ width: `${Math.max(5, xpPercent)}%` }}
-              className="h-full rounded-full bg-[#006BA0] transition-all duration-300"
-            />
+            <Link
+              href="/pet"
+              className="duo-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
+            >
+              <BedDouble className="h-3.5 w-3.5" />
+              <span>Kamar {petName}</span>
+            </Link>
           </div>
         </div>
       ) : (
-        <div className="bg-[#FCFEFF]">
-          {/* Slim Single-Row Level & XP Strip Above Tab Shelf */}
-          <div className="flex items-center gap-3 border-b-2 border-[#EBF1F6] px-4 py-2.5 sm:px-6">
-            <span className="shrink-0 rounded-full border-[1.5px] border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#0F2033]">
-              Lv {petState.petLevel}
-            </span>
+        <div className="bg-[#FCFEFF] rounded-b-[32px]">
+          {/* Stationery Binder Rings Bridging Room & Sheet */}
+          <BinderRings count={5} className="relative z-20 -mt-2.5 mb-0.5" />
 
-            <div
-              aria-label={`Progress XP ${petState.petXp} dari ${petState.petXpNeeded}`}
-              className="h-2.5 flex-1 overflow-hidden rounded-full border-2 border-[#C4D4E4] bg-[#E4ECF4] p-0.5"
-            >
-              <div
-                style={{ width: `${Math.max(5, xpPercent)}%` }}
-                className="h-full rounded-full bg-[#006BA0] transition-all duration-300"
+          {/* Slim Single-Row Level & XP Strip Above Tab Shelf with Kraft Tape Tab */}
+          <div className="relative flex items-center gap-3 border-b-[1.5px] border-[#E6EEF5] px-4 py-3 sm:px-6">
+            <TapeTab
+              tilt={-3}
+              tone="kraft"
+              className="absolute -top-2 right-8 z-20 hidden sm:inline-block"
+            />
+            <KindySealBadge
+              variant="level"
+              tone="gold"
+              size="sm"
+              value={petState.petLevel}
+              label={`Level ${petState.petLevel}`}
+            />
+            <div className="min-w-0 flex-1">
+              <CandyProgressBar
+                tone="gold"
+                height="sm"
+                value={petState.petXp}
+                max={petState.petXpNeeded}
               />
             </div>
-
             <span className="shrink-0 font-mono text-[11px] font-extrabold tabular-nums text-[#3C5269]">
               {petState.petXp} / {petState.petXpNeeded} XP
             </span>
@@ -637,7 +681,7 @@ export function PetWardrobeWorkspace({
                   {t.hasDot && (
                     <span
                       aria-hidden="true"
-                      className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-[#E56B3C]"
+                      className="absolute -top-1 -right-1.5 h-2 w-2 rounded-full bg-[#52B3EC]"
                     />
                   )}
                 </span>
@@ -667,9 +711,13 @@ export function PetWardrobeWorkspace({
             </p>
 
             {activeTab === "quests" ? (
-              <span className="rounded-full border border-[#5DA882] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-extrabold tabular-nums text-[#206B47]">
-                {completedQuestsCount}/5 Selesai
-              </span>
+              <StickerBadge
+                tone={completedQuestsCount === dailyQuests.length ? "mint" : "gold"}
+              >
+                <span className="font-mono tabular-nums">
+                  {completedQuestsCount}/5 Selesai
+                </span>
+              </StickerBadge>
             ) : (
               <span className="text-[11px] font-medium text-[#3C5269]">
                 Tarik ke {petName} atau klik langsung
@@ -689,12 +737,12 @@ export function PetWardrobeWorkspace({
               >
                 {petState.streakStatus === "broken_recoverable" &&
                   petState.streakBrokenFrom > 0 && (
-                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#E2AE14] border-b-[4px] border-b-[#C99100] bg-[#FFF6CF] p-3.5">
                       <div className="text-xs">
-                        <p className="font-bold text-[#0F2033]">
+                        <p className="font-bold text-[#4A3200]">
                           Streak {petState.streakBrokenFrom} hari sempat pecah
                         </p>
-                        <p className="text-[11px] text-[#0F2033]/80">
+                        <p className="text-[11px] text-[#4A3200]/80">
                           Kuota pulihkan bulan ini: {petState.freezeRemaining}/
                           {petState.freezeQuota}
                         </p>
@@ -703,7 +751,7 @@ export function PetWardrobeWorkspace({
                         type="button"
                         disabled={busyAction}
                         onClick={() => void handleRestoreStreak()}
-                        className="duo-btn-secondary inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
+                        className="duo-btn-gold inline-flex cursor-pointer items-center gap-1 rounded-full px-4 py-1.5 text-xs font-bold"
                       >
                         <RefreshCw className="h-3 w-3" />
                         <span>Pulihkan</span>
@@ -711,110 +759,99 @@ export function PetWardrobeWorkspace({
                     </div>
                   )}
 
-                <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                {/* Vertical Dashed Quest Timeline */}
+                <div className="relative ml-3.5 space-y-3 border-l-2 border-dashed border-[#C7D7E6] pl-5">
                   {dailyQuests.map((quest) => {
-                    const pct = Math.min(
-                      100,
-                      Math.round(
-                        (quest.progress / Math.max(1, quest.target)) * 100
-                      )
-                    );
+                    const meta = getQuestMeta(quest);
                     return (
-                      <div
-                        key={quest.id}
-                        className={cn(
-                          "rounded-2xl border-2 border-b-[4px] px-4 py-3 transition-colors",
-                          quest.completed
-                            ? "border-[#5DA882] border-b-[#3D8561] bg-[#C6E8D6]"
-                            : "border-[#E6C555] border-b-[#CFA019] bg-[#FFF8DB]"
-                        )}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span
-                              className={cn(
-                                "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2",
-                                quest.completed
-                                  ? "border-[#3D8561] bg-[#206B47] text-[#FCFEFF]"
-                                  : "border-[#CFA019] bg-[#FCFEFF]"
-                              )}
-                            >
-                              {quest.completed && <Check className="h-3 w-3" />}
-                            </span>
-                            <span
-                              className={cn(
-                                "truncate text-xs font-bold text-[#0F2033]",
-                                quest.completed && "line-through opacity-75"
-                              )}
-                            >
-                              {quest.title}
-                            </span>
-                          </div>
+                      <div key={quest.id} className="relative">
+                        {/* Timeline Axis Node */}
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-[31px] top-4 z-10 flex items-center justify-center"
+                        >
+                          {quest.completed ? (
+                            <KindySealBadge
+                              variant="check"
+                              tone="mint"
+                              size="sm"
+                              className="scale-75"
+                            />
+                          ) : (
+                            <span className="h-3.5 w-3.5 rounded-full border-2 border-[#7EBCE0] bg-[#FCFEFF]" />
+                          )}
+                        </span>
 
-                          <div className="flex shrink-0 items-center gap-1">
-                            <span
-                              className={cn(
-                                "rounded-full border bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]",
-                                quest.completed
-                                  ? "border-[#5DA882]"
-                                  : "border-[#CFA019]"
-                              )}
-                            >
-                              +{quest.xpReward} XP
-                            </span>
-                            {quest.rewardItem && (
+                        <div
+                          className={cn(
+                            "px-4 py-3.5 transition-colors",
+                            quest.completed
+                              ? "rounded-3xl border-[1.5px] border-[#A9DFBF] bg-[#E6F7EC]"
+                              : "kindy-surface-card"
+                          )}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2.5">
+                            <div className="flex min-w-0 flex-1 items-center gap-3">
+                              <IconTile
+                                icon={meta.icon}
+                                tone={quest.completed ? "mint" : meta.tone}
+                                size="sm"
+                              />
                               <span
-                                title={
-                                  quest.rewardItem === "food"
-                                    ? "Bonus 1 Camilan"
-                                    : "Bonus 1 Minuman"
-                                }
                                 className={cn(
-                                  "inline-flex h-5 w-5 items-center justify-center rounded-full border bg-[#FCFEFF]",
-                                  quest.completed
-                                    ? "border-[#5DA882]"
-                                    : "border-[#CFA019]"
+                                  "truncate text-xs font-extrabold text-[#0F2033] sm:text-sm",
+                                  quest.completed &&
+                                    "text-[#14532D] line-through opacity-80"
                                 )}
                               >
-                                {quest.rewardItem === "food" ? (
-                                  <Cookie className="h-3 w-3 text-[#94471E]" />
-                                ) : (
-                                  <CupSoda className="h-3 w-3 text-[#006BA0]" />
-                                )}
+                                {quest.title}
                               </span>
-                            )}
-                          </div>
-                        </div>
+                            </div>
 
-                        <div className="mt-2.5 flex items-center gap-2">
-                          <div
-                            className={cn(
-                              "h-2 flex-1 overflow-hidden rounded-full border bg-[#FCFEFF]",
-                              quest.completed
-                                ? "border-[#5DA882]"
-                                : "border-[#DFC260]"
-                            )}
-                          >
-                            <div
-                              style={{ width: `${pct}%` }}
-                              className={cn(
-                                "h-full rounded-full transition-all duration-300",
-                                quest.completed
-                                  ? "bg-[#206B47]"
-                                  : "bg-[#006BA0]"
+                            <div className="flex shrink-0 items-center gap-1.5">
+                              <StickerBadge
+                                tone={quest.completed ? "mint" : "gold"}
+                                label={`+${quest.xpReward} XP`}
+                              />
+                              {quest.rewardItem && (
+                                <span
+                                  title={
+                                    quest.rewardItem === "food"
+                                      ? "Bonus 1 Biskuit Bintang"
+                                      : "Bonus 1 Susu Hangat"
+                                  }
+                                  className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-[#E2AE14] bg-[#FFF6CF]"
+                                >
+                                  {quest.rewardItem === "food" ? (
+                                    <Cookie className="h-3.5 w-3.5 text-[#4A3200]" />
+                                  ) : (
+                                    <CupSoda className="h-3.5 w-3.5 text-[#4A3200]" />
+                                  )}
+                                </span>
                               )}
-                            />
+                            </div>
                           </div>
-                          <span className="font-mono text-[10px] font-bold tabular-nums text-[#3C5269]">
-                            {quest.completed ? (
-                              <span className="inline-flex items-center gap-0.5 text-[#206B47]">
-                                <CheckCircle2 className="h-3 w-3" />
-                                Done
-                              </span>
-                            ) : (
-                              `${quest.progress}/${quest.target}`
-                            )}
-                          </span>
+
+                          <div className="mt-3 flex items-center gap-3 pl-12">
+                            <div className="min-w-0 flex-1">
+                              <CandyProgressBar
+                                tone={quest.completed ? "mint" : "blue"}
+                                height="md"
+                                showValue={false}
+                                value={quest.progress}
+                                max={quest.target}
+                              />
+                            </div>
+                            <span className="shrink-0 font-mono text-[11px] font-bold tabular-nums text-[#3C5269]">
+                              {quest.completed ? (
+                                <span className="font-bold text-[#14532D]">
+                                  Selesai
+                                </span>
+                              ) : (
+                                `${quest.progress}/${quest.target}`
+                              )}
+                            </span>
+                          </div>
                         </div>
                       </div>
                     );
@@ -830,7 +867,7 @@ export function PetWardrobeWorkspace({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
-                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
+                className="grid grid-cols-2 gap-4 pt-2 sm:grid-cols-3 lg:grid-cols-4"
               >
                 <button
                   type="button"
@@ -845,23 +882,26 @@ export function PetWardrobeWorkspace({
                   disabled={busyAction || petState.petFoodCount <= 0}
                   onClick={() => void handleFeed("food")}
                   className={cn(
-                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] border-2 p-4 text-center transition-all",
+                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] p-4 text-center transition-all",
                     petState.petFoodCount > 0
-                      ? "border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FED6B8]/45 text-[#0F2033] cursor-grab hover:bg-[#FED6B8]/65 active:translate-y-[2px] active:border-b-2 active:cursor-grabbing"
-                      : "cursor-not-allowed border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
+                      ? "kindy-tile-press duo-btn-gold cursor-grab active:cursor-grabbing"
+                      : "cursor-not-allowed border border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
                   )}
                 >
+                  <StickerBadge
+                    label="+15 XP"
+                    tone="gold"
+                    tilt={3}
+                    className="absolute -top-2.5 -right-1.5 z-10 shadow-xs"
+                  />
                   <span className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#FCFEFF]/85 p-2">
                     <CookieTreatArt className="h-12 w-12" />
                   </span>
                   <div className="w-full">
-                    <p className="text-xs font-extrabold">Cookie Cokelat</p>
+                    <p className="text-xs font-extrabold">Biskuit Bintang</p>
                     <div className="mt-1.5 flex items-center justify-center gap-1.5">
-                      <span className="rounded-full border border-[#D4844A] bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
+                      <span className="rounded-full border border-[#C99100]/45 bg-[#FCFEFF] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums text-[#4A3200]">
                         x{petState.petFoodCount}
-                      </span>
-                      <span className="font-mono text-[10px] font-bold text-[#94471E]">
-                        +15 XP
                       </span>
                     </div>
                   </div>
@@ -880,23 +920,26 @@ export function PetWardrobeWorkspace({
                   disabled={busyAction || petState.petDrinkCount <= 0}
                   onClick={() => void handleFeed("drink")}
                   className={cn(
-                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] border-2 p-4 text-center transition-all",
+                    "relative flex flex-col items-center justify-between gap-2.5 rounded-[22px] p-4 text-center transition-all",
                     petState.petDrinkCount > 0
-                      ? "border-[#58A8D6] border-b-[4px] border-b-[#004E75] bg-[#C6E8F8]/50 text-[#0F2033] cursor-grab hover:bg-[#C6E8F8]/75 active:translate-y-[2px] active:border-b-2 active:cursor-grabbing"
-                      : "cursor-not-allowed border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
+                      ? "kindy-tile-press duo-btn-peach cursor-grab active:cursor-grabbing"
+                      : "cursor-not-allowed border border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] opacity-65"
                   )}
                 >
+                  <StickerBadge
+                    label="+15 XP"
+                    tone="gold"
+                    tilt={3}
+                    className="absolute -top-2.5 -right-1.5 z-10 shadow-xs"
+                  />
                   <span className="flex h-16 w-full items-center justify-center rounded-2xl bg-[#FCFEFF]/85 p-2">
                     <MilkTreatArt className="h-12 w-12" />
                   </span>
                   <div className="w-full">
                     <p className="text-xs font-extrabold">Susu Hangat</p>
                     <div className="mt-1.5 flex items-center justify-center gap-1.5">
-                      <span className="rounded-full border border-[#58A8D6] bg-[#FCFEFF] px-2 py-0.5 font-mono text-[10px] font-extrabold tabular-nums">
+                      <span className="rounded-full border border-[#D48052]/45 bg-[#FCFEFF] px-2.5 py-0.5 font-mono text-[10px] font-extrabold tabular-nums text-[#6E2C0B]">
                         x{petState.petDrinkCount}
-                      </span>
-                      <span className="font-mono text-[10px] font-bold text-[#006BA0]">
-                        +15 XP
                       </span>
                     </div>
                   </div>
@@ -914,86 +957,117 @@ export function PetWardrobeWorkspace({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.16 }}
-                className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5"
+                className="rounded-2xl border border-[#DCE6F0] bg-[#FCFEFF] p-3.5 sm:p-4"
               >
-                {filteredAccessories.map((acc) => {
-                  const unlocked = petState.petLevel >= acc.unlockLevel;
-                  const equipped =
-                    (acc.slot === "head" && equippedAccessories.head === acc.id) ||
-                    (acc.slot === "face" && equippedAccessories.face === acc.id) ||
-                    (acc.slot === "neck" && equippedAccessories.neck === acc.id);
-
-                  return (
-                    <button
-                      key={acc.id}
-                      type="button"
-                      draggable={unlocked}
-                      onDragStart={(e) => {
-                        if (!unlocked) return;
-                        e.dataTransfer.setData(
-                          "application/x-kindy-accessory",
-                          acc.id
-                        );
-                        e.dataTransfer.setData(
-                          "application/x-kindy-slot",
-                          acc.slot
-                        );
-                        const ghost = document.querySelector<HTMLElement>(
-                          `[data-drag-ghost="${acc.id}"]`
-                        );
-                        if (ghost) e.dataTransfer.setDragImage(ghost, 28, 28);
-                      }}
-                      disabled={!unlocked || busyAction}
-                      onClick={() =>
-                        unlocked &&
-                        void handleEquipAccessory(
-                          acc.slot,
-                          equipped ? null : acc.id
-                        )
-                      }
-                      className={cn(
-                        "flex flex-col items-center justify-between gap-2 rounded-[22px] p-3.5 text-center transition-all",
-                        !unlocked
-                          ? "cursor-not-allowed border-2 border-[#DCE6F0] bg-[#EBF1F6] text-[#3C5269]"
-                          : equipped
-                            ? "cursor-pointer border-[2.5px] border-[#0F2033] bg-[#FEE88C]/50 text-[#0F2033]"
-                            : "duo-card cursor-grab text-[#0F2033] hover:bg-[#F2F7FB] active:translate-y-[2px] active:cursor-grabbing"
-                      )}
-                    >
-                      <span
+                {/* Category Filter Pills inside Wardrobe */}
+                <div className="mb-3.5 flex flex-wrap items-center gap-2">
+                  {(
+                    [
+                      { id: "all", label: "Semua" },
+                      { id: "head", label: "Kepala" },
+                      { id: "face", label: "Wajah" },
+                      { id: "neck", label: "Leher" },
+                    ] as const
+                  ).map((pill) => {
+                    const isActive = activeTab === pill.id;
+                    return (
+                      <button
+                        key={pill.id}
+                        type="button"
+                        onClick={() => setActiveTab(pill.id)}
                         className={cn(
-                          "flex h-14 w-full items-center justify-center rounded-2xl border p-1",
-                          equipped
-                            ? "border-[#CFA019] bg-[#FCFEFF]"
-                            : "border-[#DCE6F0] bg-[#F3F7FB]"
+                          "kindy-tile-press cursor-pointer rounded-full px-3.5 py-1 text-[11px] font-bold transition-colors",
+                          isActive
+                            ? "border-[#005885] border-b-[#004266] bg-[#006BA0] text-[#FCFEFF]"
+                            : "border-[#DCE6F0] border-b-[#B8CCE0] bg-[#F3F8FC] text-[#3C5269]"
                         )}
                       >
-                        {unlocked ? (
-                          <AccessorySvg id={acc.id} className="h-10 w-12" />
-                        ) : (
-                          <Lock className="h-5 w-5 text-[#3C5269]" />
-                        )}
-                      </span>
+                        {pill.label}
+                      </button>
+                    );
+                  })}
+                </div>
 
-                      <div className="w-full">
-                        <p className="truncate text-xs font-extrabold">
-                          {acc.label}
-                        </p>
-                        <p className="mt-0.5 font-mono text-[10px] font-bold text-[#3C5269]">
-                          {unlocked
-                            ? equipped
-                              ? "Dipakai ✓"
-                              : acc.slot === "head"
-                                ? "Kepala"
-                                : acc.slot === "face"
-                                  ? "Wajah"
-                                  : "Leher"
-                            : `Lv ${acc.unlockLevel}`}
-                        </p>
-                      </div>
-                    </button>
-                  );
-                })}
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {filteredAccessories.map((acc) => {
+                    const unlocked = petState.petLevel >= acc.unlockLevel;
+                    const equipped =
+                      (acc.slot === "head" && equippedAccessories.head === acc.id) ||
+                      (acc.slot === "face" && equippedAccessories.face === acc.id) ||
+                      (acc.slot === "neck" && equippedAccessories.neck === acc.id);
+
+                    return (
+                      <button
+                        key={acc.id}
+                        type="button"
+                        draggable={unlocked}
+                        onDragStart={(e) => {
+                          if (!unlocked) return;
+                          e.dataTransfer.setData(
+                            "application/x-kindy-accessory",
+                            acc.id
+                          );
+                          e.dataTransfer.setData(
+                            "application/x-kindy-slot",
+                            acc.slot
+                          );
+                          const ghost = document.querySelector<HTMLElement>(
+                            `[data-drag-ghost="${acc.id}"]`
+                          );
+                          if (ghost) e.dataTransfer.setDragImage(ghost, 28, 28);
+                        }}
+                        disabled={!unlocked || busyAction}
+                        onClick={() =>
+                          unlocked &&
+                          void handleEquipAccessory(
+                            acc.slot,
+                            equipped ? null : acc.id
+                          )
+                        }
+                        className={cn(
+                          "flex flex-col items-center justify-between gap-2 rounded-[22px] p-3.5 text-center transition-all",
+                          !unlocked
+                            ? "cursor-not-allowed border border-[#DCE6F0] bg-[#F4F7FA] text-[#3C5269] opacity-75"
+                            : equipped
+                              ? "cursor-pointer border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] text-[#0F2033]"
+                              : "cursor-grab border border-[#DCE6F0] bg-[#FCFEFF] text-[#0F2033] shadow-[0_2px_0_rgba(15,32,51,0.04)] hover:bg-[#F7FAFD] active:translate-y-[1px] active:cursor-grabbing"
+                        )}
+                      >
+                        <span
+                          className={cn(
+                            "flex h-14 w-full items-center justify-center rounded-2xl p-1",
+                            equipped
+                              ? "border border-[#52B3EC] bg-[#FCFEFF]"
+                              : "bg-[#F4F8FC]"
+                          )}
+                        >
+                          {unlocked ? (
+                            <AccessorySvg id={acc.id} className="h-10 w-12" />
+                          ) : (
+                            <Lock className="h-5 w-5 text-[#3C5269]" />
+                          )}
+                        </span>
+
+                        <div className="w-full">
+                          <p className="truncate text-xs font-extrabold">
+                            {acc.label}
+                          </p>
+                          <p className="mt-0.5 font-mono text-[10px] font-bold text-[#3C5269]">
+                            {unlocked
+                              ? equipped
+                                ? "Dipakai ✓"
+                                : acc.slot === "head"
+                                  ? "Kepala"
+                                  : acc.slot === "face"
+                                    ? "Wajah"
+                                    : "Leher"
+                              : `Lv ${acc.unlockLevel}`}
+                          </p>
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
               </motion.div>
             )}
           </AnimatePresence>

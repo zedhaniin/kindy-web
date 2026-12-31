@@ -22,7 +22,9 @@ import { useFocusPip } from "@/components/focus/FocusPipProvider";
 import { useFocusTimer } from "@/components/focus/FocusTimerProvider";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import { KindySelect } from "@/components/ui/KindyFormControls";
+import { IconTile } from "@/components/ui/IconTile";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
+import { StickerBadge } from "@/components/ui/StickerBadge";
 import {
   formatFocusClock,
   PRESET_DURATIONS,
@@ -202,7 +204,7 @@ export function FocusWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] px-4 py-3 text-[#0F2033]"
+            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] px-4 py-3 text-[#0F2033]"
           >
             <div className="flex items-center gap-3">
               <MoodPeekMonster mood="happy" cheering outlined size={64} />
@@ -223,22 +225,22 @@ export function FocusWorkspace({
       </AnimatePresence>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        {/* Left: Interactive Timer Stage */}
+        {/* Left: Interactive Timer Stage (Clean White & Soft Sky) */}
         <section
           style={{
-            backgroundColor: isBreak ? "#C6E8D6" : "#FEE88C",
-            borderColor: isBreak ? "#5DA882" : "#CFA019",
-            borderBottomColor: isBreak ? "#3D8561" : "#A87E00",
+            backgroundColor: isBreak ? "#E4F5FE" : "#FCFEFF",
+            borderColor: isBreak ? "#52B3EC" : "#DCE6F0",
+            borderBottomColor: isBreak ? "#006BA0" : "#C4D4E4",
           }}
           className="flex flex-col items-center justify-between rounded-[32px] border-2 border-b-[4px] p-6 transition-colors sm:p-8 lg:col-span-7"
         >
           <div className="flex w-full flex-wrap items-center justify-between gap-2">
             <span
               className={cn(
-                "rounded-full border-2 px-3.5 py-1 font-mono text-[11px] font-bold text-[#0F2033]",
+                "rounded-full border-2 px-3.5 py-1 font-mono text-[11px] font-bold text-[#004E75]",
                 isBreak
-                  ? "border-[#5DA882] bg-[#FCFEFF]"
-                  : "border-[#4BA3D6] bg-[#C6E8F8]"
+                  ? "border-[#52B3EC] bg-[#FCFEFF]"
+                  : "border-[#7EBCE0] bg-[#E4F5FE]"
               )}
             >
               {phase === "paused"
@@ -263,7 +265,7 @@ export function FocusWorkspace({
                   "inline-flex h-7 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-bold transition-colors",
                   soundMuted
                     ? "bg-[#E4ECF4] text-[#3C5269]"
-                    : "bg-[#FEE88C] text-[#0F2033]"
+                    : "bg-[#E4F5FE] text-[#004E75]"
                 )}
               >
                 {soundMuted ? (
@@ -347,7 +349,7 @@ export function FocusWorkspace({
                   cy="60"
                   r="52"
                   fill="none"
-                  stroke={isBreak ? "#206B47" : "#006BA0"}
+                  stroke={isBreak ? "#52B3EC" : "#006BA0"}
                   strokeWidth="8.5"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 52}
@@ -422,7 +424,7 @@ export function FocusWorkspace({
                 </button>
               </div>
 
-              <label className="inline-flex items-center gap-2 rounded-full border-2 border-[#CFA019] bg-[#FCFEFF] px-3.5 py-1 text-xs font-bold text-[#0F2033]">
+              <label className="inline-flex items-center gap-2 rounded-full border-2 border-[#DCE6F0] bg-[#F3F7FB] px-3.5 py-1 text-xs font-bold text-[#0F2033]">
                 <span className="text-[11px] font-semibold text-[#3C5269]">
                   Atur manual:
                 </span>
@@ -511,7 +513,7 @@ export function FocusWorkspace({
                         onClick={() => void completeEarly()}
                         className="duo-btn-mint inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-3 text-xs font-bold"
                       >
-                        <CheckCircle2 className="h-4 w-4 text-[#206B47]" />
+                        <CheckCircle2 className="h-4 w-4 text-[#006BA0]" />
                         <span>Selesai Lebih Awal</span>
                       </button>
                     )}
@@ -532,7 +534,7 @@ export function FocusWorkspace({
 
         {/* Right: Category, Linked Task, Break Duration & History */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="duo-card space-y-4 rounded-[28px] p-5">
+          <div className="kindy-surface-card space-y-4 p-5">
             <div>
               <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                 Kategori Fokus
@@ -667,40 +669,47 @@ export function FocusWorkspace({
             </div>
           </div>
 
-          {/* Recent Focus History (Sky Pastel Color-Block) */}
-          <div className="space-y-3 rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-5">
+          {/* Recent Focus History (Borderless White Surface + Hairline List) */}
+          <div className="kindy-surface-card space-y-3 p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
                 Riwayat Sesi Terbaru
               </h2>
-              <span className="rounded-full border-2 border-[#7EBCE0] bg-[#FCFEFF] px-2.5 py-0.5 font-mono text-[10px] font-bold tabular-nums text-[#0F2033]">
-                {mergedSessions.length} sesi
-              </span>
+              <StickerBadge tone="blue">
+                <span className="font-mono tabular-nums">
+                  {mergedSessions.length} sesi
+                </span>
+              </StickerBadge>
             </div>
             {mergedSessions.length === 0 ? (
-              <p className="rounded-2xl border-2 border-dashed border-[#7EBCE0] bg-[#FCFEFF] p-3.5 text-xs font-medium text-[#3C5269]">
+              <p className="rounded-2xl border-2 border-dashed border-[#DCE6F0] bg-[#F3F7FB] p-3.5 text-xs font-medium text-[#3C5269]">
                 Belum ada riwayat fokus. Mulai dari 5 atau 15 menit aja juga udah oke.
               </p>
             ) : (
-              <ul className="max-h-56 space-y-2 overflow-y-auto pr-0.5">
+              <ul className="kindy-grouped-list max-h-56 overflow-y-auto border border-[#E6EEF5]">
                 {mergedSessions.map((s) => {
                   const cat = categories.find((c) => c.id === s.categoryId);
                   return (
                     <li
                       key={s.id}
-                      className="flex items-center justify-between rounded-2xl border-2 border-[#7EBCE0] border-b-[3px] border-b-[#4BA3D6] bg-[#FCFEFF] px-3.5 py-2.5 text-xs"
+                      className="flex items-center justify-between gap-2.5 bg-[#FCFEFF] px-3.5 py-2.5 text-xs"
                     >
-                      <div>
-                        <p className="font-bold text-[#0F2033]">
-                          {cat?.name ?? "Fokus"}
-                        </p>
-                        <p className="font-mono text-[10px] tabular-nums text-[#3C5269]">
-                          {s.localDate}
-                        </p>
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <IconTile icon={Bell} tone="sky" size="sm" />
+                        <div className="min-w-0">
+                          <p className="truncate font-bold text-[#0F2033]">
+                            {cat?.name ?? "Fokus"}
+                          </p>
+                          <p className="font-mono text-[10px] tabular-nums text-[#3C5269]">
+                            {s.localDate}
+                          </p>
+                        </div>
                       </div>
-                      <span className="rounded-full border border-[#5DA882] bg-[#C6E8D6] px-2.5 py-0.5 font-mono text-[11px] font-bold tabular-nums text-[#206B47]">
-                        {s.durationMinutes} mnt
-                      </span>
+                      <StickerBadge tone="blue">
+                        <span className="font-mono text-[11px] tabular-nums">
+                          {s.durationMinutes} mnt
+                        </span>
+                      </StickerBadge>
                     </li>
                   );
                 })}

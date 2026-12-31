@@ -335,10 +335,7 @@ export function LandingHero({
             splashState === "closing" ? "-translate-y-full" : "translate-y-0"
           )}
         >
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-14 rounded-full bg-[#FCFEFF]/35"
-          />
+          <span aria-hidden="true" className="h-1.5" />
 
           <motion.div
             initial={{ opacity: 0, scale: 0.9, y: 12 }}

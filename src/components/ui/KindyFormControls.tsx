@@ -379,9 +379,9 @@ export function KindyDatePicker({
                       "flex h-8 w-8 cursor-pointer items-center justify-center rounded-full font-mono text-[11px] font-bold tabular-nums transition-colors",
                       !c.inMonth && "opacity-35",
                       isSelected
-                        ? "border-2 border-[#CFA019] bg-[#FEE88C] text-[#0F2033]"
+                        ? "border-2 border-[#006BA0] bg-[#006BA0] text-[#FCFEFF]"
                         : isToday
-                          ? "border-2 border-[#4BA3D6] bg-[#E4F5FE] text-[#004E75]"
+                          ? "border-2 border-[#52B3EC] bg-[#E4F5FE] text-[#004E75]"
                           : "text-[#0F2033] hover:bg-[#F3F7FB]"
                     )}
                   >
@@ -541,7 +541,7 @@ export function KindyTimePicker({
               <span className="font-[family-name:var(--font-fredoka)] text-xs font-bold text-[#0F2033]">
                 Atur Jam
               </span>
-              <span className="rounded-full border border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-xs font-extrabold tabular-nums text-[#0F2033]">
+              <span className="rounded-full border border-[#52B3EC] bg-[#E4F5FE] px-2.5 py-0.5 font-mono text-xs font-extrabold tabular-nums text-[#004E75]">
                 {formatHm(hour, minute)}
               </span>
             </div>
@@ -588,7 +588,7 @@ export function KindyTimePicker({
                         className={cn(
                           "cursor-pointer rounded-lg py-1 font-mono text-[11px] font-bold tabular-nums transition-colors",
                           active
-                            ? "bg-[#FEE88C] text-[#0F2033] ring-1 ring-[#CFA019]"
+                            ? "bg-[#E4F5FE] text-[#004E75] ring-1 ring-[#52B3EC]"
                             : "bg-[#F3F7FB] text-[#0F2033] hover:bg-[#E4F5FE]"
                         )}
                       >

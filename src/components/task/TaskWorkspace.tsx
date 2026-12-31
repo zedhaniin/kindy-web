@@ -23,6 +23,8 @@ import {
 } from "@/components/ui/KindyFormControls";
 import { KindyModal } from "@/components/ui/KindyModal";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
+import { KindySealBadge } from "@/components/ui/KindySealBadge";
+import { StickerBadge, type StickerBadgeTone } from "@/components/ui/StickerBadge";
 import type { TaskPriority, TaskStatus } from "@/db/schema";
 import { cn } from "@/lib/utils";
 
@@ -44,36 +46,20 @@ const PRIORITY_META: Record<
   TaskPriority,
   {
     label: string;
-    bgVar: string;
-    fgVar: string;
-    rowHex: string;
-    borderHex: string;
-    lipHex: string;
+    badgeTone: StickerBadgeTone;
   }
 > = {
   low: {
     label: "Santai",
-    bgVar: "var(--mood-calm-bg)",
-    fgVar: "var(--mood-calm-fg)",
-    rowHex: "#C6E8F8",
-    borderHex: "#4BA3D6",
-    lipHex: "#2E86B8",
+    badgeTone: "blue",
   },
   medium: {
     label: "Sedang",
-    bgVar: "var(--mood-happy-bg)",
-    fgVar: "var(--mood-happy-fg)",
-    rowHex: "#FEE88C",
-    borderHex: "#CFA019",
-    lipHex: "#A87E00",
+    badgeTone: "gold",
   },
   high: {
     label: "Penting",
-    bgVar: "var(--mood-energized-bg)",
-    fgVar: "var(--mood-energized-fg)",
-    rowHex: "#FED6B8",
-    borderHex: "#D4844A",
-    lipHex: "#A85B26",
+    badgeTone: "peach",
   },
 };
 
@@ -254,7 +240,12 @@ export function TaskWorkspace({
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            className="flex items-center justify-between gap-3 rounded-[24px] border-2 border-[#5DA882] border-b-[4px] border-b-[#3D8561] bg-[#C6E8D6] px-4 py-3 text-[#0F2033]"
+            className={cn(
+              "flex items-center justify-between gap-3 rounded-[24px] border-2 border-b-[4px] px-4 py-3",
+              affirmationToast.celebrate
+                ? "border-[#32B36B] border-b-[#1D7F49] bg-[#E6F7EC] text-[#14532D]"
+                : "border-[#52B3EC] border-b-[#006BA0] bg-[#E4F5FE] text-[#0F2033]"
+            )}
           >
             <div className="flex items-center gap-3">
               <MoodPeekMonster
@@ -418,14 +409,14 @@ export function TaskWorkspace({
 
       {/* Task List */}
       {filteredTasks.length === 0 ? (
-        <div className="flex flex-col items-center rounded-[28px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#2E86B8] bg-[#C6E8F8] p-8 text-center">
+        <div className="kindy-surface-card flex flex-col items-center p-8 text-center">
           <MoodPeekMonster waving outlined size={132} waveArcColor="#006BA0" />
           <h2 className="mt-3 font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             {filter === "done"
               ? "Belum ada tugas yang selesai di tab ini"
               : "Daftar tugas di tab ini masih lega"}
           </h2>
-          <p className="mt-1 max-w-sm text-xs font-medium text-[#0F2033]/80">
+          <p className="mt-1 max-w-sm text-xs font-medium text-[#3C5269]">
             {filter === "done"
               ? "Centang salah satu tugas kalau udah beres—nggak usah buru-buru."
               : "Kalau ada satu hal kecil yang mau diberesin, tambah aja pelan-pelan."}
@@ -439,14 +430,9 @@ export function TaskWorkspace({
             return (
               <div
                 key={task.id}
-                style={{
-                  backgroundColor: isDone ? "#C6E8D6" : prio.rowHex,
-                  borderColor: isDone ? "#5DA882" : prio.borderHex,
-                  borderBottomColor: isDone ? "#3D8561" : prio.lipHex,
-                }}
                 className={cn(
-                  "flex flex-col justify-between gap-3 rounded-[26px] border-2 border-b-[4px] p-4 transition-colors sm:flex-row sm:items-center",
-                  isDone && "opacity-90"
+                  "kindy-surface-card flex flex-col justify-between gap-3 p-4 transition-colors sm:flex-row sm:items-center",
+                  isDone && "!bg-[#F2FAF5] !border-[#BCE5CD]"
                 )}
               >
                 <div className="flex min-w-0 items-start gap-3">
@@ -456,47 +442,55 @@ export function TaskWorkspace({
                     aria-checked={isDone}
                     aria-label={`Tandai ${task.title} selesai`}
                     onClick={() => void handleToggleDone(task)}
-                    className={cn(
-                      "mt-0.5 flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-full border-2 transition-colors",
-                      isDone
-                        ? "border-[#3D8561] bg-[#206B47] text-[#FCFEFF]"
-                        : "border-[#7A94AC] bg-[#FCFEFF] hover:border-[#006BA0]"
-                    )}
+                    className="mt-0.5 flex shrink-0 cursor-pointer items-center justify-center"
                   >
-                    {isDone && <Check className="h-3.5 w-3.5 stroke-[2.5]" />}
+                    {isDone ? (
+                      <KindySealBadge
+                        variant="check"
+                        tone="mint"
+                        size="sm"
+                        className="scale-90"
+                      />
+                    ) : (
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#7A94AC] bg-[#FCFEFF] transition-colors hover:border-[#006BA0]">
+                        <Check className="h-3.5 w-3.5 text-transparent" />
+                      </span>
+                    )}
                   </button>
 
                   <div className="min-w-0 space-y-1">
                     <p
                       className={cn(
                         "text-sm font-extrabold text-[#0F2033]",
-                        isDone && "line-through opacity-65"
+                        isDone && "text-[#14532D] line-through opacity-75"
                       )}
                     >
                       {task.title}
                     </p>
                     {task.description && (
-                      <p className="text-xs font-medium text-[#0F2033]/80">
+                      <p className="text-xs font-medium text-[#3C5269]">
                         {task.description}
                       </p>
                     )}
 
                     <div className="flex flex-wrap items-center gap-2 pt-0.5 text-[11px]">
-                      <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#C4D4E4] bg-[#FCFEFF] px-2.5 py-0.5 font-bold text-[#0F2033]">
-                        <SquareCheck className="h-3 w-3 text-[#006BA0]" />
-                        <span>{prio.label}</span>
-                      </span>
+                      <StickerBadge
+                        tone={prio.badgeTone}
+                        icon={<SquareCheck className="h-3 w-3" />}
+                      >
+                        {prio.label}
+                      </StickerBadge>
 
                       {task.dueDate && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FCFEFF]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
-                          <Calendar className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE6F0] bg-[#F3F7FB] px-2.5 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                          <Calendar className="h-3 w-3 text-[#006BA0]" />
                           <span>{task.dueDate}</span>
                         </span>
                       )}
 
                       {task.dueTime && (
-                        <span className="inline-flex items-center gap-1 rounded-full border border-[#C4D4E4] bg-[#FCFEFF]/90 px-2 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
-                          <Clock className="h-3 w-3" />
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#DCE6F0] bg-[#F3F7FB] px-2.5 py-0.5 font-mono font-semibold text-[#0F2033] tabular-nums">
+                          <Clock className="h-3 w-3 text-[#006BA0]" />
                           <span>{task.dueTime.slice(0, 5)}</span>
                         </span>
                       )}
@@ -504,9 +498,9 @@ export function TaskWorkspace({
                       {task.dueDate &&
                         task.dueDate < todayLocal &&
                         !isDone && (
-                          <span className="rounded-full border-[1.5px] border-[#CFA019] bg-[#FCFEFF] px-2.5 py-0.5 font-bold text-[#0F2033]">
+                          <StickerBadge tone="gold">
                             Masih bisa dilanjut pelan-pelan
-                          </span>
+                          </StickerBadge>
                         )}
                     </div>
                   </div>
@@ -517,7 +511,7 @@ export function TaskWorkspace({
                   {!isDone && (
                     <Link
                       href={`/focus?taskId=${task.id}`}
-                      className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#0F2033] transition-colors hover:bg-[#C6E8F8]"
+                      className="inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold text-[#0F2033] transition-colors hover:bg-[#E4F5FE]"
                     >
                       <Timer className="h-3.5 w-3.5 text-[#006BA0]" />
                       <span>Fokus</span>
@@ -528,7 +522,7 @@ export function TaskWorkspace({
                     type="button"
                     onClick={() => openEditForm(task)}
                     aria-label={`Edit ${task.title}`}
-                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#0F2033] transition-colors hover:bg-[#FEE88C]"
+                    className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[#0F2033] transition-colors hover:bg-[#E4F5FE]"
                   >
                     <Edit3 className="h-3.5 w-3.5" />
                   </button>

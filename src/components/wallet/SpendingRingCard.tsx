@@ -319,7 +319,7 @@ export function SpendingRingCard({
               ? "rounded-[28px] border-2 border-[#1E3A54] border-b-[4px] border-b-[#07131F] bg-[#0F2033] p-5 text-[#F8FAFC]"
               : "rounded-[28px] border-2 border-[#0F2033] bg-[#0F2033] p-5 text-[#F8FAFC] shadow-[0_6px_0_#006BA0]"
             : isSoft
-              ? "rounded-[28px] border-2 border-[#7EBCE0] border-b-[4px] border-b-[#4BA3D6] bg-[linear-gradient(155deg,#FCFEFF_0%,#EBF6FD_100%)] p-5 text-[#0F2033]"
+              ? "duo-card rounded-[28px] p-5 text-[#0F2033]"
               : "rounded-[28px] border-2 border-[#0F2033] bg-[#F8FAFC] p-5 shadow-[0_5px_0_#0F2033]",
         className
       )}
@@ -372,7 +372,7 @@ export function SpendingRingCard({
           onKeyDown={handleKeyDown}
           className={cn(
             "relative aspect-square shrink-0 touch-none select-none rounded-full outline-none focus-visible:ring-2 focus-visible:ring-[#006BA0]",
-            compact ? "w-[138px]" : "w-[172px]",
+            compact ? "w-[138px]" : "w-[152px]",
             safeCategories.length > 1
               ? dragging
                 ? "cursor-grabbing"
@@ -385,12 +385,35 @@ export function SpendingRingCard({
             className="size-full"
             viewBox={`0 0 ${SIZE} ${SIZE}`}
           >
+            {/* Base track circle so empty or thin gaps sit on a soft blue rail */}
+            <circle
+              cx={C}
+              cy={C}
+              r={R}
+              fill="none"
+              stroke={darkCard ? "#1B3249" : "#E4EFF8"}
+              strokeWidth={STROKE}
+            />
             <g ref={ringRef}>
               {spans.map((span, idx) => {
                 const cat = safeCategories[idx];
                 const active = idx === safeSelected;
                 const width = span.to - span.from;
                 if (width <= 0) return null;
+                if (width >= 359.5) {
+                  return (
+                    <circle
+                      key={cat.id}
+                      cx={C}
+                      cy={C}
+                      r={R}
+                      fill="none"
+                      stroke={cat.color}
+                      strokeWidth={active ? STROKE + 4 : STROKE}
+                      className="transition-[stroke-width,opacity] duration-200"
+                    />
+                  );
+                }
                 const gap = safeCategories.length > 1 ? Math.min(GAP, width * 0.55) : 0;
                 return (
                   <path
@@ -398,7 +421,7 @@ export function SpendingRingCard({
                     d={arcPath(span.from + gap / 2, span.to - gap / 2)}
                     fill="none"
                     stroke={cat.color}
-                    strokeWidth={active ? STROKE + 5 : STROKE}
+                    strokeWidth={active ? STROKE + 4 : STROKE}
                     className={cn(
                       "transition-[stroke-width,opacity] duration-200",
                       !active && "opacity-45"
@@ -467,8 +490,8 @@ export function SpendingRingCard({
                         ? "border-[#FEE88C] bg-[#17293B] text-[#F8FAFC]"
                         : "border-[#6E97B8]/35 bg-[#17293B]/65 text-[#C6E8F8] hover:border-[#6E97B8] hover:bg-[#17293B]"
                       : active
-                        ? "border-[#0F2033] bg-[#FEE88C] text-[#0F2033]"
-                        : "border-[#0F2033]/25 bg-[#F3F7FB] text-[#3C5269] hover:border-[#0F2033] hover:text-[#0F2033]"
+                        ? "border-[#52B3EC] bg-[#E4F5FE] text-[#004E75]"
+                        : "border-[#DCE6F0] bg-[#FCFEFF] text-[#3C5269] hover:border-[#7EBCE0] hover:text-[#0F2033]"
                   )}
                 >
                   <span className="flex min-w-0 items-center gap-1.5">

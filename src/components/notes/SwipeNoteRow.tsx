@@ -113,7 +113,7 @@ export function SwipeNoteRow({
             resetRow();
           }}
           aria-label={isPinned ? `Lepas sematan ${title}` : `Sematkan ${title}`}
-          className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 bg-[#FEE88C] text-[10px] font-bold text-[#0F2033] transition-colors hover:brightness-95"
+          className="flex flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 bg-[#E4F5FE] text-[10px] font-bold text-[#004E75] transition-colors hover:brightness-95"
         >
           {isPinned ? (
             <PinOff aria-hidden="true" className="h-4 w-4" />

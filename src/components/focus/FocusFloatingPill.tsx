@@ -272,7 +272,7 @@ export function FocusFloatingPill() {
           aria-live="polite"
           className="fixed right-3 top-4 z-30 max-w-xs sm:right-6"
         >
-          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-[#CFA019] border-b-[4px] border-b-[#A87E00] bg-[#FEE88C] px-3.5 py-2.5 text-xs font-bold text-[#0F2033]">
+          <div className="flex items-start gap-2.5 rounded-2xl border-2 border-[#52B3EC] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] px-3.5 py-2.5 text-xs font-bold text-[#004E75]">
             <span className="leading-relaxed">“{celebrationMsg}”</span>
             <button
               type="button"

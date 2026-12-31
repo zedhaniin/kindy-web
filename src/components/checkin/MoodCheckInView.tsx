@@ -159,10 +159,7 @@ export function MoodCheckInView({
           <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FCFEFF] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
             CHECK-IN HARIAN · +15 XP
           </span>
-          <p className="mt-2 font-[family-name:var(--font-hand)] text-lg font-bold leading-none text-[#006BA0] sm:text-xl">
-            cek perasaanmu bentar
-          </p>
-          <h1 className="mt-0.5 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
+          <h1 className="mt-2 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
             Lagi Ngerasa Gimana?
           </h1>
         </div>

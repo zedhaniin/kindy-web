@@ -106,7 +106,7 @@ export function SpotlightTour({
             width: rect.width,
             height: rect.height,
           }}
-          className="pointer-events-none fixed rounded-3xl border-2 border-[#FEE88C] shadow-[0_0_0_9999px_rgba(15,32,51,0.38)] transition-all duration-200"
+          className="pointer-events-none fixed rounded-3xl border-2 border-[#52B3EC] shadow-[0_0_0_9999px_rgba(15,32,51,0.38)] transition-all duration-200"
         />
       )}
 
@@ -114,7 +114,7 @@ export function SpotlightTour({
       <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md sm:bottom-10">
         <div className="duo-card rounded-[28px] bg-[#FCFEFF] p-5">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full border-2 border-[#CFA019] bg-[#FEE88C] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
+            <span className="rounded-full border-2 border-[#52B3EC] bg-[#E4F5FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#004E75]">
               LANGKAH {stepIdx + 1} / {TOUR_STEPS.length}
             </span>
             <button

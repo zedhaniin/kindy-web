@@ -47,7 +47,7 @@ export default async function AppLayout({
   ).length;
 
   return (
-    <div className="kindy-app min-h-screen bg-[#F6F9FC] text-[#0F2033]">
+    <div className="kindy-app min-h-screen bg-[#EAF1F7] text-[#0F2033]">
       <AppShell
         userId={user.id}
         userSummary={{

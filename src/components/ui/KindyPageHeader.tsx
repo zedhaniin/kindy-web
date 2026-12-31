@@ -2,14 +2,15 @@ import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export interface KindyPageHeaderProps {
-  eyebrow: string;
+  /** Retained optional for caller compatibility; hidden in clean v4.3 headers */
+  eyebrow?: string;
   title: string;
   subtitle?: string;
   actions?: ReactNode;
   className?: string;
 }
 
-/** Unified v4.0 workspace header matching Landing Page typography rhythm (Caveat eyebrow + Titan One display + pill actions). */
+/** Unified v4.3 workspace header (Fredoka display title + subtitle + single-row pill actions). */
 export function KindyPageHeader({
   eyebrow,
   title,
@@ -17,29 +18,27 @@ export function KindyPageHeader({
   actions,
   className,
 }: KindyPageHeaderProps) {
+  void eyebrow;
   return (
     <header
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-3 md:flex-row md:items-center md:justify-between",
         className
       )}
     >
       <div className="min-w-0">
-        <p className="font-[family-name:var(--font-hand)] text-xl font-bold leading-none text-[#006BA0] sm:text-2xl">
-          {eyebrow}
-        </p>
-        <h1 className="mt-1 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
+        <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
           {title}
         </h1>
         {subtitle && (
-          <p className="mt-1.5 text-xs font-medium text-[#3C5269] sm:text-sm">
+          <p className="mt-1 text-xs font-medium text-[#3C5269] sm:text-sm">
             {subtitle}
           </p>
         )}
       </div>
 
       {actions && (
-        <div className="flex flex-wrap items-center gap-2.5 sm:justify-end">
+        <div className="flex shrink-0 flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
           {actions}
         </div>
       )}

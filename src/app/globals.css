@@ -39,14 +39,29 @@
   --text-primary: #0F2033;
   --text-secondary: #3C5269;
 
-  /* Brand Identity */
+  /* Brand Identity (20%) & Semantic Dopamine Accents (10% — v4.3) */
   --brand-primary: #006BA0;
   --brand-on-primary: #F8FAFC;
   --brand-pastel: #C6E8F8;
   --brand-sky-fill: #8CCBF0;
   --brand-hero-sky: #AEE2FA;
-  --accent-butter: #FEE88C;
-  --accent-butter-text: #805B00;
+  --accent-butter: #FFD84D;
+  --accent-butter-text: #4A3200;
+  --accent-gold: #FFD84D;
+  --accent-gold-lip: #C99100;
+  --accent-gold-soft: #FFF6CF;
+  --accent-gold-ink: #4A3200;
+  --accent-mint: #35A062;
+  --accent-mint-lip: #1D7F49;
+  --accent-mint-soft: #D9F4E3;
+  --accent-mint-ink: #114627;
+  --accent-coral: #F06A6A;
+  --accent-coral-lip: #B94444;
+  --accent-coral-soft: #FCEAEA;
+  --accent-coral-ink: #7F1D1D;
+  --paper-cream: #FAF6EE;
+  --kraft-tape: #C99D6F;
+  --hairline-divider: #E6EEF5;
 
   /* Playful Tactile Color-Block × Soft Neo-Brutalism Shadows & Dot Grid */
   --neo-shadow: #0F2033;
@@ -249,24 +264,22 @@ textarea {
     box-shadow: 0 3px 0 #006BA0;
   }
 
-  /* Kindy v4.1 Tactile Flat / Same-Hue Lip (terisolasi dalam .kindy-app) */
-  .kindy-app .duo-card {
+  /* Kindy v4.3 Playful Tactile Flat Design (70 / 20 / 10 — .kindy-app) */
+  .kindy-app {
+    --bg-base: #EAF1F7;
+    background-color: #EAF1F7;
+    background-image: none;
+  }
+
+  .kindy-app .kindy-surface-card {
     background-color: #FCFEFF;
-    border: 2px solid #DCE6F0;
-    border-bottom-width: 4px;
-    border-bottom-color: #C4D4E4;
-    border-radius: 1.75rem;
+    border-radius: 1.5rem;
+    border: 1.5px solid rgba(213, 226, 238, 0.7);
+    border-bottom-width: 1.5px;
+    box-shadow: 0 2px 0 rgba(15, 32, 51, 0.04);
   }
 
-  .kindy-app .duo-card-active {
-    background-color: #E4F5FE;
-    border: 2px solid #006BA0;
-    border-bottom-width: 4px;
-    border-bottom-color: #004E75;
-    border-radius: 1.75rem;
-  }
-
-  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral) {
+  .kindy-app .kindy-tile-press {
     border-width: 2px;
     border-style: solid;
     border-bottom-width: 4px;
@@ -278,22 +291,81 @@ textarea {
       filter 140ms ease;
   }
 
-  .kindy-app :is(.duo-btn-primary, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral):not(:disabled):hover {
+  .kindy-app .kindy-tile-press:not(:disabled):hover {
+    filter: brightness(0.98);
+  }
+
+  .kindy-app .kindy-tile-press:not(:disabled):active {
+    transform: translateY(2px);
+    border-bottom-width: 2px;
+  }
+
+  .kindy-app .kindy-grouped-list {
+    background-color: #FCFEFF;
+    border-radius: 1.5rem;
+    border: 1.5px solid rgba(213, 226, 238, 0.7);
+    box-shadow: 0 2px 0 rgba(15, 32, 51, 0.04);
+  }
+
+  .kindy-app .kindy-grouped-list > * + * {
+    border-top: 1.5px solid #E6EEF5;
+  }
+
+  .kindy-candy-shine {
+    background: linear-gradient(
+      180deg,
+      rgba(252, 254, 255, 0.48) 0%,
+      rgba(252, 254, 255, 0.14) 55%,
+      transparent 100%
+    );
+  }
+
+  /* Passive .duo-card shifts to borderless tonal surface v4.3 while keeping .duo-card-active tactile 4px lip */
+  .kindy-app .duo-card {
+    background-color: #FCFEFF;
+    border: 1.5px solid rgba(213, 226, 238, 0.7);
+    border-bottom-width: 1.5px;
+    border-radius: 1.5rem;
+    box-shadow: 0 2px 0 rgba(15, 32, 51, 0.04);
+  }
+
+  .kindy-app .duo-card-active {
+    background-color: #E9F6FE;
+    border: 2px solid #52B3EC;
+    border-bottom-width: 4px;
+    border-bottom-color: #006BA0;
+    border-radius: 1.75rem;
+  }
+
+  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-gold, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral) {
+    border-width: 2px;
+    border-style: solid;
+    border-bottom-width: 4px;
+    transform: translateY(0);
+    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1),
+      border-bottom-width 120ms cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 140ms ease,
+      border-color 140ms ease,
+      filter 140ms ease;
+  }
+
+  .kindy-app :is(.duo-btn-primary, .duo-btn-gold, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral):not(:disabled):hover {
     filter: brightness(0.97);
   }
 
   .kindy-app .duo-btn-secondary:not(:disabled):hover {
-    background-color: #F2F7FB;
+    background-color: #F3F8FC;
+    border-color: #B8CCE0;
   }
 
-  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral):not(:disabled):active {
+  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-gold, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral):not(:disabled):active {
     transform: translateY(2px);
     border-bottom-width: 2px;
   }
 
   .kindy-app .duo-btn-primary {
     background-color: #006BA0;
-    color: #F8FAFC;
+    color: #FCFEFF;
     border-color: #005885;
     border-bottom-color: #004266;
   }
@@ -301,36 +373,36 @@ textarea {
   .kindy-app .duo-btn-secondary {
     background-color: #FCFEFF;
     color: #0F2033;
-    border-color: #7A94AC;
-    border-bottom-color: #5F7A94;
+    border-color: #DCE6F0;
+    border-bottom-color: #B8CCE0;
+  }
+
+  .kindy-app :is(.duo-btn-gold, .duo-btn-butter) {
+    background-color: #FFD84D;
+    color: #4A3200;
+    border-color: #E2AE14;
+    border-bottom-color: #C99100;
   }
 
   .kindy-app .duo-btn-mint {
-    background-color: #C6E8D6;
-    color: #0F2033;
-    border-color: #5DA882;
-    border-bottom-color: #3D8561;
-  }
-
-  .kindy-app .duo-btn-butter {
-    background-color: #FEE88C;
-    color: #0F2033;
-    border-color: #CFA019;
-    border-bottom-color: #A87E00;
+    background-color: #D9F4E3;
+    color: #114627;
+    border-color: #35A062;
+    border-bottom-color: #1D7F49;
   }
 
   .kindy-app .duo-btn-peach {
-    background-color: #FED6B8;
-    color: #0F2033;
-    border-color: #D4844A;
-    border-bottom-color: #A85B26;
+    background-color: #FFE8DB;
+    color: #6E2C0B;
+    border-color: #E8925A;
+    border-bottom-color: #D48052;
   }
 
   .kindy-app .duo-btn-coral {
-    background-color: #F6C6C6;
+    background-color: #FCEAEA;
     color: #7F1D1D;
-    border-color: #D47A7A;
-    border-bottom-color: #AC5252;
+    border-color: #F06A6A;
+    border-bottom-color: #B94444;
   }
 
   .kindy-app .duo-input {
@@ -579,7 +651,8 @@ textarea {
   .kindy-pill-btn>svg,
   .kindy-input,
   .kindy-app .duo-input,
-  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral),
+  .kindy-app .kindy-tile-press,
+  .kindy-app :is(.duo-btn-primary, .duo-btn-secondary, .duo-btn-gold, .duo-btn-mint, .duo-btn-butter, .duo-btn-peach, .duo-btn-coral),
   * {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;

@@ -13,6 +13,7 @@ import {
   Wallet as WalletIcon,
   Wifi,
 } from "lucide-react";
+import { IconTile } from "@/components/ui/IconTile";
 import { KindyDatePicker, KindySelect } from "@/components/ui/KindyFormControls";
 import { KindyModal } from "@/components/ui/KindyModal";
 import { KindyPageHeader } from "@/components/ui/KindyPageHeader";
@@ -31,48 +32,48 @@ import { cn } from "@/lib/utils";
 const POCKET_COLORS = [
   {
     token: "brand-pastel",
-    label: "Biru",
-    css: "var(--brand-pastel)",
-    cardBg: "linear-gradient(140deg, #C6E8F8 0%, #8CCBF0 100%)",
-    borderHex: "#4BA3D6",
+    label: "Langit",
+    css: "#8CCBF0",
+    cardBg: "linear-gradient(140deg, #E9F6FE 0%, #B8E2FA 100%)",
+    borderHex: "#52B3EC",
     lipHex: "#006BA0",
-    chipBg: "#FEE88C",
+    chipBg: "#FCFEFF",
   },
   {
     token: "mood-calm-bg",
-    label: "Sage",
-    css: "var(--mood-calm-bg)",
-    cardBg: "linear-gradient(140deg, #DDF3E7 0%, #9FD9BC 100%)",
-    borderHex: "#5DA882",
-    lipHex: "#367555",
-    chipBg: "#FEE88C",
+    label: "Putih",
+    css: "#FCFEFF",
+    cardBg: "linear-gradient(140deg, #FCFEFF 0%, #EBF4FC 100%)",
+    borderHex: "#DCE6F0",
+    lipHex: "#B8CCE0",
+    chipBg: "#E4F5FE",
   },
   {
     token: "mood-happy-bg",
-    label: "Mentega",
-    css: "var(--mood-happy-bg)",
-    cardBg: "linear-gradient(140deg, #FFF3B8 0%, #FEE066 100%)",
-    borderHex: "#CFA019",
-    lipHex: "#A87E00",
+    label: "Cerah",
+    css: "#C6E8F8",
+    cardBg: "linear-gradient(140deg, #D6EFFC 0%, #8CCBF0 100%)",
+    borderHex: "#4BA3D6",
+    lipHex: "#006BA0",
     chipBg: "#FCFEFF",
   },
   {
     token: "mood-energized-bg",
-    label: "Persik",
-    css: "var(--mood-energized-bg)",
-    cardBg: "linear-gradient(140deg, #FFE4CE 0%, #F9BD91 100%)",
-    borderHex: "#D4844A",
-    lipHex: "#A85B26",
-    chipBg: "#FEE88C",
+    label: "Laut",
+    css: "#52B3EC",
+    cardBg: "linear-gradient(140deg, #7CC7EE 0%, #4BA3D6 100%)",
+    borderHex: "#2B87C2",
+    lipHex: "#005580",
+    chipBg: "#FCFEFF",
   },
   {
     token: "mood-sad-bg",
     label: "Kabut",
-    css: "var(--mood-sad-bg)",
-    cardBg: "linear-gradient(140deg, #E4EEF8 0%, #B7CDE4 100%)",
-    borderHex: "#6E97B8",
-    lipHex: "#486B8B",
-    chipBg: "#FEE88C",
+    css: "#D6E2EE",
+    cardBg: "linear-gradient(140deg, #F3F8FC 0%, #D6E2EE 100%)",
+    borderHex: "#9EBBD4",
+    lipHex: "#6E97B8",
+    chipBg: "#FCFEFF",
   },
 ] as const;
 
@@ -256,10 +257,10 @@ export function WalletWorkspace({
 
   const RING_PALETTE = [
     "#006BA0",
-    "#18864D",
-    "#D97706",
-    "#C96A32",
-    "#3889BE",
+    "#2B87C2",
+    "#52B3EC",
+    "#7EBCE0",
+    "#9ED4F4",
     "#5B738C",
   ];
 
@@ -332,46 +333,40 @@ export function WalletWorkspace({
         }
       />
 
-      {/* Monthly Summary Cards (Clean Non-Folder Tactile Cards) */}
+      {/* Monthly Summary Cards (70/20/10 Borderless White Surface + Semantic IconTiles) */}
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-[26px] border-2 border-[#4BA3D6] border-b-[4px] border-b-[#006BA0] bg-[#E4F5FE] p-4 sm:p-5">
+        <div className="kindy-surface-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#004E75]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C5269]">
               Total Saldo
             </p>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#4BA3D6] bg-[#FCFEFF] text-[#006BA0]">
-              <WalletIcon className="h-4 w-4" />
-            </span>
+            <IconTile icon={WalletIcon} tone="sky" size="sm" />
           </div>
           <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
             {mask(state.totalBalanceIdr)}
           </p>
         </div>
 
-        <div className="rounded-[26px] border-2 border-[#5DA882] border-b-[4px] border-b-[#367555] bg-[#DCF3E7] p-4 sm:p-5">
+        <div className="kindy-surface-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#206B47]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C5269]">
               Masuk ({state.monthPrefix})
             </p>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#5DA882] bg-[#FCFEFF] text-[#206B47]">
-              <ArrowDownLeft className="h-4 w-4" />
-            </span>
+            <IconTile icon={ArrowDownLeft} tone="mint" size="sm" />
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#206B47]">
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#14532D]">
             +{mask(state.monthIncomeIdr)}
           </p>
         </div>
 
-        <div className="rounded-[26px] border-2 border-[#D4844A] border-b-[4px] border-b-[#A85B26] bg-[#FFE7D4] p-4 sm:p-5">
+        <div className="kindy-surface-card p-4 sm:p-5">
           <div className="flex items-center justify-between gap-2">
-            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#94471E]">
+            <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C5269]">
               Keluar ({state.monthPrefix})
             </p>
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#D4844A] bg-[#FCFEFF] text-[#94471E]">
-              <ArrowUpRight className="h-4 w-4" />
-            </span>
+            <IconTile icon={ArrowUpRight} tone="coral" size="sm" />
           </div>
-          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#0F2033]">
+          <p className="mt-2 font-mono text-2xl font-extrabold tabular-nums text-[#7F1D1D]">
             -{mask(state.monthExpenseIdr)}
           </p>
         </div>
@@ -745,7 +740,7 @@ export function WalletWorkspace({
 
       {/* Spending Ring Activity (Bright Light Theme) + Transactions Ledger */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-        <div className="lg:col-span-5">
+        <div className="lg:col-span-6">
           <SpendingRingCard
             variant="soft"
             title={
@@ -765,7 +760,7 @@ export function WalletWorkspace({
         </div>
 
         {/* Transactions Ledger */}
-        <section className="duo-card space-y-4 rounded-[28px] p-5 lg:col-span-7">
+        <section className="kindy-surface-card space-y-4 p-5 lg:col-span-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
             Riwayat Transaksi
@@ -785,7 +780,7 @@ export function WalletWorkspace({
                 onClick={() => setTxFilter(f.id)}
                 className={cn(
                   "cursor-pointer rounded-full px-3 py-1 font-bold",
-                  txFilter === f.id ? "duo-btn-butter" : "duo-btn-secondary"
+                  txFilter === f.id ? "duo-btn-gold" : "duo-btn-secondary"
                 )}
               >
                 {f.label}
@@ -799,7 +794,7 @@ export function WalletWorkspace({
             Belum ada catatan transaksi di filter ini.
           </p>
         ) : (
-            <ul className="divide-y-2 divide-[#DCE6F0]">
+            <ul className="kindy-grouped-list overflow-hidden border border-[#E6EEF5]">
               {visibleTx.map((tx) => {
                 const sourceName = pocketNameById.get(tx.pocketId) ?? "Kantong";
                 const destName = tx.toPocketId
@@ -808,17 +803,17 @@ export function WalletWorkspace({
 
                 const semanticColor =
                   tx.type === "income"
-                    ? "var(--semantic-income)"
+                    ? "#14532D"
                     : tx.type === "expense"
-                      ? "var(--semantic-expense)"
-                      : "var(--semantic-transfer)";
+                      ? "#7F1D1D"
+                      : "#004E75";
 
-                const iconBg =
+                const tileTone =
                   tx.type === "income"
-                    ? "#C6E8D6"
+                    ? "mint"
                     : tx.type === "expense"
-                      ? "#FED6B8"
-                      : "#C6E8F8";
+                      ? "coral"
+                      : "sky";
 
                 const sign =
                   tx.type === "income" ? "+" : tx.type === "expense" ? "-" : "";
@@ -833,15 +828,10 @@ export function WalletWorkspace({
                 return (
                   <li
                     key={tx.id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 bg-[#FCFEFF] px-3.5 py-3 text-xs transition-colors hover:bg-[#F7FAFD]"
                   >
                     <div className="flex min-w-0 items-center gap-3">
-                      <span
-                        style={{ color: semanticColor, backgroundColor: iconBg }}
-                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-[1.5px] border-[#0F2033]/20"
-                      >
-                        <Icon className="h-4 w-4" />
-                      </span>
+                      <IconTile icon={Icon} tone={tileTone} size="sm" />
                       <div className="min-w-0">
                         <p className="truncate font-bold text-[#0F2033]">
                           {tx.type === "transfer" && destName
@@ -869,7 +859,7 @@ export function WalletWorkspace({
                         type="button"
                         onClick={() => void handleDeleteTx(tx.id)}
                         aria-label="Hapus transaksi"
-                        className="cursor-pointer rounded-full p-1 text-[#3C5269] hover:bg-[#F6C6C6] hover:text-[#942929]"
+                        className="cursor-pointer rounded-full p-1 text-[#3C5269] hover:bg-[#FCEAEA] hover:text-[#7F1D1D]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>

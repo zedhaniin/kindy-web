@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Hand, Moon, Plus, RotateCcw, Shuffle, Sun, Sunset, Volume2, VolumeX } from 'lucide-react';
+import { Hand, Moon, Plus, RotateCcw, Shuffle, Sun, Sunset } from 'lucide-react';
 import {
   ACCESSORY_STORAGE_KEY,
   AccessoryItem,
@@ -20,7 +20,6 @@ import {
   TAP_ACTIONS,
   TapActionId,
 } from '../lib/monsterRigEngine';
-import { playEquipCue, playMonsterCue } from '../lib/monsterSound';
 import { AccessoryIcon } from './AccessoryIcon';
 import {
   KindyRoomBackdrop,
@@ -30,7 +29,6 @@ import {
 } from './KindyRoomBackdrop';
 import { LittleMonsterRig } from './LittleMonsterRig';
 
-const SOUND_STORAGE_KEY = 'little_monster_sound_enabled_v1';
 const ROOM_TIME_STORAGE_KEY = 'kindy_room_time_theme_v1';
 const STREAK_STORAGE_KEY = 'kindy_wall_streak_v1';
 
@@ -161,14 +159,6 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
   const [equippedAccessories, setEquippedAccessories] = useState<EquippedAccessories>(() =>
     readStoredAccessories()
   );
-  const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
-    try {
-      const saved = window.localStorage.getItem(SOUND_STORAGE_KEY);
-      return saved === null ? true : saved === 'true';
-    } catch {
-      return true;
-    }
-  });
 
   const lastTapRef = useRef<TapActionId | null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -177,14 +167,6 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
 
   const todayKey = getTodayDateKey();
   const checkedInToday = streak.lastDate === todayKey;
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(SOUND_STORAGE_KEY, String(soundEnabled));
-    } catch {
-      // Ignore storage failures
-    }
-  }, [soundEnabled]);
 
   useEffect(() => {
     try {
@@ -228,7 +210,6 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
       }
 
       const meta = MONSTER_ACTIONS[actionId];
-      playMonsterCue(actionId, soundEnabled);
 
       if (meta.category === 'tap') {
         lastTapRef.current = actionId as TapActionId;
@@ -244,7 +225,7 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
 
       spawnRipple(coords?.xPct ?? 50, coords?.yPct ?? 52, meta.auraColor);
     },
-    [soundEnabled, spawnRipple, todayKey]
+    [spawnRipple, todayKey]
   );
 
   const handleIncrementStreak = useCallback(() => {
@@ -259,17 +240,12 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
     setStreak({ count: 0, lastDate: null });
   }, []);
 
-  const handleToggleAccessory = useCallback(
-    (item: AccessoryItem) => {
-      const isCurrentlyEquipped = equippedAccessories[item.slot] === item.id;
-      playEquipCue(!isCurrentlyEquipped, soundEnabled);
-      setEquippedAccessories((prev) => ({
-        ...prev,
-        [item.slot]: prev[item.slot] === item.id ? null : item.id,
-      }));
-    },
-    [equippedAccessories, soundEnabled]
-  );
+  const handleToggleAccessory = useCallback((item: AccessoryItem) => {
+    setEquippedAccessories((prev) => ({
+      ...prev,
+      [item.slot]: prev[item.slot] === item.id ? null : item.id,
+    }));
+  }, []);
 
   const handleRandomOutfit = useCallback(() => {
     setEquippedAccessories((prev) => pickRandomOutfit(prev));
@@ -277,9 +253,8 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
   }, [triggerAction]);
 
   const handleClearAccessories = useCallback(() => {
-    playEquipCue(false, soundEnabled);
     setEquippedAccessories(EMPTY_EQUIPPED);
-  }, [soundEnabled]);
+  }, []);
 
   const handleRandomTap = useCallback(
     (coords?: { xPct: number; yPct: number }) => {
@@ -425,24 +400,6 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
                   );
                 })}
               </div>
-
-              <button
-                type="button"
-                onClick={() => setSoundEnabled((prev) => !prev)}
-                aria-pressed={soundEnabled}
-                aria-label={soundEnabled ? 'Matikan efek suara' : 'Aktifkan efek suara'}
-                className={`min-h-[44px] min-w-[44px] rounded-full border backdrop-blur-md inline-flex items-center justify-center cursor-pointer transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
-                  isNight
-                    ? 'bg-[#122236]/80 hover:bg-[#1C3350] border-[#3A5678]/70 text-[#F8FAFC]'
-                    : 'bg-[#F8FAFC]/85 hover:bg-[#EBF2F8] border-[#D6E2EE] text-[#0F2033]'
-                }`}
-              >
-                {soundEnabled ? (
-                  <Volume2 className="w-4 h-4" />
-                ) : (
-                  <VolumeX className={`w-4 h-4 ${isNight ? 'text-[#8FAAC4]' : 'text-[#526478]'}`} />
-                )}
-              </button>
             </div>
           </div>
 
@@ -602,7 +559,7 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
                 dockTab === 'wardrobe' ? 'text-[#C6E8F8]' : 'text-[#526478]'
               }`}
             >
-              {equippedCount}/3
+              {equippedCount}/5
             </span>
           </button>
         </div>
@@ -795,7 +752,7 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
                   Lemari Aksesoris Kindy
                 </h2>
                 <p className="text-xs text-[#526478] mt-0.5">
-                  Mix &amp; Match per area (Kepala, Wajah, Leher) — ketuk ulang untuk melepas.
+                  Mix &amp; Match 25 item per area (Baju, Pegang Tangan, Kepala, Wajah, Leher) — ketuk ulang untuk melepas.
                 </p>
               </div>
 
@@ -820,8 +777,8 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
               </div>
             </div>
 
-            {/* Grouped Mix & Match Slots: Kepala (5), Wajah (2), Leher (3) */}
-            <div className="space-y-4">
+            {/* Grouped Mix & Match Slots: Kepala (7), Wajah (4), Leher & Bahu (4), Pegang Tangan (5) */}
+            <div className="space-y-4 max-h-[520px] overflow-y-auto pr-1">
               {SLOT_SECTIONS.map((section) => {
                 const items = KINDY_ACCESSORIES.filter((acc) => acc.slot === section.slot);
                 const activeId = equippedAccessories[section.slot];
@@ -885,7 +842,7 @@ export function MonsterPlayground({ externalTapTrigger }: MonsterPlaygroundProps
             </div>
 
             {/* Unboxed Active Outfit Summary */}
-            <div className="grid grid-cols-3 gap-3 pt-3 border-t border-[#E6EEF5] text-left">
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-3 border-t border-[#E6EEF5] text-left">
               {SLOT_SECTIONS.map((section) => {
                 const activeId = equippedAccessories[section.slot];
                 const label =

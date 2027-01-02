@@ -1,6 +1,6 @@
 # Kindy (`kindy-web`) — Repository Context (Single Source of Truth)
 
-> Ringkasan faktual kondisi codebase terkini per 31 Desember 2026 (`v4.3 Playful Tactile Flat — Formula 70 / 20 / 10`). Jangan menuliskan nilai secret `.env.local` di dokumen ini.
+> Ringkasan faktual kondisi codebase terkini per **2 Januari 2027** (`v4.3 Playful Tactile Flat — Final`). Jangan menuliskan nilai secret `.env.local` di dokumen ini.
 
 ---
 
@@ -19,7 +19,7 @@
   - App Shell (`(app)/layout.tsx`): `/home` (+ `loading.tsx`), `/pet` (+ `loading.tsx`), `/dashboard` (redirect `/home`), `/check-in`, `/task`, `/calendar`, `/focus`, `/notes`, `/wellness`, `/wallet`, `/settings`
 - **API Routes (`src/app/api/`):**
   - Auth & Akun: `auth/{login,register,logout,verify-otp,resend-otp,forgot-password,google,google/callback,onboarding,tour}`, `account/{export,delete}`, `settings`
-  - Fitur: `mood`, `pet`, `tasks`, `tasks/[id]`, `calendar`, `calendar/[id]`, `focus/{categories,sessions}`, `note-folders`, `note-folders/[id]`, `notes`, `notes/[id]`, `wellness`, `wallet/pockets`, `wallet/pockets/[id]`, `wallet/transactions`, `wallet/transactions/[id]`, `notifications`
+  - Fitur: `mood`, `pet`, `tasks`, `tasks/[id]`, `calendar`, `calendar/[id]`, `focus/{categories,sessions}`, `note-folders`, `note-folders/[id]`, `notes`, `notes/[id]`, `wellness`, `wallet/{pockets,pockets/[id],transactions,transactions/[id]}`, `notifications`
   - Integrasi: `gcal`, `gcal/{connect,callback}`, `push/subscribe`, `cron/reminders`, `cloudinary/sign`, `faq-feedback`
 - **Database (`src/db/`):** `index.ts` (pool TiDB + `withDbRetry`), `schema.ts` (21 tabel), `seed-v2.ts` (`npm run db:seed`)
 - **Utilities (`src/lib/`):**
@@ -31,10 +31,10 @@
   - Landing Page (`/`): `landing/{LandingClientExperience,LandingNavbar,LandingHero,LandingFeatureBento,LandingInfoSections}.tsx`
   - Maskot, Rig Animasi & Pet Room: `mascot/{MoodPeekMonster,KindyMonster2DAssets,LittleMonsterRig,InteractivePetMonster,KindyRoomBackdrop,KindySpeechBubble,Mascot}.tsx`, `pet/{PetWardrobeWorkspace,PetAccessories}.tsx`
   - Auth & Onboarding: `auth/{AuthSplitShell,AuthFlowShell,AuthVisualStage,LoginForm,RegisterForm,LogoutButton}.tsx`, `onboarding/OnboardingCarousel.tsx`, `reactbits/CodeSlots.tsx`
-  - Workspace Fitur: `checkin/{CheckInRouteClient,MoodCheckInView}.tsx`, `home/{HomeDashboard,PetStreakStage,BreathingModal,SpotlightTour}.tsx`, `calendar/CalendarWorkspace.tsx`, `task/TaskWorkspace.tsx`, `focus/{FocusTimerProvider,FocusPipProvider,FocusFloatingPill,FocusWorkspace}.tsx`, `notes/{NotesWorkspace,SwipeNoteRow}.tsx`, `wellness/{WellnessWorkspace,WaterBottleGraphic,ActivityRingsCard}.tsx`, `wallet/{WalletWorkspace,SpendingRingCard}.tsx`, `settings/SettingsView.tsx`
+  - Workspace Fitur: `checkin/{CheckInRouteClient,MoodCheckInView}.tsx`, `home/{HomeDashboard,PetStreakStage,BreathingModal,SpotlightTour}.tsx`, `calendar/CalendarWorkspace.tsx`, `task/TaskWorkspace.tsx`, `focus/{FocusTimerProvider,FocusPipProvider,FocusFloatingPill,FocusWorkspace}.tsx`, `notes/NotesWorkspace.tsx` (+ `notes/SwipeNoteRow.tsx` *legacy* — tidak lagi di-import di `/notes`, kini dipakai di `LandingFeatureBento.tsx`), `wellness/{WellnessWorkspace,WaterBottleGraphic,ActivityRingsCard}.tsx`, `wallet/{WalletWorkspace,SpendingRingCard}.tsx`, `settings/SettingsView.tsx`
 - **Pemakaian Aset Maskot:**
   - **2D Lineless Monster (`KindyMonster2DAssets` & `MoodPeekMonster`):** Logo & Wordmark (`KindyBrandMark`), `src/app/icon.png` (favicon), `KindyPreloader`, Splash Curtain di `/` & `/onboarding`, Auth pages, `/check-in`, `BreathingModal`, kotak mood kalender, empty-state & toast fitur, serta medali tengah dock mobile.
-  - **Animated Monster Rig (`LittleMonsterRig` + `InteractivePetMonster` + `KindyRoomBackdrop`):** Kamar Kindy di `/home` (`PetStreakStage.tsx`) dan `/pet` (`PetWardrobeWorkspace.tsx`), lengkap dengan animasi sentuh, makan Biskuit Bintang, ganti aksesori drag-and-drop, serta suasana kamar otomatis (Pagi, Sore, Malam). *(Komponen `.webp` lama `Mascot.tsx` tidak lagi dipakai di alur Pet utama.)*
+  - **Animated Monster Rig (`LittleMonsterRig` + `InteractivePetMonster` + `KindyRoomBackdrop`):** Panggung `/home` (`PetStreakStage.tsx`) dan kamar `/pet` (`PetWardrobeWorkspace.tsx`), lengkap dengan animasi sentuh, makan Biskuit Bintang, ganti aksesori drag-and-drop, serta suasana kamar otomatis (Pagi, Sore, Malam). *(Komponen `.webp` lama `Mascot.tsx` tidak lagi dipakai di alur Pet utama.)*
 - **Aset & Worker (`public/`):** `mascot/monster/*.webp` (legacy archive), `workers/focus-timer.worker.js`, `sw.js`, `images/kindy-logo.svg`
 
 ---
@@ -52,16 +52,16 @@
 ---
 
 ## 4. Komponen Global, Provider & Interaksi Kunci
-- **`ThemeProvider` (`src/app/layout.tsx`):** Memuat 5 Google Fonts (`Plus_Jakarta_Sans`, `JetBrains_Mono`, `Titan_One`, `Fredoka`, `Caveat`), mengunci aplikasi pada tema **Light-Only (`#F6F9FC` / `#FCFEFF`)**, plus `<Analytics />`.
+- **`ThemeProvider` (`src/app/layout.tsx`):** Memuat 5 Google Fonts (`Plus_Jakarta_Sans`, `JetBrains_Mono`, `Titan_One`, `Fredoka`, `Caveat`), mengunci aplikasi ke mode terang, plus `<Analytics />`.
 - **`AppShell` (`src/app/(app)/layout.tsx`):**
-  - Membungkus rute app dengan class `.kindy-app` dan kanvas `#EAF1F7`.
-  - **Sidebar Desktop Lipat:** `Home`, `Kamar Kindy` (ikon kasur `BedDouble`), `Calendar`, `Task`, `Focus`, `Notes`, `Wellness`, `Wallet`, `Account Settings`. Saat dilipat, bagian atas menampilkan logo ikon Kindy yang bisa diklik untuk membuka sidebar kembali.
-  - **Mobile UI:** Topbar sticky putih di atas halaman (`@username` + Bell + Settings) dan 5-slot floating dock di bawah dengan ikon **Kindy** bulat di tengah menuju `/pet`.
+  - Membungkus rute app dengan class `.kindy-app` (`#D8E7F3`).
+  - **Sidebar Desktop Lipat:** `Home`, `Kamar Kindy` (`BedDouble`), `Calendar`, `Task`, `Focus`, `Notes`, `Wellness`, `Wallet`, `Account Settings`. Status aktif memakai pill tebal (`#E1F3FE`, border `#52B3EC`, lip 4px `#196EA3`, teks `#00527D`) + `IconTile` aktif; hover biru lembut; jarak `Wallet` ke `Account Settings` lega tanpa scrollbar pada viewport normal; saat dilipat, bagian atas menampilkan logo ikon Kindy yang bisa diklik untuk melebarkan sidebar kembali.
+  - **Mobile UI:** Topbar sticky putih di atas `#D8E7F3/90` (`@username` + Bell + Settings) dan 5-slot floating dock `rounded-[28px]` berikon tebal warna-warni dengan medali **Kindy** bulat menonjol (`-mt-7`) di tengah menuju `/pet`.
   - Membungkus Global Notifications + `FocusTimerProvider` → `FocusPipProvider` + `FocusFloatingPill`.
 - **Engine Pet Streak & Kamar Kindy (`src/lib/pet-streak.ts` & `/api/pet`):**
-  - 5 Misi Harian acak per hari, kurva level 1–50 (`50 * (bracket)` XP), *Streak Freeze* beku aman 1–3 hari dengan tombol **Pulihkan Streak** & bar hati (kuota bulanan 3/4/5), sistem Bekal (Biskuit Bintang `+15 XP`), dan Wardrobe aksesori drag-and-drop (*Kepala*, *Wajah*, *Leher*) yang terbuka tiap kelipatan 5 level.
+  - 5 Misi Harian acak per hari, kurva level 1–50 (`50 * (bracket)` XP), *Streak Freeze* beku aman 1–3 hari dengan tombol **Pulihkan Streak** & bar hati (kuota bulanan 3/4/5), sistem Bekal (Biskuit Bintang & Susu Hangat `+15 XP`), dan Wardrobe aksesori drag-and-drop (*Kepala*, *Wajah*, *Leher*) yang terbuka tiap kelipatan 5 level.
 - **UI & Form Primitives (`v4.3`):**
-  - `KindyModal`, `KindyFormControls` (`KindySelect`, `KindyDatePicker`, `KindyTimePicker`), `KindyPageHeader`, `KindySkeleton`, `DocumentFolderCard`, serta 5 komponen v4.3 (`CandyProgressBar`, `KindySealBadge`, `IconTile`, `StickerBadge`, `StationeryAccents`).
+  - `KindyModal`, `KindyFormControls` (`KindySelect`, `KindyDatePicker`, `KindyTimePicker`), `KindyPageHeader` (tanpa eyebrow handwritten), `KindySkeleton`, `DocumentFolderCard`, serta 5 komponen v4.3 (`CandyProgressBar`, `KindySealBadge`, `IconTile`, `StickerBadge`, `StationeryAccents`).
 
 ---
 
@@ -70,16 +70,16 @@
 | :--- | :--- | :--- |
 | `/` (Landing) | **Selesai (v4.3)** | Splash sky blue bersih (tanpa strip atas kepala), Navbar collapse ke logo saat scroll, Hero Fan Cards `01–03`, Cover-Flow Liquid Carousel 7 fitur + Spring Mood Slider, Giant Dome (`Lenis` + `GSAP`), 3 `DocumentFolderCard`, FAQ Master–Detail + `/api/faq-feedback`, Footer Smile Dome + `"Kembali ke atas ↑"` |
 | `/login`, `/register`, `/verify-otp`, `/forgot-password`, `/onboarding` | **Selesai (v4.3)** | Kanvas terang, tombol `.kindy-pill-btn`, input `.kindy-input` & `CodeSlots`, onboarding step 0 sky splash tanpa strip + slider 2D `<MoodPeekMonster />` |
-| `/home`, `/pet`, & `/check-in` | **Selesai (v4.3)** | `/home`: header personal + Bell desktop, preview `PetWardrobeWorkspace variant="home"` (`.kindy-surface-card` + `KindySealBadge` gold + `CandyProgressBar`), `Kalender Mingguan` dengan `TapeTab`, `DocumentFolderCard`, & preview `.kindy-grouped-list` untuk Tugas & Acara. `/pet`: Kamar Kindy 3 suasana waktu otomatis, `Misi Harian` dengan `KindySealBadge` mint & `CandyProgressBar`, `Bekal`, serta `Wardrobe` drag-drop. `/check-in`: Mood slider + `BreathingModal` 2D |
-| `/calendar` | **Selesai (v4.3)** | Header 1 baris sejajar (`Hari \| Minggu \| Bulan`, pill `Acara \| Tugas`, `+ Tambah Acara`), Mini Month Picker `#EBF7FE`, kolom jadwal kanan sejajar tinggi kiri dengan scroll internal & header sticky, 7 hari (`Sen`–`Min`) muat utuh, pop-up `KindyModal` |
-| `/wellness`, `/wallet`, `/notes` | **Selesai (v4.3)** | Wellness: grid atas 6/6 `ActivityRingsCard` + `WaterBottleGraphic`, grid bawah `.kindy-surface-card` + `IconTile` + `CandyProgressBar` + `KindySealBadge` mint. Wallet: 3 `.kindy-surface-card` + `IconTile` (sky/mint/coral), Kantong Kartu Kredit (`KINDY CARD`), grid bawah 6/6 `SpendingRingCard` (`<circle>` 100%) + `.kindy-grouped-list` Riwayat. Notes: Paper Cream editor `#FAF6EE` + `TapeTab` + `PostmarkWatermark`, Folder `.kindy-surface-card`, `SwipeNoteRow` |
-| `/focus`, `/task`, `/settings` | **Selesai (v4.3)** | Focus: panel `.kindy-surface-card` & riwayat `.kindy-grouped-list` + `StickerBadge` & `.duo-btn-mint`. Task: `.kindy-surface-card`, `KindySealBadge` mint pada tugas selesai, & `StickerBadge` prioritas. Settings: Light-Only |
+| `/home`, `/pet`, & `/check-in` | **Selesai (v4.3)** | `/home`: header personal + Bell desktop, `PetStreakStage` full-bleed `rounded-[32px]` (tombol atas hanya ganti nama) + temporary `<KindySpeechBubble />` (`2,8` dtk) + strip status mengambang (`-mt-7`) berisi `<KindySealBadge />` level emas `48px`, angka level, `<CandyProgressBar tone="gold" height="lg" />` XP + jumlah XP, dan tombol `Kamar Kindy`; `Kalender Mingguan` `.kindy-surface-card` tile pastel, 4 metrik `.kindy-surface-card` dengan angka biru `#006BA0` seragam (`tabular-nums`) serta ikon `IconTile` (`lavender`, `gold`, `sky`, `mint`), & 1 wadah `.kindy-grouped-list` untuk `Tugas & Acara Hari Ini` (ikon pastel `40px` + tombol `→`). `/pet`: kamar full-bleed atas bersih (tanpa tape/binder) menyatu dengan panel tab bawah yang otomatis mengikuti tema waktu kamar (`Pagi` `#E5F0F9`, `Sore` `#ECE1D2`, `Malam` `#1A2D44`), berisi bar XP gold + 3 tab taktil (`Misi Harian` timeline putus-putus + `→` + kartu mint saat selesai, `Bekal` stiker `+15 XP` miring, `Wardrobe` filter pill + highlight khusus item `equipped`). `/check-in`: Header bersih tanpa eyebrow + Mood slider + `BreathingModal` 2D |
+| `/notes` | **Selesai (v4.3)** | Layout modern di dalam `.kindy-surface-card`: header 1 baris (Search + Privasi + `+ Catatan Baru`), `Folder Catatan` grid pastel 4 kolom + `Folder Baru` dashed, `Catatan Saya` grid kartu vertikal pastel (`Semua \| Disematkan \| 7 Hari Terakhir` + Pin/Edit/Delete + `Catatan Baru` dashed), dan `KindyModal` |
+| `/calendar` | **Selesai (v4.3)** | Header 1 baris sejajar tanpa eyebrow (`Hari \| Minggu \| Bulan`, pill `Acara \| Tugas`, `+ Tambah Acara`), Mini Month Picker `#EBF7FE`, kolom jadwal kanan sejajar tinggi kiri dengan scroll internal & header sticky, 7 hari (`Sen`–`Min`) muat utuh, `KindyModal` |
+| `/wellness`, `/wallet`, `/focus`, `/task`, `/settings` | **Selesai (v4.3)** | Seluruhnya tanpa eyebrow handwritten, kartu pasif borderless `.duo-card` / `.kindy-surface-card` di atas `#D8E7F3`, `IconTile` & `KindySealBadge` semantik, `SpendingRingCard` `<circle>` 100% penuh, Kantong Wallet gaya `KINDY CARD`, Focus input manual + kelipatan 5, Task modal + `.kindy-surface-card`, Settings Light-Only |
 
 ---
 
 ## 6. Design Token Aktif (`src/app/globals.css`)
-- **Global Canvas:** `--bg-base: #F6F9FC` (`.kindy-app` men-set `--bg-base: #EAF1F7`), `--bg-surface: #FCFEFF`, `--bg-sunken: #E4ECF4`, `--hairline-divider: #E6EEF5`, `--border-ui: #0F2033`, `--text-primary: #0F2033`, `--text-secondary: #3C5269`, `--brand-primary: #006BA0`, `--accent-gold: #FFD84D` (`lip #C99100`, `ink #4A3200`), `--accent-mint: #32B36B` (`soft #E6F7EC`, `lip #1D7F49`, `ink #14532D`), `--accent-coral: #F06A6A` (`soft #FCEAEA`, `lip #B94444`, `ink #7F1D1D`), `--paper-cream: #FAF6EE`, `--kraft-tape: #C99D6F`.
-- **Workspace `.kindy-app` (`v4.3`):** `.kindy-surface-card`, `.kindy-tile-press`, `.kindy-grouped-list`, `.kindy-candy-shine`, `.duo-card`, `.duo-card-active`, `.duo-btn-primary`, `.duo-btn-secondary`, `.duo-btn-gold`, `.duo-btn-butter`, `.duo-btn-mint`, `.duo-btn-peach`, `.duo-btn-coral`, `.duo-input`.
+- **Global & Landing (`:root`):** `--bg-base: #F6F9FC`, `--bg-surface: #FCFEFF`, `--bg-sunken: #E4ECF4`, `--hairline-divider: #E6EEF5`, `--border-ui: #0F2033`, `--text-primary: #0F2033`, `--text-secondary: #3C5269`, `--brand-primary: #006BA0`, `--accent-gold: #FFD84D` (`lip #C99100`, `soft #FFF6CF`, `ink #4A3200`), `--accent-mint: #35A062` (`soft #D9F4E3`, `lip #1D7F49`, `ink #114627`), `--accent-coral: #F06A6A` (`soft #FCEAEA`, `lip #B94444`, `ink #7F1D1D`).
+- **Workspace `.kindy-app` (`v4.3`):** Kanvas `--bg-base: #D8E7F3` tanpa dot-grid, `--cozy-sheet: #EAE0CF`, `--cozy-recess: #FAF6EE`, `.kindy-surface-card` & `.duo-card` (borderless white `#FCFEFF`, `shadow 0 3px 0 rgba(15, 32, 51, 0.06)`), `.duo-card-active` (`#E1F3FE`, border `#52B3EC`, lip 4px `#196EA3`), `.kindy-tile-press`, `.kindy-grouped-list`, `.kindy-candy-shine`, `.duo-btn-primary`, `.duo-btn-sky`, `.duo-btn-secondary`, `.duo-btn-gold`/`.duo-btn-butter` (`#FFD84D`, border `#E3B210`, lip `#C48E00`, ink `#4A3200`), `.duo-btn-mint` (`#DCF5E5`, border `#167943`, lip `#0F5A31`, ink `#14532D`), `.duo-btn-peach` (`#FFEAD9`, border `#E0864B`, lip `#BE6830`, ink `#5C260B` — tidak didefinisikan sebagai CSS variable `--accent-peach` di `:root`), `.duo-btn-coral` (`#FCEAEA`, border `#DA5353`, lip `#B33838`, ink `#7F1D1D`), `.duo-input`.
 - **Fonts:** `Titan One`, `Fredoka`, `Plus Jakarta Sans`, `Caveat`, `JetBrains Mono` (`tabular-nums`).
 
 ---

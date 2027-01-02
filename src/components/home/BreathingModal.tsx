@@ -65,7 +65,7 @@ export function BreathingModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0F2033]/40 p-4 backdrop-blur-[2px]"
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-[#0F2033]/40 p-4 backdrop-blur-[2px]"
         >
           <motion.div
             initial={shouldReduceMotion ? false : { scale: 0.94, opacity: 0 }}

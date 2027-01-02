@@ -16,7 +16,7 @@ export function LogoutButton() {
     <button
       type="button"
       onClick={handleLogout}
-      className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-stage-950/75 bg-white px-4 py-2.5 text-xs font-black text-stage-950 transition-all hover:-translate-x-0.5 hover:-translate-y-0.5 hover:bg-pink hover:shadow-[4px_4px_0px_rgba(30,32,48,0.15)]"
+      className="inline-flex cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#DA5353] border-b-[4px] border-b-[#B33838] bg-[#FCEAEA] px-4 py-2.5 text-xs font-extrabold text-[#7F1D1D] transition-all hover:brightness-[0.97] active:translate-y-[2px] active:border-b-2"
     >
       <LogOut className="h-4 w-4" />
       <span>Keluar</span>

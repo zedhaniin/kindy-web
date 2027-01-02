@@ -25,47 +25,47 @@ const TILE_TONES: Record<
   { bg: string; border: string; lip: string; ink: string }
 > = {
   sky: {
-    bg: "#E4F5FE",
-    border: "#7EBCE0",
-    lip: "#4BA3D6",
-    ink: "#005580",
+    bg: "#E1F3FE",
+    border: "#52B3EC",
+    lip: "#196EA3",
+    ink: "#00527D",
   },
   gold: {
-    bg: "#FFF6CF",
-    border: "#E2AE14",
-    lip: "#C99100",
+    bg: "#FFF3BF",
+    border: "#E3B210",
+    lip: "#C48E00",
     ink: "#4A3200",
   },
   mint: {
-    bg: "#E6F7EC",
-    border: "#32B36B",
-    lip: "#1D7F49",
+    bg: "#DCF5E5",
+    border: "#167943",
+    lip: "#0F5A31",
     ink: "#14532D",
   },
   peach: {
-    bg: "#FFF0E5",
-    border: "#E8925A",
-    lip: "#B85F28",
-    ink: "#6E2C0B",
+    bg: "#FFEAD9",
+    border: "#E0864B",
+    lip: "#BE6830",
+    ink: "#5C260B",
   },
   coral: {
     bg: "#FCEAEA",
-    border: "#F06A6A",
-    lip: "#B94444",
+    border: "#DA5353",
+    lip: "#B33838",
     ink: "#7F1D1D",
   },
   lavender: {
-    bg: "#EFE7F8",
-    border: "#A98CD6",
-    lip: "#7A5BB0",
-    ink: "#4A2E75",
+    bg: "#EFEBFF",
+    border: "#9B87F5",
+    lip: "#6E59D1",
+    ink: "#46329B",
   },
 };
 
 const TILE_SIZES: Record<"sm" | "md" | "lg", { box: string; icon: string }> = {
   sm: { box: "h-9 w-9 rounded-xl", icon: "h-4 w-4" },
-  md: { box: "h-11 w-11 rounded-2xl", icon: "h-5 w-5" },
-  lg: { box: "h-13 w-13 rounded-2xl", icon: "h-6 w-6" },
+  md: { box: "h-10 w-10 rounded-2xl", icon: "h-5 w-5" },
+  lg: { box: "h-12 w-12 rounded-2xl", icon: "h-6 w-6" },
 };
 
 /**

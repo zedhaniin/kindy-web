@@ -490,7 +490,7 @@ export function LandingFeatureBento({
                         </span>
                       </div>
 
-                      <div className="my-auto flex flex-col items-center rounded-3xl border-[1.5px] border-current/15 bg-black/[0.04] px-5 py-7 text-center">
+                      <div className="my-auto flex flex-col items-center rounded-3xl border-[1.5px] border-current/15 bg-[#0F2033]/[0.04] px-5 py-7 text-center">
                         <span
                           className={cn(
                             "mb-4 inline-flex h-16 w-16 items-center justify-center rounded-3xl border-2 border-[#0F2033] shadow-[0_4px_0_#0F2033]",

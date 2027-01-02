@@ -12,6 +12,7 @@ import {
   Wind,
   Zap,
 } from "lucide-react";
+import { BreathingModal } from "@/components/home/BreathingModal";
 import { KindySpeechBubble } from "@/components/mascot/KindySpeechBubble";
 import { MoodPeekMonster } from "@/components/mascot/MoodPeekMonster";
 import type { MoodType } from "@/db/schema";
@@ -53,6 +54,7 @@ export function MoodCheckInView({
   const [noteShort, setNoteShort] = useState("");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [breathingOpen, setBreathingOpen] = useState(false);
 
   const moodIndex = Math.max(
     0,
@@ -119,19 +121,20 @@ export function MoodCheckInView({
   }
 
   return (
-    <div
-      style={{
-        backgroundColor: moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar,
-        borderColor: activeMoodMeta.softBorderHex,
-        borderBottomColor: activeMoodMeta.softLipHex,
-      }}
-      className={cn(
-        "relative flex flex-col justify-between overflow-hidden rounded-[32px] border-2 border-b-[4px] text-[#0F2033] transition-colors duration-300",
-        isModal
-          ? "max-h-[92vh] w-full max-w-xl overflow-y-auto"
-          : "min-h-[calc(100vh-7rem)] w-full"
-      )}
-    >
+    <>
+      <div
+        style={{
+          backgroundColor: moodRipples[0]?.bg ?? activeMoodMeta.badgeBgVar,
+          borderColor: activeMoodMeta.softBorderHex,
+          borderBottomColor: activeMoodMeta.softLipHex,
+        }}
+        className={cn(
+          "relative flex flex-col justify-between overflow-hidden rounded-[32px] border-2 border-b-[4px] text-[#0F2033] transition-colors duration-300",
+          isModal
+            ? "max-h-[92vh] w-full max-w-xl overflow-y-auto"
+            : "min-h-[calc(100vh-7rem)] w-full"
+        )}
+      >
       {/* Layered Smooth Circular Ripple Background */}
       {moodRipples.map((r) => (
         <motion.div
@@ -153,15 +156,15 @@ export function MoodCheckInView({
         />
       ))}
 
-      {/* Top Header + Cancel */}
+      {/* Top Header + Cancel (Clean Header without Eyebrow) */}
       <div className="relative z-10 flex items-start justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#FCFEFF] px-3 py-0.5 font-mono text-[11px] font-bold text-[#0F2033]">
-            CHECK-IN HARIAN · +15 XP
-          </span>
-          <h1 className="mt-2 font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
+          <h1 className="font-[family-name:var(--font-fredoka)] text-2xl font-bold leading-[1.1] tracking-tight text-[#0F2033] sm:text-3xl">
             Lagi Ngerasa Gimana?
           </h1>
+          <p className="mt-1 text-xs font-semibold text-[#0F2033]/80">
+            Pilih suasana hatimu hari ini · <span className="font-mono tabular-nums">+15 XP</span>
+          </p>
         </div>
         {onCancel && (
           <button
@@ -330,7 +333,7 @@ export function MoodCheckInView({
         </div>
 
         {/* Optional Context Tags + Short Note */}
-        <div className="mt-3.5 space-y-2.5 border-t-2 border-[#DCE6F0] pt-3">
+        <div className="mt-3.5 space-y-2.5 border-t-[1.5px] border-[#E6EEF5] pt-3">
           <div className="flex flex-wrap gap-1.5">
             {MOOD_CONTEXT_TAGS.map((tag) => {
               const active = selectedTags.includes(tag);
@@ -344,7 +347,7 @@ export function MoodCheckInView({
                     "cursor-pointer rounded-full px-3 py-1 text-[11px] font-bold transition-colors",
                     active
                       ? "duo-btn-butter"
-                      : "border-2 border-[#DCE6F0] bg-[#F3F7FB] text-[#3C5269] hover:border-[#7A94AC] hover:text-[#0F2033]"
+                      : "border border-[#D5E2EE] bg-[#F3F8FC] text-[#3C5269] hover:border-[#52B3EC] hover:text-[#0F2033]"
                   )}
                 >
                   {tag}
@@ -363,6 +366,22 @@ export function MoodCheckInView({
           />
         </div>
 
+        {activeMoodMeta.isNegative && (
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-[#E1F3FE] px-3.5 py-2.5 text-[#0F2033]">
+            <p className="text-[11px] font-semibold leading-snug text-[#00527D] sm:text-xs">
+              Lagi kerasa berat? Tarik napas pelan bareng dulu yuk.
+            </p>
+            <button
+              type="button"
+              onClick={() => setBreathingOpen(true)}
+              className="duo-btn-secondary inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold text-[#00527D]"
+            >
+              <Wind className="h-3.5 w-3.5 text-[#006BA0]" />
+              <span>Napas 4-4-4</span>
+            </button>
+          </div>
+        )}
+
         {error && (
           <p className="mt-2 text-xs font-bold text-[#942929]">{error}</p>
         )}
@@ -378,5 +397,11 @@ export function MoodCheckInView({
         </button>
       </div>
     </div>
+
+      <BreathingModal
+        open={breathingOpen}
+        onClose={() => setBreathingOpen(false)}
+      />
+    </>
   );
 }

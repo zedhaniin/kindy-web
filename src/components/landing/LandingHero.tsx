@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   ArrowRight,
   CalendarDays,
@@ -319,6 +319,7 @@ export function LandingHero({
     };
   }, []);
 
+  const shouldReduceMotion = useReducedMotion();
   const activeMoodMeta = MOOD_MAP[sharedMood];
   const ActiveMoodIcon = MOOD_ICONS[sharedMood];
 
@@ -338,13 +339,13 @@ export function LandingHero({
           <span aria-hidden="true" className="h-1.5" />
 
           <motion.div
-            initial={{ opacity: 0, scale: 0.9, y: 12 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.9, y: 12 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ type: "spring", stiffness: 280, damping: 22 }}
             className="flex flex-col items-center text-center"
           >
             <motion.div
-              animate={{ y: [0, -7, 0] }}
+              animate={shouldReduceMotion ? undefined : { y: [0, -7, 0] }}
               transition={{
                 repeat: Number.POSITIVE_INFINITY,
                 duration: 1.5,
@@ -361,7 +362,7 @@ export function LandingHero({
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, y: 10 }}
+            initial={shouldReduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.12, duration: 0.35 }}
             className="flex flex-col items-center gap-2 text-center"

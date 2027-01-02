@@ -65,11 +65,13 @@ export function SpotlightTour({
       }
       visible.scrollIntoView({ behavior: "smooth", block: "nearest" });
       const r = visible.getBoundingClientRect();
+      const top = Math.max(8, r.top - 6);
+      const left = Math.max(8, r.left - 6);
       setRect({
-        top: Math.max(8, r.top - 6),
-        left: Math.max(8, r.left - 6),
-        width: r.width + 12,
-        height: r.height + 12,
+        top,
+        left,
+        width: Math.min(r.width + 12, window.innerWidth - left - 8),
+        height: Math.min(r.height + 12, window.innerHeight - top - 8),
       });
     }
 
@@ -111,10 +113,10 @@ export function SpotlightTour({
       )}
 
       {/* Floating Popover Card */}
-      <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md sm:bottom-10">
-        <div className="duo-card rounded-[28px] bg-[#FCFEFF] p-5">
+      <div className="fixed inset-x-4 bottom-6 z-10 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] sm:bottom-10">
+        <div className="duo-card rounded-[28px] bg-[#FCFEFF] p-5 shadow-[0_18px_40px_-12px_rgba(15,32,51,0.28)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="rounded-full border-2 border-[#52B3EC] bg-[#E4F5FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#004E75]">
+            <span className="rounded-full border border-[#52B3EC] bg-[#E1F3FE] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#00527D]">
               LANGKAH {stepIdx + 1} / {TOUR_STEPS.length}
             </span>
             <button

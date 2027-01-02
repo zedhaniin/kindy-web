@@ -242,7 +242,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                 className="h-full w-full rounded-full object-cover"
               />
             ) : (
-              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#E4F5FE] font-[family-name:var(--font-fredoka)] text-base font-bold text-[#004E75]">
+              <span className="flex h-full w-full items-center justify-center rounded-full bg-[#E1F3FE] font-[family-name:var(--font-fredoka)] text-base font-bold text-[#00527D]">
                 {initialLetter}
               </span>
             )}
@@ -279,14 +279,14 @@ export function HomeDashboard(props: HomeDashboardProps) {
 
       {/* Non-diagnostic Gentle Reminder after >= 4 heavy consecutive days */}
       {props.showHeavyMoodReminder && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-[24px] border-2 border-[#7EBCE0] border-b-[4px] border-b-[#4BA3D6] bg-[#EBF7FE] px-5 py-4 text-[#0F2033]">
+        <div className="kindy-surface-card flex flex-wrap items-center justify-between gap-3 bg-[#E1F3FE] px-5 py-4 text-[#0F2033]">
           <div className="flex items-start gap-3">
-            <HeartHandshake className="mt-0.5 h-5 w-5 shrink-0 text-[#006BA0]" />
+            <IconTile icon={HeartHandshake} tone="sky" size="md" />
             <div className="text-xs leading-relaxed sm:text-sm">
-              <p className="font-bold">
+              <p className="font-[family-name:var(--font-fredoka)] font-bold">
                 Beberapa hari ini rasanya cukup berat ya.
               </p>
-              <p className="mt-0.5 text-[#0F2033]/85">
+              <p className="mt-0.5 text-[#3C5269]">
                 Nggak apa-apa banget buat istirahat bentar atau cerita pelan-pelan
                 ke orang yang kamu percaya kalau butuh teman dengar.
               </p>
@@ -302,7 +302,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
         </div>
       )}
 
-      {/* 2. Living Edge-to-Edge Kamar Kindy Stage on Home */}
+      {/* 2. Living Edge-to-Edge Kamar Kindy Stage + Overlapping Status Strip */}
       <PetStreakStage
         username={props.user.username}
         petNickname={props.user.petNickname}
@@ -311,52 +311,62 @@ export function HomeDashboard(props: HomeDashboardProps) {
         onPetStateChange={setPetState}
       />
 
-      {/* 3. Kalender Mingguan Gallery Preview (Weekly only + Cek Mood + Direct ke /calendar) */}
+      {/* 3. Kalender Mingguan (Pastel Mood Tiles + Overlapping StickerBadge) */}
       <section
         data-tour="mini-calendar"
         className="kindy-surface-card p-5 sm:p-6"
       >
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033] sm:text-lg">
-              Kalender Mingguan
+            <h2 className="font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]">
+              Mood Mingguan
             </h2>
-            <p className="text-[11px] font-medium text-[#3C5269]">
-              Galeri suasana hatimu minggu ini
+            <p className="text-xs font-medium text-[#3C5269]">
+              Jejak warna suasana hatimu minggu ini
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setCheckInOpen(true)}
-              style={
-                todayMoodMeta
-                  ? {
-                    backgroundColor: todayMoodMeta.badgeBgVar,
-                    borderColor: todayMoodMeta.softBorderHex,
-                    borderBottomColor: todayMoodMeta.softLipHex,
-                  }
-                  : undefined
-              }
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-b-[4px] px-3.5 py-1.5 text-xs font-bold text-[#0F2033] transition-all active:translate-y-[2px] active:border-b-[2px]",
-                !todayMoodMeta && "duo-btn-gold"
+          <div className="flex flex-wrap items-center gap-2.5">
+            <div className="relative inline-flex">
+              {!todayMoodMeta && (
+                <StickerBadge
+                  label="Hari Ini"
+                  tone="gold"
+                  tilt={-3}
+                  className="pointer-events-none absolute -top-3 -right-1 z-10 shadow-xs"
+                />
               )}
-            >
-              <Smile className="h-3.5 w-3.5" />
-              <span>
-                {todayMoodMeta
-                  ? `Mood: ${todayMoodMeta.label}`
-                  : "+ Cek Mood"}
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => setCheckInOpen(true)}
+                style={
+                  todayMoodMeta
+                    ? {
+                      backgroundColor: todayMoodMeta.badgeBgVar,
+                      borderColor: todayMoodMeta.softBorderHex,
+                      borderBottomColor: todayMoodMeta.softLipHex,
+                    }
+                    : undefined
+                }
+                className={cn(
+                  "inline-flex cursor-pointer items-center gap-1.5 rounded-full border-2 border-b-[4px] px-4 py-2 text-xs font-bold text-[#0F2033] transition-all active:translate-y-[2px] active:border-b-[2px]",
+                  !todayMoodMeta && "duo-btn-gold"
+                )}
+              >
+                <Smile className="h-3.5 w-3.5" strokeWidth={2.4} />
+                <span>
+                  {todayMoodMeta
+                    ? `Mood: ${todayMoodMeta.label}`
+                    : "+ Cek Mood"}
+                </span>
+              </button>
+            </div>
 
             <Link
               href="/calendar"
-              className="duo-btn-secondary inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
+              className="duo-btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-bold"
             >
-              <CalendarIcon className="h-3.5 w-3.5 text-[#006BA0]" />
+              <CalendarIcon className="h-3.5 w-3.5 text-[#006BA0]" strokeWidth={2.4} />
               <span>Buka Kalender →</span>
             </Link>
           </div>
@@ -369,18 +379,13 @@ export function HomeDashboard(props: HomeDashboardProps) {
               <div
                 key={d.dateKey}
                 style={{
-                  backgroundColor: m ? m.badgeBgVar : "#F2F7FB",
-                  borderColor: d.isToday
-                    ? "#006BA0"
-                    : m
-                      ? m.softBorderHex
-                      : "#DCE6F0",
-                  borderBottomWidth: d.isToday ? "4px" : "3px",
-                  borderBottomColor: d.isToday
-                    ? "#004E75"
-                    : m
-                      ? m.softLipHex
-                      : "#C4D4E4",
+                  backgroundColor: m ? m.badgeBgVar : "#E6F2FA",
+                  ...(d.isToday
+                    ? {
+                      borderColor: "#006BA0",
+                      borderBottomColor: "#003B5A",
+                    }
+                    : {}),
                 }}
                 title={
                   m
@@ -392,12 +397,17 @@ export function HomeDashboard(props: HomeDashboardProps) {
                     ? `${d.dateKey}: Mood ${m.label}`
                     : `${d.dateKey}: Kosong`
                 }
-                className="flex flex-col items-center justify-between rounded-2xl border-2 px-1 py-2.5 transition-colors"
+                className={cn(
+                  "flex flex-col items-center justify-between rounded-2xl px-1 py-2.5 transition-transform",
+                  d.isToday
+                    ? "border-2 border-b-[4px]"
+                    : "shadow-[0_2px_0_rgba(15,32,51,0.05)]"
+                )}
               >
                 <div className="text-center leading-tight">
                   <span
                     className={cn(
-                      "block font-mono text-[9px] font-bold",
+                      "block whitespace-nowrap font-mono text-[8.5px] font-bold uppercase sm:text-[9px]",
                       d.isToday ? "text-[#006BA0]" : "text-[#3C5269]"
                     )}
                   >
@@ -407,7 +417,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
                     className={cn(
                       "mt-0.5 inline-block font-mono text-xs font-extrabold tabular-nums",
                       d.isToday
-                        ? "rounded-full bg-[#006BA0] px-1.5 py-0.5 text-[#F8FAFC]"
+                        ? "rounded-full bg-[#006BA0] px-1.5 py-0.5 text-[#FCFEFF]"
                         : "text-[#0F2033]"
                     )}
                   >
@@ -415,16 +425,15 @@ export function HomeDashboard(props: HomeDashboardProps) {
                   </span>
                 </div>
 
-                <div className="mt-1.5 flex h-8 items-center justify-center">
+                <div className="mt-1.5 flex h-9 items-center justify-center">
                   {d.mood ? (
                     <MoodPeekMonster
                       mood={d.mood}
-                      outlined
-                      size={30}
-                      className="shrink-0"
+                      size={36}
+                      className="h-8 w-8 shrink-0 sm:h-9 sm:w-9"
                     />
                   ) : (
-                    <span className="font-mono text-xs font-bold text-[#3C5269]/55">
+                    <span className="font-mono text-xs font-bold text-[#3C5269]/45">
                       —
                     </span>
                   )}
@@ -435,7 +444,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
         </div>
       </section>
 
-      {/* 4. 4 Clean Tonal Overview Metric Cards (v4.3 Surface Cards) */}
+      {/* 4. 4 Vibrant Overview Cards */}
       <section
         data-tour="bento-previews"
         className="grid grid-cols-2 gap-3.5 sm:gap-4 xl:grid-cols-4"
@@ -448,7 +457,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C5269]">
               Tugas Aktif
             </p>
-            <IconTile icon={SquareCheck} tone="lavender" size="sm" />
+            <IconTile icon={SquareCheck} tone="lavender" size="md" />
           </div>
           <p className="flex items-baseline gap-1.5 text-[#006BA0]">
             <span className="font-[family-name:var(--font-titan)] text-2xl tabular-nums sm:text-3xl">
@@ -468,14 +477,14 @@ export function HomeDashboard(props: HomeDashboardProps) {
             <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#3C5269]">
               Fokus Hari Ini
             </p>
-            <IconTile icon={Timer} tone="gold" size="sm" />
+            <IconTile icon={Timer} tone="gold" size="md" />
           </div>
-          <p className="flex items-baseline gap-1 text-[#0F2033]">
+          <p className="flex items-baseline gap-1.5 text-[#006BA0]">
             <span className="font-[family-name:var(--font-titan)] text-2xl tabular-nums sm:text-3xl">
               {props.focusMinutesToday}
             </span>
-            <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#006BA0] sm:text-base">
-              mnt
+            <span className="font-[family-name:var(--font-fredoka)] text-base font-bold sm:text-lg">
+              menit
             </span>
           </p>
         </Link>
@@ -488,7 +497,7 @@ export function HomeDashboard(props: HomeDashboardProps) {
             >
               Hidrasi
             </Link>
-            <IconTile icon={Droplets} tone="sky" size="sm" />
+            <IconTile icon={Droplets} tone="sky" size="md" />
           </div>
           <div className="flex items-center justify-between gap-2">
             <Link
@@ -502,9 +511,9 @@ export function HomeDashboard(props: HomeDashboardProps) {
               onClick={() => void handleQuickAddWater()}
               aria-label="Tambah 1 gelas air"
               title="+1 Gelas Air"
-              className="duo-btn-secondary inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-[#006BA0]"
+              className="kindy-tile-press inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[#52B3EC] border-b-[#196EA3] bg-[#E1F3FE] text-[#00527D]"
             >
-              <Plus className="h-4 w-4" />
+              <Plus className="h-4 w-4" strokeWidth={2.5} />
             </button>
           </div>
         </div>
@@ -517,12 +526,12 @@ export function HomeDashboard(props: HomeDashboardProps) {
             >
               Saldo Total
             </Link>
-            <IconTile icon={Wallet} tone="mint" size="sm" />
+            <IconTile icon={Wallet} tone="mint" size="md" />
           </div>
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/wallet"
-              className="min-w-0 truncate font-mono text-base font-extrabold tabular-nums text-[#0F2033] sm:text-lg"
+              className="min-w-0 truncate font-mono text-base font-extrabold tabular-nums text-[#006BA0] sm:text-lg"
             >
               {hideWallet
                 ? "Rp ••••••"
@@ -536,147 +545,173 @@ export function HomeDashboard(props: HomeDashboardProps) {
                   ? "Tampilkan nominal saldo"
                   : "Sembunyikan nominal saldo"
               }
-              className="duo-btn-secondary inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full"
+              className="kindy-tile-press inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border-[#C8D8E6] border-b-[#9FB7CC] bg-[#FCFEFF] text-[#3C5269]"
             >
               {hideWallet ? (
-                <EyeOff className="h-3.5 w-3.5" />
+                <EyeOff className="h-4 w-4" />
               ) : (
-                <Eye className="h-3.5 w-3.5" />
+                <Eye className="h-4 w-4" />
               )}
             </button>
           </div>
         </div>
       </section>
 
-      {/* 5. Side-by-Side Preview: Tugas Terbaru + Acara Mendatang */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        {/* Left: Tugas Terbaru */}
-        <section className="kindy-surface-card p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <IconTile icon={SquareCheck} tone="mint" size="sm" />
-              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                Tugas Terbaru
+      {/* 5. Single Unified Borderless Grouped Container: Tugas & Acara Terbaru */}
+      <section className="kindy-surface-card relative p-5 sm:p-6">
+        {(homeTasks.length > 0 || props.upcomingEvents.length > 0) && (
+          <StickerBadge
+            label="Agenda Aktif"
+            tone="peach"
+            tilt={2}
+            className="pointer-events-none absolute -top-2.5 right-5 z-10 shadow-xs"
+          />
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4">
+          <div className="flex items-center gap-3">
+            <IconTile icon={SquareCheck} tone="mint" size="md" />
+            <div>
+              <h2 className="font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]">
+                Tugas &amp; Acara Hari Ini
               </h2>
+              <p className="text-xs font-medium text-[#3C5269]">
+                Langkah kecil dan agenda terdekatmu
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Link
+              href="/task"
+              className="duo-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-bold text-[#006BA0]"
+            >
+              Kelola Task
+            </Link>
+            <Link
+              href="/calendar"
+              className="duo-btn-secondary rounded-full px-3.5 py-1.5 text-xs font-bold text-[#006BA0]"
+            >
+              Kalender
+            </Link>
+          </div>
+        </div>
+
+        {homeTasks.length === 0 && props.upcomingEvents.length === 0 ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-dashed border-[#C5D6E6] bg-[#F4F8FC] p-4 sm:px-5">
+            <div className="flex items-center gap-3">
+              <MoodPeekMonster waving size={56} className="shrink-0" />
+              <div className="text-xs">
+                <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
+                  Hari ini masih santai &amp; lega
+                </p>
+                <p className="font-medium text-[#3C5269]">
+                  Tambah satu tugas ringan atau acara kalau ada yang mau dicatat.
+                </p>
+              </div>
             </div>
             <Link
               href="/task"
-              className="duo-btn-secondary rounded-full px-3 py-1 text-xs font-bold text-[#006BA0]"
+              aria-label="Tambah tugas di Task"
+              className="kindy-tile-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[#52B3EC] border-b-[#196EA3] bg-[#E1F3FE] text-sm font-extrabold text-[#00527D]"
             >
-              Kelola Task →
+              →
             </Link>
           </div>
-
-          {homeTasks.length === 0 ? (
-            <div className="mt-3.5 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] p-4 text-center text-xs font-medium text-[#3C5269]">
-              Belum ada tugas aktif. Tambah satu hal ringan di halaman Task
-              kapan sempat.
-            </div>
-          ) : (
-            <ul className="kindy-grouped-list mt-3.5 overflow-hidden">
-              {homeTasks.map((task, idx) => {
-                const done = task.status === "done";
-                const tileTone = taskIconTones[idx % taskIconTones.length];
-                return (
-                  <li
-                    key={task.id}
-                    className={cn(
-                      "flex items-center justify-between gap-2.5 px-3.5 py-2.5 text-xs font-bold text-[#0F2033] transition-colors",
-                      done ? "bg-[#E6F7EC]/55" : "bg-[#FCFEFF] hover:bg-[#F5F9FD]"
-                    )}
+        ) : (
+          <ul className="kindy-grouped-list overflow-hidden border border-[#E6EEF5]">
+            {homeTasks.map((task, idx) => {
+              const done = task.status === "done";
+              const tileTone = taskIconTones[idx % taskIconTones.length];
+              return (
+                <li
+                  key={`task-${task.id}`}
+                  className={cn(
+                    "flex items-center justify-between gap-3 px-4 py-3 transition-colors",
+                    done ? "bg-[#DCF5E5]/55" : "bg-[#FCFEFF] hover:bg-[#F5F9FD]"
+                  )}
+                >
+                  <button
+                    type="button"
+                    onClick={() =>
+                      !done && void handleQuickCompleteTask(task.id)
+                    }
+                    aria-label={`Selesaikan ${task.title}`}
+                    className="flex min-w-0 flex-1 cursor-pointer items-center gap-3.5 text-left"
                   >
-                    <button
-                      type="button"
-                      onClick={() =>
-                        !done && void handleQuickCompleteTask(task.id)
-                      }
-                      aria-label={`Selesaikan ${task.title}`}
-                      className="flex min-w-0 flex-1 cursor-pointer items-center gap-2.5 text-left"
-                    >
-                      {done ? (
-                        <KindySealBadge
-                          variant="check"
-                          tone="mint"
-                          size="sm"
-                          className="scale-90"
-                        />
-                      ) : (
-                        <IconTile icon={Check} tone={tileTone} size="sm" />
-                      )}
-                      <span
+                    {done ? (
+                      <KindySealBadge
+                        variant="check"
+                        tone="mint"
+                        size="sm"
+                      />
+                    ) : (
+                      <IconTile icon={Check} tone={tileTone} size="md" />
+                    )}
+                    <div className="min-w-0">
+                      <p
                         className={cn(
-                          "truncate",
+                          "truncate font-[family-name:var(--font-fredoka)] text-sm font-semibold text-[#0F2033] sm:text-base",
                           done && "text-[#14532D] line-through opacity-75"
                         )}
                       >
                         {task.title}
-                      </span>
-                    </button>
-                    {task.dueDate && (
-                      <StickerBadge tone={done ? "mint" : "blue"}>
-                        <span className="font-mono text-[10px] tabular-nums">
-                          {task.dueDate.slice(5)}
-                        </span>
-                      </StickerBadge>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </section>
-
-        {/* Right: Acara Mendatang */}
-        <section className="kindy-surface-card p-5">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2.5">
-              <IconTile icon={Clock} tone="sky" size="sm" />
-              <h2 className="font-[family-name:var(--font-fredoka)] text-base font-bold text-[#0F2033]">
-                Acara Mendatang
-              </h2>
-            </div>
-            <Link
-              href="/calendar"
-              className="duo-btn-secondary rounded-full px-3 py-1 text-xs font-bold text-[#006BA0]"
-            >
-              Semua Acara →
-            </Link>
-          </div>
-
-          {props.upcomingEvents.length === 0 ? (
-            <div className="mt-3.5 rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] p-4 text-center text-xs font-medium text-[#3C5269]">
-              Belum ada acara terjadwal dalam waktu dekat. Ketuk jam di
-              Kalender untuk menambahkan agenda baru.
-            </div>
-          ) : (
-            <ul className="kindy-grouped-list mt-3.5 overflow-hidden">
-              {props.upcomingEvents.map((ev, idx) => (
-                <li key={ev.id}>
-                  <Link
-                    href="/calendar"
-                    className="flex items-center justify-between gap-3 bg-[#FCFEFF] px-3.5 py-2.5 text-xs font-bold text-[#0F2033] transition-colors hover:bg-[#F3F8FC]"
-                  >
-                    <div className="flex min-w-0 items-center gap-2.5">
-                      <IconTile
-                        icon={CalendarIcon}
-                        tone={eventIconTones[idx % eventIconTones.length]}
-                        size="sm"
-                      />
-                      <span className="truncate">{ev.title}</span>
+                      </p>
+                      <p className="font-mono text-[10px] font-bold text-[#3C5269] tabular-nums">
+                        {done
+                          ? "Tugas selesai"
+                          : task.dueDate
+                            ? `Tugas · ${task.dueDate.slice(5)}`
+                            : "Tugas harian"}
+                      </p>
                     </div>
-                    <StickerBadge tone="blue">
-                      <span className="font-mono text-[10px] tabular-nums">
-                        {ev.localDate.slice(5)} ·{" "}
-                        {ev.isAllDay ? "Seharian" : ev.startTime}
-                      </span>
-                    </StickerBadge>
+                  </button>
+
+                  <Link
+                    href="/task"
+                    aria-label={`Buka ${task.title} di halaman Task`}
+                    className="kindy-tile-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[#C8D8E6] border-b-[#9FB7CC] bg-[#FCFEFF] text-sm font-extrabold text-[#006BA0]"
+                  >
+                    →
                   </Link>
                 </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      </div>
+              );
+            })}
+
+            {props.upcomingEvents.map((ev, idx) => (
+              <li
+                key={`event-${ev.id}`}
+                className="flex items-center justify-between gap-3 bg-[#FCFEFF] px-4 py-3 transition-colors hover:bg-[#F5F9FD]"
+              >
+                <div className="flex min-w-0 flex-1 items-center gap-3.5">
+                  <IconTile
+                    icon={Clock}
+                    tone={eventIconTones[idx % eventIconTones.length]}
+                    size="md"
+                  />
+                  <div className="min-w-0">
+                    <p className="truncate font-[family-name:var(--font-fredoka)] text-sm font-semibold text-[#0F2033] sm:text-base">
+                      {ev.title}
+                    </p>
+                    <p className="font-mono text-[10px] font-bold text-[#006BA0] tabular-nums">
+                      Acara · {ev.localDate.slice(5)} ·{" "}
+                      {ev.isAllDay ? "Seharian" : ev.startTime}
+                    </p>
+                  </div>
+                </div>
+
+                <Link
+                  href="/calendar"
+                  aria-label={`Buka ${ev.title} di Kalender`}
+                  className="kindy-tile-press inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border-[#52B3EC] border-b-[#196EA3] bg-[#E1F3FE] text-sm font-extrabold text-[#00527D]"
+                >
+                  →
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       {/* Modals & Overlays */}
       <AnimatePresence>

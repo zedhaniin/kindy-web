@@ -43,10 +43,10 @@ export function AuthSplitShell({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Desktop Split-Card Container / Mobile Form Body */}
-      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[32px] lg:border-2 lg:border-[#DCE6F0] lg:border-b-[5px] lg:border-b-[#C4D4E4] lg:bg-[#FCFEFF] lg:p-0">
+      <div className="relative w-full max-w-md px-5 py-3 lg:flex lg:min-h-[600px] lg:max-w-5xl lg:overflow-hidden lg:rounded-[32px] lg:border lg:border-[#D8E5F0] lg:bg-[#FCFEFF] lg:p-0 lg:shadow-[0_20px_50px_-16px_rgba(15,32,51,0.14)]">
         {/* Form Column */}
         <div
-          className={`relative z-10 w-full rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-6 lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:border-b-0 lg:bg-transparent lg:px-11 lg:py-9 lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative z-10 w-full rounded-[28px] border border-[#D8E5F0] bg-[#FCFEFF] p-6 shadow-[0_8px_24px_-12px_rgba(15,32,51,0.12)] lg:flex lg:w-1/2 lg:flex-col lg:justify-center lg:rounded-none lg:border-0 lg:bg-transparent lg:px-11 lg:py-9 lg:shadow-none lg:transition-transform lg:duration-500 lg:ease-[cubic-bezier(0.22,1,0.36,1)] ${
             isRegister ? "lg:translate-x-0" : "lg:translate-x-full"
           }`}
         >

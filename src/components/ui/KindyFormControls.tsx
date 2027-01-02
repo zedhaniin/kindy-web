@@ -115,7 +115,7 @@ export function KindySelect({
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
             className={cn(
-              "absolute z-50 mt-1.5 max-h-56 min-w-full overflow-y-auto rounded-2xl border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-1.5 shadow-[0_14px_28px_-10px_rgba(15,32,51,0.2)]",
+              "absolute z-50 mt-1.5 max-h-56 min-w-full overflow-y-auto rounded-2xl border border-[#D8E5F0] bg-[#FCFEFF] p-1.5 shadow-[0_14px_28px_-10px_rgba(15,32,51,0.2)]",
               align === "right" ? "right-0" : "left-0"
             )}
           >
@@ -329,7 +329,7 @@ export function KindyDatePicker({
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
             className={cn(
-              "absolute z-50 mt-1.5 w-[272px] rounded-[22px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-3.5 shadow-[0_16px_32px_-12px_rgba(15,32,51,0.24)]",
+              "absolute z-50 mt-1.5 w-[272px] rounded-[22px] border border-[#D8E5F0] bg-[#FCFEFF] p-3.5 shadow-[0_16px_32px_-12px_rgba(15,32,51,0.24)]",
               align === "right" ? "right-0" : "left-0"
             )}
           >
@@ -533,7 +533,7 @@ export function KindyTimePicker({
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.14 }}
             className={cn(
-              "absolute z-50 mt-1.5 w-[248px] rounded-[22px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-3.5 shadow-[0_16px_32px_-12px_rgba(15,32,51,0.24)]",
+              "absolute z-50 mt-1.5 w-[248px] rounded-[22px] border border-[#D8E5F0] bg-[#FCFEFF] p-3.5 shadow-[0_16px_32px_-12px_rgba(15,32,51,0.24)]",
               align === "right" ? "right-0" : "left-0"
             )}
           >

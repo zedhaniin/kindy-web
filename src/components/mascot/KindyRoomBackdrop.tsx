@@ -236,6 +236,7 @@ interface KindyRoomBackdropProps {
   pointerParallax: { x: number; y: number };
   activeAuraColor: string;
   streakDays?: number;
+  showWallCalendarTape?: boolean;
   className?: string;
 }
 
@@ -244,6 +245,7 @@ export function KindyRoomBackdrop({
   pointerParallax,
   activeAuraColor,
   streakDays = 0,
+  showWallCalendarTape = false,
   className,
 }: KindyRoomBackdropProps) {
   const uid = useId().replace(/:/g, "");
@@ -858,6 +860,18 @@ export function KindyRoomBackdrop({
               stroke={theme.wardrobeShade}
               strokeWidth="1"
             />
+            {showWallCalendarTape && (
+              <rect
+                x="656"
+                y="141"
+                width="48"
+                height="13"
+                rx="2.5"
+                transform="rotate(-3 680 147)"
+                fill="#C99D6F"
+                opacity="0.72"
+              />
+            )}
 
             <text
               x="680"
@@ -1360,14 +1374,14 @@ export function StreakHeartsBar({
         const fill = active
           ? isFrozen
             ? "#B4E3FC"
-            : "#F79EA9"
+            : "#F77979"
           : isNight
             ? "#2A415D"
             : "#E4ECF4";
         const stroke = active
           ? isFrozen
-            ? "#78BBE3"
-            : "#E07C8A"
+            ? "#52B3EC"
+            : "#DA5353"
           : isNight
             ? "#446082"
             : "#C3D1E0";

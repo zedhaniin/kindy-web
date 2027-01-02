@@ -38,7 +38,7 @@ export function TapeTab({
  * Minimal notebook binder ring row for stationery note/journal headers.
  */
 export function BinderRings({
-  count = 4,
+  count = 5,
   className,
 }: {
   count?: number;
@@ -48,7 +48,7 @@ export function BinderRings({
     <div
       aria-hidden="true"
       className={cn(
-        "pointer-events-none flex items-center justify-center gap-4 select-none",
+        "pointer-events-none flex items-center justify-center gap-6 sm:gap-9 select-none",
         className
       )}
     >
@@ -57,8 +57,8 @@ export function BinderRings({
           key={idx}
           className="relative flex flex-col items-center"
         >
-          <span className="h-3.5 w-2 rounded-full border-2 border-[#7A94AC] bg-[#FAF6EE]" />
-          <span className="-mt-1 h-1.5 w-2.5 rounded-full bg-[#DCE6F0]" />
+          <span className="h-5 w-2.5 rounded-full border-2 border-[#B88B5E] bg-[#FAF6EE] shadow-[0_2px_0_rgba(142,102,61,0.3)]" />
+          <span className="-mt-1.5 h-2 w-3 rounded-full bg-[#8E663D]/35" />
         </span>
       ))}
     </div>

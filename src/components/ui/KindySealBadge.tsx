@@ -26,29 +26,29 @@ const SEAL_PALETTE: Record<
 > = {
   blue: {
     fill: "#52B3EC",
-    lip: "#006BA0",
-    border: "#2B87C2",
-    innerRing: "#E4F5FE",
+    lip: "#196EA3",
+    border: "#2891CE",
+    innerRing: "#E1F3FE",
     ink: "#0F2033",
   },
   gold: {
     fill: "#FFD84D",
-    lip: "#C99100",
-    border: "#E2AE14",
+    lip: "#C48E00",
+    border: "#E3B210",
     innerRing: "#FFF6CF",
     ink: "#4A3200",
   },
   mint: {
-    fill: "#32B36B",
-    lip: "#1D7F49",
-    border: "#238F53",
-    innerRing: "#E6F7EC",
+    fill: "#167943",
+    lip: "#0F5A31",
+    border: "#116638",
+    innerRing: "#DCF5E5",
     ink: "#FCFEFF",
   },
   coral: {
-    fill: "#F06A6A",
-    lip: "#B94444",
-    border: "#D14F4F",
+    fill: "#F77979",
+    lip: "#B33838",
+    border: "#DA5353",
     innerRing: "#FCEAEA",
     ink: "#FCFEFF",
   },
@@ -59,7 +59,7 @@ const SEAL_SIZES: Record<
   { px: number; iconCls: string; textCls: string }
 > = {
   sm: { px: 34, iconCls: "h-4 w-4", textCls: "text-[11px]" },
-  md: { px: 46, iconCls: "h-5 w-5", textCls: "text-xs" },
+  md: { px: 48, iconCls: "h-5 w-5", textCls: "text-xs" },
   lg: { px: 60, iconCls: "h-6 w-6", textCls: "text-sm" },
 };
 

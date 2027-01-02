@@ -25,6 +25,7 @@ import { KindyMonsterFace2D } from "@/components/brand/KindyMonster2DAssets";
 import { FocusFloatingPill } from "@/components/focus/FocusFloatingPill";
 import { FocusPipProvider } from "@/components/focus/FocusPipProvider";
 import { FocusTimerProvider } from "@/components/focus/FocusTimerProvider";
+import { IconTile, type IconTileTone } from "@/components/ui/IconTile";
 import { cn } from "@/lib/utils";
 
 export interface AppShellUserSummary {
@@ -57,66 +58,77 @@ export function useAppNotifications() {
   return useContext(AppNotificationContext);
 }
 
-const DESKTOP_GROUPS = [
+const DESKTOP_GROUPS: ReadonlyArray<{
+  label: string;
+  items: ReadonlyArray<{
+    href: string;
+    label: string;
+    icon: typeof Home;
+    tone: IconTileTone;
+    iconColor: string;
+  }>;
+}> = [
   {
     label: "Utama",
     items: [
-      { href: "/home", label: "Home", icon: Home },
-      { href: "/pet", label: "Kamar Kindy", icon: BedDouble },
+      { href: "/home", label: "Home", icon: Home, tone: "sky", iconColor: "#006BA0" },
+      { href: "/pet", label: "Kamar Kindy", icon: BedDouble, tone: "gold", iconColor: "#C48E00" },
     ],
   },
   {
     label: "Produktivitas",
     items: [
-      { href: "/calendar", label: "Calendar", icon: Calendar },
-      { href: "/task", label: "Task", icon: SquareCheck },
-      { href: "/focus", label: "Focus", icon: Timer },
-      { href: "/notes", label: "Notes", icon: NotebookPen },
+      { href: "/calendar", label: "Calendar", icon: Calendar, tone: "peach", iconColor: "#BE6830" },
+      { href: "/task", label: "Task", icon: SquareCheck, tone: "lavender", iconColor: "#6E59D1" },
+      { href: "/focus", label: "Focus", icon: Timer, tone: "sky", iconColor: "#196EA3" },
+      { href: "/notes", label: "Notes", icon: NotebookPen, tone: "gold", iconColor: "#B38000" },
     ],
   },
   {
     label: "Keseharian",
     items: [
-      { href: "/wellness", label: "Wellness", icon: Droplets },
-      { href: "/wallet", label: "Wallet", icon: Wallet },
+      { href: "/wellness", label: "Wellness", icon: Droplets, tone: "mint", iconColor: "#167943" },
+      { href: "/wallet", label: "Wallet", icon: Wallet, tone: "coral", iconColor: "#B33838" },
     ],
   },
-] as const;
+];
 
-const MENU_SHEET_ITEMS = [
+const MENU_SHEET_ITEMS: ReadonlyArray<{
+  href: string;
+  label: string;
+  desc: string;
+  icon: typeof NotebookPen;
+  tone: IconTileTone;
+}> = [
   {
     href: "/notes",
     label: "Notes",
-    desc: "Catatan privat & folder bebas AI",
+    desc: "Catatan privat & folder pastel rapi",
     icon: NotebookPen,
-    accentBg: "#E9F6FE",
-    accentBorder: "#7EBCE0",
+    tone: "gold",
   },
   {
     href: "/calendar",
     label: "Calendar",
     desc: "Kalender mood, jadwal & pengingat",
     icon: Calendar,
-    accentBg: "#E9F6FE",
-    accentBorder: "#7EBCE0",
+    tone: "peach",
   },
   {
     href: "/wellness",
     label: "Wellness",
     desc: "Air minum, makan, tidur & gerak",
     icon: Droplets,
-    accentBg: "#E9F6FE",
-    accentBorder: "#7EBCE0",
+    tone: "mint",
   },
   {
     href: "/wallet",
     label: "Wallet",
     desc: "Pemasukan, pengeluaran & kantong",
     icon: Wallet,
-    accentBg: "#E9F6FE",
-    accentBorder: "#7EBCE0",
+    tone: "lavender",
   },
-] as const;
+];
 
 export function AppShell({
   userId,
@@ -187,13 +199,13 @@ export function AppShell({
     >
       <FocusTimerProvider userId={userId}>
         <FocusPipProvider>
-          <div className="flex min-h-screen w-full flex-col bg-[#EAF1F7] text-[#0F2033] lg:flex-row">
+          <div className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#D8E7F3] text-[#0F2033] lg:flex-row">
             {/* Desktop Collapsible Sidebar (>= lg) */}
             <aside
               data-tour="main-nav"
               aria-label="Navigasi utama desktop"
               className={cn(
-                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between overflow-y-auto border-r-2 border-[#DCE6F0] bg-[#FCFEFF] py-4 transition-[width] duration-200 lg:flex",
+                "sticky top-0 z-30 hidden h-screen shrink-0 flex-col justify-between overflow-y-auto border-r-2 border-[#C5D6E6] bg-[#FCFEFF] py-4 transition-[width] duration-200 lg:flex",
                 collapsed ? "w-[80px] px-2.5" : "w-[252px] px-4"
               )}
             >
@@ -231,7 +243,7 @@ export function AppShell({
                         title="Lipat sidebar"
                         className="duo-btn-secondary inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full"
                       >
-                        <PanelLeftClose className="h-4 w-4" />
+                        <PanelLeftClose className="h-4 w-4" strokeWidth={2.2} />
                       </button>
                     </>
                   )}
@@ -241,11 +253,11 @@ export function AppShell({
                 {DESKTOP_GROUPS.map((group) => (
                   <div key={group.label} className="space-y-1">
                     {!collapsed && (
-                      <p className="px-3 font-mono text-[10px] font-bold uppercase tracking-wider text-[#3C5269]">
+                      <p className="px-3 font-mono text-[10px] font-bold uppercase tracking-wider text-[#3C5269]/80">
                         {group.label}
                       </p>
                     )}
-                    <div className="space-y-0.5">
+                    <div className="space-y-1">
                       {group.items.map((item) => {
                         const Icon = item.icon;
                         const active = pathname.startsWith(item.href);
@@ -255,14 +267,28 @@ export function AppShell({
                             href={item.href}
                             title={collapsed ? item.label : undefined}
                             className={cn(
-                              "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-bold transition-colors",
+                              "flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-bold transition-all",
                               collapsed && "justify-center px-0",
                               active
-                                ? "duo-card-active rounded-full text-[#004E75]"
-                                : "border-2 border-transparent text-[#3C5269] hover:border-[#DCE6F0] hover:bg-[#E9F6FE]/70 hover:text-[#004E75]"
+                                ? "border-2 border-[#52B3EC] border-b-[4px] border-b-[#196EA3] bg-[#E1F3FE] text-[#00527D] active:translate-y-[2px] active:border-b-2"
+                                : "border-2 border-transparent text-[#3C5269] hover:bg-[#EAF3FA] hover:text-[#0F2033]"
                             )}
                           >
-                            <Icon className="h-4 w-4 shrink-0" />
+                            {active ? (
+                              <IconTile
+                                icon={Icon}
+                                tone={item.tone}
+                                size="sm"
+                                className="!h-7 !w-7 !rounded-xl"
+                              />
+                            ) : (
+                              <span
+                                style={{ color: item.iconColor }}
+                                className="inline-flex h-7 w-7 shrink-0 items-center justify-center"
+                              >
+                                <Icon className="h-[19px] w-[19px]" strokeWidth={2.4} />
+                              </span>
+                            )}
                             {!collapsed && <span>{item.label}</span>}
                           </Link>
                         );
@@ -278,22 +304,24 @@ export function AppShell({
                 href="/settings"
                 title={collapsed ? "Account Settings" : undefined}
                 className={cn(
-                  "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-bold transition-colors",
+                  "flex items-center gap-3 rounded-2xl px-3 py-2 text-sm font-bold transition-all",
                   collapsed && "justify-center px-0",
                   pathname.startsWith("/settings")
-                    ? "duo-card-active rounded-full text-[#004E75]"
-                    : "border-2 border-transparent text-[#3C5269] hover:border-[#DCE6F0] hover:bg-[#E9F6FE]/70 hover:text-[#004E75]"
+                    ? "border-2 border-[#52B3EC] border-b-[4px] border-b-[#196EA3] bg-[#E1F3FE] text-[#00527D] active:translate-y-[2px] active:border-b-2"
+                    : "border-2 border-transparent text-[#3C5269] hover:bg-[#EAF3FA] hover:text-[#0F2033]"
                 )}
               >
-                <Settings className="h-4 w-4 shrink-0" />
+                <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center text-[#006BA0]">
+                  <Settings className="h-[19px] w-[19px]" strokeWidth={2.4} />
+                </span>
                 {!collapsed && <span>Account Settings</span>}
               </Link>
             </div>
           </aside>
 
           {/* Mobile Sticky Light Floating Pill Header (< lg) */}
-          <div className="sticky top-0 z-20 bg-[#EAF1F7]/90 px-3 pt-2.5 pb-1.5 backdrop-blur-sm lg:hidden">
-            <header className="duo-card mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-2">
+          <div className="sticky top-0 z-20 bg-[#D8E7F3]/90 px-3 pt-2.5 pb-1.5 backdrop-blur-sm lg:hidden">
+            <header className="kindy-surface-card mx-auto flex max-w-5xl items-center justify-between gap-2 rounded-full py-1.5 pr-1.5 pl-2">
               {/* Left: Compact User Avatar + @username */}
               {userSummary ? (
                 <Link
@@ -306,10 +334,10 @@ export function AppShell({
                       alt={userSummary.fullName}
                       width={32}
                       height={32}
-                      className="h-8 w-8 shrink-0 rounded-full border-2 border-[#7A94AC] object-cover"
+                      className="h-8 w-8 shrink-0 rounded-full border-2 border-[#52B3EC] object-cover"
                     />
                   ) : (
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#7EBCE0] bg-[#E4F5FE] font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#004E75]">
+                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-[#52B3EC] bg-[#E1F3FE] font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#00527D]">
                       {initialLetter}
                     </span>
                   )}
@@ -331,9 +359,9 @@ export function AppShell({
                   aria-label="Buka notifikasi"
                   className="duo-btn-secondary relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full"
                 >
-                  <Bell className="h-4 w-4" />
+                  <Bell className="h-4 w-4 text-[#006BA0]" strokeWidth={2.3} />
                   {unreadCount > 0 && (
-                    <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-[#FCFEFF] bg-[#006BA0]" />
+                    <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full border border-[#FCFEFF] bg-[#F77979]" />
                   )}
                 </button>
 
@@ -342,7 +370,7 @@ export function AppShell({
                   aria-label="Account Settings"
                   className="duo-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-full"
                 >
-                  <Settings className="h-4 w-4" />
+                  <Settings className="h-4 w-4 text-[#3C5269]" strokeWidth={2.3} />
                 </Link>
               </div>
             </header>
@@ -364,13 +392,11 @@ export function AppShell({
                   transition={{ duration: 0.16 }}
                   role="dialog"
                   aria-label="Pusat Notifikasi Kindy"
-                  className="duo-card fixed right-4 top-[72px] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] p-4 lg:right-8 lg:top-20"
+                  className="kindy-surface-card fixed right-4 top-[72px] z-50 w-[min(22rem,calc(100vw-2rem))] rounded-[24px] p-4 shadow-[0_8px_24px_rgba(15,32,51,0.14)] lg:right-8 lg:top-20"
                 >
                   <div className="mb-3 flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#7EBCE0] bg-[#E4F5FE]">
-                        <Bell className="h-3.5 w-3.5 text-[#006BA0]" />
-                      </span>
+                      <IconTile icon={Bell} tone="sky" size="sm" />
                       <span className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                         Pengingat &amp; Info
                       </span>
@@ -386,15 +412,15 @@ export function AppShell({
                   </div>
 
                   {notifs.length === 0 ? (
-                    <div className="rounded-2xl border-2 border-dashed border-[#C4D4E4] bg-[#F3F7FB] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
+                    <div className="rounded-2xl border-2 border-dashed border-[#C5D6E6] bg-[#F4F8FC] px-3.5 py-5 text-center text-xs font-medium text-[#3C5269]">
                       Belum ada notifikasi baru. Semuanya aman terkendali.
                     </div>
                   ) : (
-                    <ul className="max-h-72 space-y-2 overflow-y-auto pr-1">
+                    <ul className="kindy-grouped-list max-h-72 overflow-y-auto border border-[#E6EEF5]">
                       {notifs.map((n) => (
                         <li
                           key={n.id}
-                          className="rounded-2xl border-2 border-[#DCE6F0] border-b-[3px] border-b-[#C4D4E4] bg-[#F3F7FB] p-3 text-xs"
+                          className="bg-[#FCFEFF] p-3 text-xs transition-colors hover:bg-[#F3F8FC]"
                         >
                           {n.actionUrl ? (
                             <Link
@@ -435,18 +461,34 @@ export function AppShell({
             </main>
           </div>
 
-          {/* Mobile Floating 5-Slot Dock with Raised Center Mascot Emblems (< lg) */}
+          {/* Mobile Floating 5-Slot Chunky-Playful Dock with Raised Center Mascot Medal (< lg) */}
           <nav
             data-tour="main-nav"
             aria-label="Navigasi bawah mobile"
             className="fixed inset-x-3 bottom-3.5 z-30 mx-auto max-w-md pb-[env(safe-area-inset-bottom)] lg:hidden"
           >
-            <div className="duo-card grid grid-cols-5 items-end rounded-full px-2 pt-1.5 pb-1.5">
-              {/* Slot 1: Home */}
+            <div className="grid grid-cols-5 items-end rounded-[28px] border-2 border-[#C8D8E6] bg-[#FCFEFF] px-2 pt-1.5 pb-1.5 shadow-[0_6px_0_rgba(15,32,51,0.08)]">
+              {/* Slot 1 & 2: Home & Task */}
               {(
                 [
-                  { href: "/home", label: "Home", icon: Home },
-                  { href: "/task", label: "Task", icon: SquareCheck },
+                  {
+                    href: "/home",
+                    label: "Home",
+                    icon: Home,
+                    color: "#006BA0",
+                    activeBg: "#E1F3FE",
+                    activeBorder: "#52B3EC",
+                    activeLip: "#196EA3",
+                  },
+                  {
+                    href: "/task",
+                    label: "Task",
+                    icon: SquareCheck,
+                    color: "#6E59D1",
+                    activeBg: "#EFEBFF",
+                    activeBorder: "#9B87F5",
+                    activeLip: "#6E59D1",
+                  },
                 ] as const
               ).map((item) => {
                 const Icon = item.icon;
@@ -458,21 +500,29 @@ export function AppShell({
                     className="flex flex-col items-center justify-center gap-0.5 py-0.5"
                   >
                     <span
+                      style={{
+                        color: item.color,
+                        ...(active
+                          ? {
+                              backgroundColor: item.activeBg,
+                              borderColor: item.activeBorder,
+                              borderBottomColor: item.activeLip,
+                            }
+                          : {}),
+                      }}
                       className={cn(
-                        "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
-                        active
-                          ? "border-2 border-[#52B3EC] border-b-[3px] border-b-[#006BA0] bg-[#E4F5FE] text-[#004E75]"
-                          : "text-[#3C5269]"
+                        "inline-flex items-center justify-center rounded-2xl px-3.5 py-1 transition-all",
+                        active && "border-2 border-b-[3px]"
                       )}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="h-[18px] w-[18px]" strokeWidth={2.4} />
                     </span>
                     <span
                       className={cn(
                         "text-[10px] leading-tight",
                         active
                           ? "font-extrabold text-[#0F2033]"
-                          : "font-semibold text-[#3C5269]"
+                          : "font-bold text-[#3C5269]"
                       )}
                     >
                       {item.label}
@@ -489,14 +539,14 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "-mt-7 inline-flex h-13 w-13 items-center justify-center overflow-hidden rounded-full border-2 border-b-[4px] bg-[#52B3EC] transition-transform active:translate-y-[2px]",
+                    "-mt-7 inline-flex h-14 w-14 items-center justify-center overflow-hidden rounded-full border-2 border-b-[5px] bg-[#52B3EC] shadow-[0_3px_0_rgba(15,32,51,0.08)] transition-transform active:translate-y-[2px]",
                     pathname.startsWith("/pet")
-                      ? "border-[#006BA0] border-b-[#004E75]"
-                      : "border-[#2B87C2] border-b-[#006BA0]"
+                      ? "border-[#006BA0] border-b-[#003B5A]"
+                      : "border-[#2891CE] border-b-[#196EA3]"
                   )}
                 >
                   <KindyMonsterFace2D
-                    size={48}
+                    size={52}
                     mood="icon"
                     title="Kamar Kindy"
                     className="h-full w-full"
@@ -506,8 +556,8 @@ export function AppShell({
                   className={cn(
                     "text-[10px] leading-tight",
                     pathname.startsWith("/pet")
-                      ? "font-extrabold text-[#0F2033]"
-                      : "font-semibold text-[#3C5269]"
+                      ? "font-extrabold text-[#00527D]"
+                      : "font-bold text-[#3C5269]"
                   )}
                 >
                   Kindy
@@ -521,20 +571,19 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
-                    pathname.startsWith("/focus")
-                      ? "border-2 border-[#52B3EC] border-b-[3px] border-b-[#006BA0] bg-[#E4F5FE] text-[#004E75]"
-                      : "text-[#3C5269]"
+                    "inline-flex items-center justify-center rounded-2xl px-3.5 py-1 text-[#C48E00] transition-all",
+                    pathname.startsWith("/focus") &&
+                      "border-2 border-[#E3B210] border-b-[3px] border-b-[#C48E00] bg-[#FFF3BF] text-[#4A3200]"
                   )}
                 >
-                  <Timer className="h-4 w-4" />
+                  <Timer className="h-[18px] w-[18px]" strokeWidth={2.4} />
                 </span>
                 <span
                   className={cn(
                     "text-[10px] leading-tight",
                     pathname.startsWith("/focus")
                       ? "font-extrabold text-[#0F2033]"
-                      : "font-semibold text-[#3C5269]"
+                      : "font-bold text-[#3C5269]"
                   )}
                 >
                   Focus
@@ -551,20 +600,19 @@ export function AppShell({
               >
                 <span
                   className={cn(
-                    "inline-flex items-center justify-center rounded-full px-3.5 py-1 transition-colors",
-                    menuOpen || isMenuRoute
-                      ? "border-2 border-[#006BA0] border-b-[3px] border-b-[#004E75] bg-[#E4F5FE] text-[#0F2033]"
-                      : "text-[#3C5269]"
+                    "inline-flex items-center justify-center rounded-2xl px-3.5 py-1 text-[#167943] transition-all",
+                    (menuOpen || isMenuRoute) &&
+                      "border-2 border-[#167943] border-b-[3px] border-b-[#0F5A31] bg-[#DCF5E5] text-[#14532D]"
                   )}
                 >
-                  <LayoutGrid className="h-4 w-4" />
+                  <LayoutGrid className="h-[18px] w-[18px]" strokeWidth={2.4} />
                 </span>
                 <span
                   className={cn(
                     "text-[10px] leading-tight",
                     menuOpen || isMenuRoute
                       ? "font-extrabold text-[#0F2033]"
-                      : "font-semibold text-[#3C5269]"
+                      : "font-bold text-[#3C5269]"
                   )}
                 >
                   Menu
@@ -573,7 +621,7 @@ export function AppShell({
             </div>
           </nav>
 
-          {/* Bottom Sheet Menu (Mobile v4.1) */}
+          {/* Bottom Sheet Menu (Mobile) */}
           <AnimatePresence>
             {menuOpen && (
               <motion.div
@@ -589,7 +637,7 @@ export function AppShell({
                   exit={{ y: 40, opacity: 0 }}
                   transition={{ duration: 0.22 }}
                   onClick={(e) => e.stopPropagation()}
-                  className="duo-card w-full max-w-md rounded-[28px] bg-[#FCFEFF] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
+                  className="kindy-surface-card w-full max-w-md rounded-[28px] bg-[#FCFEFF] p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]"
                 >
                   <div className="mb-4 flex items-center justify-between">
                     <div>
@@ -610,25 +658,16 @@ export function AppShell({
                     </button>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2.5">
-                    {MENU_SHEET_ITEMS.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setMenuOpen(false)}
-                          className="duo-card flex items-center gap-3.5 rounded-2xl p-3.5 transition-colors hover:bg-[#F3F7FB]"
-                        >
-                          <span
-                            style={{
-                              backgroundColor: item.accentBg,
-                              borderColor: item.accentBorder,
-                            }}
-                            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-2 text-[#006BA0]"
-                          >
-                            <Icon className="h-5 w-5" />
-                          </span>
+                  <div className="kindy-grouped-list border border-[#E6EEF5]">
+                    {MENU_SHEET_ITEMS.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setMenuOpen(false)}
+                        className="flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-[#F3F8FC]"
+                      >
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          <IconTile icon={item.icon} tone={item.tone} size="md" />
                           <div className="min-w-0">
                             <p className="font-[family-name:var(--font-fredoka)] text-sm font-bold text-[#0F2033]">
                               {item.label}
@@ -637,19 +676,22 @@ export function AppShell({
                               {item.desc}
                             </p>
                           </div>
-                        </Link>
-                      );
-                    })}
+                        </div>
+                        <span className="kindy-tile-press inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border-[#C8D8E6] border-b-[#9FB7CC] bg-[#FCFEFF] text-xs font-extrabold text-[#006BA0]">
+                          →
+                        </span>
+                      </Link>
+                    ))}
                   </div>
 
-                  <div className="mt-4 border-t-2 border-[#DCE6F0] pt-3">
+                  <div className="mt-4 pt-1">
                     <Link
                       href="/settings"
                       onClick={() => setMenuOpen(false)}
                       className="duo-btn-secondary flex items-center justify-between rounded-full px-4 py-3 text-sm font-bold"
                     >
                       <span className="inline-flex items-center gap-2.5">
-                        <Settings className="h-4 w-4 text-[#006BA0]" />
+                        <Settings className="h-4 w-4 text-[#006BA0]" strokeWidth={2.3} />
                         <span>Account Settings</span>
                       </span>
                       <span className="text-xs text-[#3C5269]">→</span>

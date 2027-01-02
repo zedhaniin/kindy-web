@@ -28,39 +28,39 @@ const TONE_STYLES: Record<
   }
 > = {
   blue: {
-    trackBg: "#E4F1FA",
-    trackBorder: "#C5DFF0",
+    trackBg: "#E1F3FE",
+    trackBorder: "#B4DDF6",
     fillBg: "#006BA0",
-    fillLip: "#004E75",
-    labelInk: "#0F2033",
+    fillLip: "#003B5A",
+    labelInk: "#00527D",
   },
   gold: {
     trackBg: "#FFF6CF",
-    trackBorder: "#F2D572",
+    trackBorder: "#F0D164",
     fillBg: "#FFD84D",
-    fillLip: "#C99100",
+    fillLip: "#C48E00",
     labelInk: "#4A3200",
   },
   mint: {
-    trackBg: "#E6F7EC",
-    trackBorder: "#A9DFBF",
-    fillBg: "#32B36B",
-    fillLip: "#1D7F49",
+    trackBg: "#DCF5E5",
+    trackBorder: "#9AD9B3",
+    fillBg: "#167943",
+    fillLip: "#0F5A31",
     labelInk: "#14532D",
   },
   coral: {
     trackBg: "#FCEAEA",
-    trackBorder: "#F4B8B8",
-    fillBg: "#F06A6A",
-    fillLip: "#B94444",
+    trackBorder: "#F4B0B0",
+    fillBg: "#F77979",
+    fillLip: "#B33838",
     labelInk: "#7F1D1D",
   },
 };
 
 const HEIGHT_PX: Record<"sm" | "md" | "lg", number> = {
-  sm: 10,
-  md: 14,
-  lg: 20,
+  sm: 11,
+  md: 16,
+  lg: 22,
 };
 
 /**

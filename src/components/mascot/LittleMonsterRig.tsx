@@ -16,6 +16,8 @@ const EMPTY_EQUIPPED: EquippedAccessories = {
   head: null,
   face: null,
   neck: null,
+  outfit: null,
+  hand: null,
 };
 
 interface LittleMonsterRigProps {
@@ -59,7 +61,19 @@ export function LittleMonsterRig({
     accBowtie: `${uid}-acc-bowtie`,
     accScarf: `${uid}-acc-scarf`,
     accHp: `${uid}-acc-hp`,
+    accBucket: `${uid}-acc-bucket`,
+    accPlush: `${uid}-acc-plush`,
+    accLanternGlow: `${uid}-acc-lantern-glow`,
+    accJournal: `${uid}-acc-journal`,
+    outfitTux: `${uid}-outfit-tux`,
+    outfitDress: `${uid}-outfit-dress`,
+    outfitSoccerStripe: `${uid}-outfit-soccer-stripe`,
+    outfitBballRed: `${uid}-outfit-bball-red`,
+    accLollipop: `${uid}-acc-lollipop`,
+    accCone: `${uid}-acc-cone`,
     bodyClip: `${uid}-body-clip`,
+    soccerClip: `${uid}-soccer-clip`,
+    bballClip: `${uid}-bball-clip`,
     biscuitMask: `${uid}-biscuit-mask`,
     softShadow: `${uid}-soft-shadow`,
   };
@@ -83,6 +97,7 @@ export function LittleMonsterRig({
   const leftFootRef = useRef<SVGGElement>(null);
   const rightFootRef = useRef<SVGGElement>(null);
   const leftArmRef = useRef<SVGGElement>(null);
+  const handAccessoryFrontRef = useRef<SVGGElement>(null);
   const rightArmRef = useRef<SVGGElement>(null);
   const faceGroupRef = useRef<SVGGElement>(null);
   const leftBrowRef = useRef<SVGRectElement>(null);
@@ -205,6 +220,22 @@ export function LittleMonsterRig({
         leftArmRef.current.setAttribute(
           "transform",
           `translate(${(116 + p.leftArmX).toFixed(2)} ${(202 + p.leftArmY).toFixed(2)}) rotate(${p.leftArmAngle.toFixed(2)}) translate(-116 -202)`
+        );
+      }
+      if (handAccessoryFrontRef.current) {
+        const hideForTwoHandProp =
+          p.propMode === "mochi" || p.propMode === "milk"
+            ? Math.max(0, 1 - p.propOpacity * 1.4)
+            : 1;
+        const gentleCradle =
+          -p.leftArmAngle * 0.22 + Math.sin(timeSec * 2.2 - 0.35) * 2.2;
+        handAccessoryFrontRef.current.setAttribute(
+          "transform",
+          `translate(86 256) rotate(${gentleCradle.toFixed(2)}) translate(-86 -256)`
+        );
+        handAccessoryFrontRef.current.setAttribute(
+          "opacity",
+          hideForTwoHandProp.toFixed(3)
         );
       }
       if (rightArmRef.current) {
@@ -586,9 +617,67 @@ export function LittleMonsterRig({
           <stop offset="65%" stopColor="#E7F2FA" />
           <stop offset="100%" stopColor="#BED8EC" />
         </radialGradient>
+        <radialGradient id={ids.accBucket} cx="36%" cy="22%" r="78%">
+          <stop offset="0%" stopColor="#F5FBFF" />
+          <stop offset="56%" stopColor="#CBE9FA" />
+          <stop offset="100%" stopColor="#94CBEB" />
+        </radialGradient>
+        <radialGradient id={ids.accPlush} cx="36%" cy="24%" r="76%">
+          <stop offset="0%" stopColor="#FFFDF7" />
+          <stop offset="60%" stopColor="#FBF0D9" />
+          <stop offset="100%" stopColor="#E6D1AE" />
+        </radialGradient>
+        <radialGradient id={ids.accLanternGlow} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#FFF3B0" stopOpacity="0.88" />
+          <stop offset="55%" stopColor="#FEE88C" stopOpacity="0.32" />
+          <stop offset="100%" stopColor="#FEE88C" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id={ids.accJournal} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#A6D9F7" />
+          <stop offset="65%" stopColor="#77BCE7" />
+          <stop offset="100%" stopColor="#569BC8" />
+        </linearGradient>
+
+        {/* Soft-matte Outfit & Sweet Handheld Gradients */}
+        <linearGradient id={ids.outfitTux} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#233E5B" />
+          <stop offset="55%" stopColor="#162B42" />
+          <stop offset="100%" stopColor="#0E1E30" />
+        </linearGradient>
+        <linearGradient id={ids.outfitDress} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#FDE2EB" />
+          <stop offset="52%" stopColor="#F7BDD0" />
+          <stop offset="100%" stopColor="#E79AB5" />
+        </linearGradient>
+        <linearGradient id={ids.outfitSoccerStripe} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#4CAEEB" />
+          <stop offset="50%" stopColor="#8FD6FB" />
+          <stop offset="100%" stopColor="#4CAEEB" />
+        </linearGradient>
+        <linearGradient id={ids.outfitBballRed} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#E53244" />
+          <stop offset="55%" stopColor="#CE2032" />
+          <stop offset="100%" stopColor="#A91625" />
+        </linearGradient>
+        <radialGradient id={ids.accLollipop} cx="35%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#FFE1EC" />
+          <stop offset="55%" stopColor="#F7A2BE" />
+          <stop offset="100%" stopColor="#E07B9D" />
+        </radialGradient>
+        <linearGradient id={ids.accCone} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#F4D399" />
+          <stop offset="58%" stopColor="#DFB067" />
+          <stop offset="100%" stopColor="#BF893E" />
+        </linearGradient>
 
         <clipPath id={ids.bodyClip}>
           <path d="M 200 96 C 248 96 276 132 287 186 C 299 242 308 286 278 308 C 254 324 226 324 200 324 C 174 324 146 324 122 308 C 92 286 101 242 113 186 C 124 132 152 96 200 96 Z" />
+        </clipPath>
+        <clipPath id={ids.soccerClip}>
+          <path d="M 94 205 Q 134 211 172 211 L 200 229 L 228 211 Q 266 211 306 205 L 312 332 L 88 332 Z" />
+        </clipPath>
+        <clipPath id={ids.bballClip}>
+          <path d="M 134 207 Q 146 202 159 206 L 200 237 L 241 206 Q 254 202 266 207 C 269 229 280 245 308 250 L 314 332 L 86 332 L 92 250 C 120 245 131 229 134 207 Z" />
         </clipPath>
 
         {/* Luminance mask uses SVG standard #FFFFFF / #000000 */}
@@ -739,6 +828,281 @@ export function LittleMonsterRig({
             fill="#E3F5FE"
             opacity="0.62"
           />
+
+          {/* OUTFIT SLOT (Clipped cleanly to pear-mochi body so clothes hug Kindy & receive 2.5D shading) */}
+          {equippedAccessories.outfit === "tuxedo" && (
+            <g>
+              <path
+                d="M 94 205 Q 200 218 306 205 L 312 332 L 88 332 Z"
+                fill={`url(#${ids.outfitTux})`}
+              />
+              <path d="M 164 206 L 236 206 L 200 278 Z" fill="#F8FAFC" />
+              <line x1="200" y1="218" x2="200" y2="275" stroke="#D5E2EE" strokeWidth="1.6" />
+              <path
+                d="M 162 206 L 146 232 L 160 238 L 154 248 L 200 282 L 164 206 Z"
+                fill="#2B4B6E"
+              />
+              <path
+                d="M 238 206 L 254 232 L 240 238 L 246 248 L 200 282 L 236 206 Z"
+                fill="#2B4B6E"
+              />
+              <line x1="200" y1="280" x2="200" y2="328" stroke="#0C1928" strokeWidth="2.2" />
+              <circle cx="200" cy="292" r="4.2" fill="#FEE88C" stroke="#CFA93D" strokeWidth="1" />
+              <circle cx="200" cy="310" r="4.2" fill="#FEE88C" stroke="#CFA93D" strokeWidth="1" />
+              <path d="M 238 250 L 250 241 L 259 250 Z" fill="#FCFEFF" />
+              <line x1="234" y1="250" x2="262" y2="250" stroke="#31547A" strokeWidth="2.6" strokeLinecap="round" />
+              {!equippedAccessories.neck && (
+                <g transform="translate(200 218)">
+                  <path d="M -3 0 L -18 -7 C -21 -3 -21 5 -18 8 L -3 2 Z" fill="#0F2033" />
+                  <path d="M 3 0 L 18 -7 C 21 -3 21 5 18 8 L 3 2 Z" fill="#0F2033" />
+                  <rect x="-4.5" y="-4" width="9" height="9" rx="3.5" fill="#233E5B" />
+                </g>
+              )}
+            </g>
+          )}
+
+          {equippedAccessories.outfit === "dress" && (
+            <g>
+              <path
+                d="M 94 205 Q 200 220 306 205 L 314 332 L 86 332 Z"
+                fill={`url(#${ids.outfitDress})`}
+              />
+              <path
+                d="M 136 208 C 148 225 178 228 200 216 C 222 228 252 225 264 208 C 244 214 156 214 136 208 Z"
+                fill="#FFF8F1"
+              />
+              <g stroke="#DE89A7" strokeWidth="2" strokeLinecap="round" opacity="0.45">
+                <line x1="146" y1="260" x2="136" y2="320" />
+                <line x1="173" y1="262" x2="169" y2="322" />
+                <line x1="200" y1="263" x2="200" y2="323" />
+                <line x1="227" y1="262" x2="231" y2="322" />
+                <line x1="254" y1="260" x2="264" y2="320" />
+              </g>
+              <path
+                d="M 98 244 Q 200 258 302 244"
+                fill="none"
+                stroke="#FEE88C"
+                strokeWidth="12"
+                strokeLinecap="round"
+              />
+              <path d="M 197 252 L 185 268" stroke="#F5D35E" strokeWidth="5" strokeLinecap="round" />
+              <path d="M 203 252 L 215 268" stroke="#F5D35E" strokeWidth="5" strokeLinecap="round" />
+              <path
+                d="M 197 251 L 178 242 C 174 247 174 256 179 260 L 197 254 Z"
+                fill="#FFF3B8"
+                stroke="#E5C050"
+                strokeWidth="1.2"
+              />
+              <path
+                d="M 203 251 L 222 242 C 226 247 226 256 221 260 L 203 254 Z"
+                fill="#FFF3B8"
+                stroke="#E5C050"
+                strokeWidth="1.2"
+              />
+              <rect
+                x="195"
+                y="246.5"
+                width="10"
+                height="11"
+                rx="4.5"
+                fill="#FEE88C"
+                stroke="#E5C050"
+                strokeWidth="1.2"
+              />
+            </g>
+          )}
+
+          {equippedAccessories.outfit === "soccer_jersey" && (
+            <g>
+              <g clipPath={`url(#${ids.soccerClip})`}>
+                <rect x="88" y="204" width="224" height="128" fill="#F8FBFE" />
+                <rect x="130" y="204" width="26" height="128" fill={`url(#${ids.outfitSoccerStripe})`} />
+                <rect x="184" y="204" width="32" height="128" fill={`url(#${ids.outfitSoccerStripe})`} />
+                <rect x="244" y="204" width="26" height="128" fill={`url(#${ids.outfitSoccerStripe})`} />
+                <g transform="translate(169 249)">
+                  <circle cx="0" cy="0" r="8.5" fill="#172B47" />
+                  <path
+                    d="M 0 -6.2 Q 0.4 -0.4 6.2 0 Q 0.4 0.4 0 6.2 Q -0.4 0.4 -6.2 0 Q -0.4 -0.4 0 -6.2 Z"
+                    fill="#FEE88C"
+                  />
+                  <circle cx="0" cy="0" r="1.6" fill="#FCFEFF" />
+                </g>
+                <g transform="translate(200 249)">
+                  <path
+                    d="M -8.5 -9 L 8.5 -9 L 8.5 1 C 8.5 6.8 4 10.5 0 12 C -4 10.5 -8.5 6.8 -8.5 1 Z"
+                    fill="#D8B145"
+                    stroke="#FFF4C2"
+                    strokeWidth="1.4"
+                  />
+                  <path
+                    d="M -4.2 3 L -4.8 -3 L -1.8 -0.8 L 0 -4.8 L 1.8 -0.8 L 4.8 -3 L 4.2 3 Z"
+                    fill="#FFF7D6"
+                  />
+                  <line x1="-3.5" y1="5.8" x2="3.5" y2="5.8" stroke="#FFF7D6" strokeWidth="1.3" strokeLinecap="round" />
+                </g>
+                <g transform="translate(231 250)">
+                  <circle cx="-5.5" cy="-12.5" r="1.5" fill="#D8B145" />
+                  <circle cx="0" cy="-14.6" r="1.8" fill="#D8B145" />
+                  <circle cx="5.5" cy="-12.5" r="1.5" fill="#D8B145" />
+                  <path
+                    d="M -8.5 -9 L 8.5 -9 L 8.5 1 C 8.5 6.5 4.2 9.8 0 11.2 C -4.2 9.8 -8.5 6.5 -8.5 1 Z"
+                    fill="#172B47"
+                    stroke="#D8B145"
+                    strokeWidth="2"
+                  />
+                  <path d="M -7 -1 L 7 -7 L 7 -2 L -7 4 Z" fill="#77CCF8" opacity="0.85" />
+                  <text
+                    x="0"
+                    y="3.5"
+                    textAnchor="middle"
+                    fill="#FFF8DC"
+                    fontSize="9.5"
+                    fontWeight="900"
+                    fontFamily="system-ui, sans-serif"
+                  >
+                    K
+                  </text>
+                </g>
+                <line x1="96" y1="319" x2="304" y2="319" stroke="#172B47" strokeWidth="3" opacity="0.18" />
+              </g>
+              <path
+                d="M 171 211 L 200 230 L 229 211"
+                fill="none"
+                stroke="#172B47"
+                strokeWidth="7.4"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 172 211 L 200 228.5 L 228 211"
+                fill="none"
+                stroke="#85D2FA"
+                strokeWidth="2.4"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+
+          {equippedAccessories.outfit === "basketball_jersey" && (
+            <g>
+              <g clipPath={`url(#${ids.bballClip})`}>
+                <rect x="86" y="204" width="228" height="128" fill={`url(#${ids.outfitBballRed})`} />
+                <g stroke="#8E101E" strokeWidth="1.5" opacity="0.22">
+                  <line x1="138" y1="205" x2="138" y2="328" />
+                  <line x1="158" y1="205" x2="158" y2="328" />
+                  <line x1="178" y1="205" x2="178" y2="328" />
+                  <line x1="200" y1="205" x2="200" y2="328" />
+                  <line x1="222" y1="205" x2="222" y2="328" />
+                  <line x1="242" y1="205" x2="242" y2="328" />
+                  <line x1="262" y1="205" x2="262" y2="328" />
+                </g>
+                <rect x="96" y="246" width="16" height="86" fill="#FFD22B" />
+                <rect x="112" y="246" width="5" height="86" fill="#FCFEFF" />
+                <rect x="288" y="246" width="16" height="86" fill="#FFD22B" />
+                <rect x="283" y="246" width="5" height="86" fill="#FCFEFF" />
+                <text
+                  x="200"
+                  y="262"
+                  textAnchor="middle"
+                  fill="#FFD22B"
+                  fontSize="16.5"
+                  fontWeight="900"
+                  fontStyle="italic"
+                  letterSpacing="1.6"
+                  fontFamily="system-ui, -apple-system, sans-serif"
+                  transform="translate(1.2 1.2)"
+                  opacity="0.7"
+                >
+                  KINDY
+                </text>
+                <text
+                  x="200"
+                  y="262"
+                  textAnchor="middle"
+                  fill="#FCFEFF"
+                  fontSize="16.5"
+                  fontWeight="900"
+                  fontStyle="italic"
+                  letterSpacing="1.6"
+                  fontFamily="system-ui, -apple-system, sans-serif"
+                >
+                  KINDY
+                </text>
+                <text
+                  x="200"
+                  y="305"
+                  textAnchor="middle"
+                  fill="#FFD22B"
+                  fontSize="43"
+                  fontWeight="900"
+                  fontFamily="system-ui, -apple-system, sans-serif"
+                  transform="translate(1.8 1.8)"
+                  opacity="0.75"
+                >
+                  2
+                </text>
+                <text
+                  x="200"
+                  y="305"
+                  textAnchor="middle"
+                  fill="#FCFEFF"
+                  fontSize="43"
+                  fontWeight="900"
+                  fontFamily="system-ui, -apple-system, sans-serif"
+                >
+                  2
+                </text>
+              </g>
+              <path
+                d="M 134 206 C 131 229 120 245 92 250"
+                fill="none"
+                stroke="#FFD22B"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 134 206 C 131 229 120 245 92 250"
+                fill="none"
+                stroke="#FCFEFF"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 266 206 C 269 229 280 245 308 250"
+                fill="none"
+                stroke="#FFD22B"
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 266 206 C 269 229 280 245 308 250"
+                fill="none"
+                stroke="#FCFEFF"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+              />
+              <path d="M 134 207 Q 146 202 159 206" fill="none" stroke="#FFD22B" strokeWidth="3.2" strokeLinecap="round" />
+              <path d="M 241 206 Q 254 202 266 207" fill="none" stroke="#FFD22B" strokeWidth="3.2" strokeLinecap="round" />
+              <path
+                d="M 159 206 L 200 238 L 241 206"
+                fill="none"
+                stroke="#FFD22B"
+                strokeWidth="8.2"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+              <path
+                d="M 160 206 L 200 236.5 L 240 206"
+                fill="none"
+                stroke="#FCFEFF"
+                strokeWidth="2.6"
+                strokeLinejoin="round"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+
           <ellipse
             cx="164"
             cy="145"
@@ -755,6 +1119,14 @@ export function LittleMonsterRig({
             fill={`url(#${ids.bodyAo})`}
           />
         </g>
+
+        {/* Flared Scalloped Skirt Hem for Dress */}
+        {equippedAccessories.outfit === "dress" && (
+          <path
+            d="M 103 295 C 97 308 106 319 124 318 C 138 327 160 328 176 322 C 190 329 210 329 224 322 C 240 328 262 327 276 318 C 294 319 303 308 297 295 C 276 308 242 315 200 315 C 158 315 124 308 103 295 Z"
+            fill="#F4B2C8"
+          />
+        )}
 
         {/* Expressive Face Group */}
         <g ref={faceGroupRef}>
@@ -1022,6 +1394,70 @@ export function LittleMonsterRig({
               />
             </g>
           )}
+
+          {equippedAccessories.face === "star_shades" && (
+            <g filter={`url(#${ids.softShadow})`}>
+              <g transform="translate(160 172)">
+                <path
+                  d="M 0 -24 L 6.8 -8.2 L 24 -6.8 L 10.6 4.4 L 14.8 21.2 L 0 12 L -14.8 21.2 L -10.6 4.4 L -24 -6.8 L -6.8 -8.2 Z"
+                  fill="#FEE88C"
+                  stroke="#D8B03C"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 0 -17.5 L 4.8 -6.2 L 17 -5 L 7.6 3.2 L 10.5 15 L 0 8.5 L -10.5 15 L -7.6 3.2 L -17 -5 L -4.8 -6.2 Z"
+                  fill="#3C5875"
+                  opacity="0.72"
+                />
+                <path d="M -8 -6 Q -2 -11 5 -6" fill="none" stroke="#FCFEFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+              </g>
+              <g transform="translate(240 172)">
+                <path
+                  d="M 0 -24 L 6.8 -8.2 L 24 -6.8 L 10.6 4.4 L 14.8 21.2 L 0 12 L -14.8 21.2 L -10.6 4.4 L -24 -6.8 L -6.8 -8.2 Z"
+                  fill="#FEE88C"
+                  stroke="#D8B03C"
+                  strokeWidth="2.8"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M 0 -17.5 L 4.8 -6.2 L 17 -5 L 7.6 3.2 L 10.5 15 L 0 8.5 L -10.5 15 L -7.6 3.2 L -17 -5 L -4.8 -6.2 Z"
+                  fill="#3C5875"
+                  opacity="0.72"
+                />
+                <path d="M -8 -6 Q -2 -11 5 -6" fill="none" stroke="#FCFEFF" strokeWidth="2.2" strokeLinecap="round" opacity="0.55" />
+              </g>
+              <path
+                d="M 183 168 Q 200 161 217 168"
+                fill="none"
+                stroke="#D8B03C"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+            </g>
+          )}
+
+          {equippedAccessories.face === "heart_stickers" && (
+            <g>
+              <g transform="translate(136 189) rotate(-14)">
+                <path
+                  d="M 0 8 C -8 2 -10 -3 -7.2 -7 C -5 -10 -1.5 -9.5 0 -6.4 C 1.5 -9.5 5 -10 7.2 -7 C 10 -3 8 2 0 8 Z"
+                  fill="#F4A5B5"
+                  stroke="#FCFEFF"
+                  strokeWidth="1.6"
+                />
+              </g>
+              <g transform="translate(263 189) rotate(14)">
+                <path
+                  d="M 0 6.5 C -6.5 1.5 -8 -2.5 -5.8 -5.6 C -4 -8 -1.2 -7.6 0 -5.2 C 1.2 -7.6 4 -8 5.8 -5.6 C 8 -2.5 6.5 1.5 0 6.5 Z"
+                  fill="#FEE88C"
+                  stroke="#FCFEFF"
+                  strokeWidth="1.5"
+                />
+                <circle cx="9.5" cy="4.5" r="2.2" fill="#F4A5B5" />
+              </g>
+            </g>
+          )}
         </g>
 
         {/* NECK SLOT ACCESSORIES (Above Belly, Behind Props & Arms) */}
@@ -1277,6 +1713,55 @@ export function LittleMonsterRig({
               />
             </g>
           )}
+
+          {equippedAccessories.head === "bucket_hat" && (
+            <g filter={`url(#${ids.softShadow})`}>
+              <path
+                d="M 160 100 L 169 66 C 172 58 184 55 200 55 C 216 55 228 58 231 66 L 240 100 Z"
+                fill={`url(#${ids.accBucket})`}
+              />
+              <path
+                d="M 136 108 C 141 92 167 87 200 87 C 233 87 259 92 264 108 C 266 116 239 119 200 119 C 161 119 134 116 136 108 Z"
+                fill="#EBF6FD"
+              />
+              <path
+                d="M 160 95 Q 200 103 240 95"
+                fill="none"
+                stroke="#8CCBF0"
+                strokeWidth="3"
+                strokeLinecap="round"
+              />
+              <g transform="translate(200 77)">
+                <circle cx="0" cy="-1" r="6" fill="#FCFEFF" />
+                <circle cx="-6" cy="1.5" r="4.5" fill="#FCFEFF" />
+                <circle cx="6" cy="1.5" r="4.5" fill="#FCFEFF" />
+                <rect x="-6.5" y="1" width="13" height="5" rx="2.5" fill="#FCFEFF" />
+              </g>
+            </g>
+          )}
+
+          {equippedAccessories.head === "halo_cloud" && (
+            <g filter={`url(#${ids.softShadow})`}>
+              <path
+                d="M 166 72 C 154 72 148 64 150 55 C 152 47 160 42 169 43 C 173 30 186 24 200 25 C 213 26 223 34 226 44 C 238 43 249 50 250 59 C 251 68 243 72 232 72 Z"
+                fill="#FFFDF6"
+              />
+              <ellipse
+                cx="186"
+                cy="40"
+                rx="14"
+                ry="5.5"
+                transform="rotate(-14 186 40)"
+                fill="#FCFEFF"
+                opacity="0.7"
+              />
+              <path
+                d="M 171 78 Q 171 83 176 83 Q 171 83 171 88 Q 171 83 166 83 Q 171 83 171 78 Z"
+                fill="#FEE88C"
+              />
+              <circle cx="228" cy="82" r="3.4" fill="#C6E8F8" />
+            </g>
+          )}
         </g>
 
         {/* Floating Crunchy Cookie Crumbs */}
@@ -1440,6 +1925,123 @@ export function LittleMonsterRig({
             fill="#FCFEFF"
             opacity="0.16"
           />
+
+          {/* ALL HAND SLOT ACCESSORIES (Held Visibly in Front of Kindy's Left Flipper) */}
+          <g ref={handAccessoryFrontRef}>
+            {equippedAccessories.hand === "lollipop" && (
+              <g transform="translate(86 256) rotate(-20)" filter={`url(#${ids.softShadow})`}>
+                <line x1="0" y1="-28" x2="0" y2="22" stroke="#F8FAFC" strokeWidth="6.4" strokeLinecap="round" />
+                <line x1="1.2" y1="-28" x2="1.2" y2="22" stroke="#D7E2EE" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M 0 -22 L -11 -27 L -11 -17 Z" fill="#8CCBF0" />
+                <path d="M 0 -22 L 11 -27 L 11 -17 Z" fill="#8CCBF0" />
+                <circle cx="0" cy="-22" r="3" fill="#52B3EC" />
+                <circle cx="0" cy="-50" r="24" fill={`url(#${ids.accLollipop})`} stroke="#FCFEFF" strokeWidth="2.4" />
+                <path
+                  d="M 0 -50 C 4 -50 6 -46 3 -43 C -1 -39 -9 -41 -10 -48 C -11 -57 -2 -64 7 -62 C 17 -60 21 -48 16 -38 C 12 -31 2 -28 -6 -30"
+                  fill="none"
+                  stroke="#FFF9F0"
+                  strokeWidth="4.4"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M -2 -51 C -6 -53 -6 -58 -1 -60 C 6 -62 14 -57 14 -49"
+                  fill="none"
+                  stroke="#FEE88C"
+                  strokeWidth="3.2"
+                  strokeLinecap="round"
+                />
+                <ellipse cx="-8" cy="-61" rx="6.5" ry="3.2" transform="rotate(-28 -8 -61)" fill="#FCFEFF" opacity="0.7" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "ice_cream" && (
+              <g transform="translate(86 254) rotate(-16)" filter={`url(#${ids.softShadow})`}>
+                <path d="M -16 -8 L 16 -8 L 2.5 28 C 1.5 31 -1.5 31 -2.5 28 Z" fill={`url(#${ids.accCone})`} />
+                <g stroke="#B57E35" strokeWidth="1.4" strokeLinecap="round" opacity="0.55">
+                  <line x1="-11" y1="-4" x2="6" y2="16" />
+                  <line x1="-3" y1="-6" x2="10" y2="9" />
+                  <line x1="11" y1="-4" x2="-6" y2="16" />
+                  <line x1="3" y1="-6" x2="-10" y2="9" />
+                </g>
+                <circle cx="-9" cy="-16" r="13.5" fill="#C6E8D6" />
+                <circle cx="9" cy="-16" r="13.5" fill="#F9C0D1" />
+                <circle cx="0" cy="-30" r="14.5" fill="#FFF6DE" />
+                <ellipse cx="-5" cy="-35" rx="5" ry="2.6" transform="rotate(-24 -5 -35)" fill="#FCFEFF" opacity="0.75" />
+                <path d="M -18 -10 Q -12 -3 -6 -10 Q 0 -3 6 -10 Q 12 -3 18 -10" fill="none" stroke="#F6D5DF" strokeWidth="3.2" strokeLinecap="round" />
+                <line x1="-8" y1="-28" x2="-4" y2="-25" stroke="#8CCBF0" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="5" y1="-31" x2="9" y2="-28" stroke="#F493AC" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="0" y1="-22" x2="4" y2="-20" stroke="#7AC69E" strokeWidth="2.4" strokeLinecap="round" />
+                <line x1="-11" y1="-16" x2="-8" y2="-13" stroke="#FEE88C" strokeWidth="2.4" strokeLinecap="round" />
+                <circle cx="1" cy="-45" r="4.6" fill="#E85A6B" />
+                <circle cx="-0.5" cy="-46.5" r="1.4" fill="#FCFEFF" opacity="0.7" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "clover_umbrella" && (
+              <g transform="translate(86 256) rotate(-14)" filter={`url(#${ids.softShadow})`}>
+                <path d="M 0 -76 L 0 18 C 0 30 14 30 14 19" fill="none" stroke="#C79E78" strokeWidth="6.2" strokeLinecap="round" />
+                <path
+                  d="M -52 -58 C -50 -92 -24 -108 0 -108 C 24 -108 50 -92 52 -58 C 38 -66 26 -64 16 -56 C 6 -65 -6 -65 -16 -56 C -26 -64 -38 -66 -52 -58 Z"
+                  fill={`url(#${ids.accBeanie})`}
+                />
+                <path d="M 0 -108 Q -15 -84 -16 -56" fill="none" stroke="#8BC2A4" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+                <path d="M 0 -108 Q 15 -84 16 -56" fill="none" stroke="#8BC2A4" strokeWidth="2.4" strokeLinecap="round" opacity="0.7" />
+                <circle cx="0" cy="-111" r="4.5" fill="#FEE88C" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "star_wand" && (
+              <g transform="translate(86 258) rotate(-24)" filter={`url(#${ids.softShadow})`}>
+                <path d="M -1 -54 C -18 -40 -14 -24 -22 -12" fill="none" stroke="#8CCBF0" strokeWidth="5.2" strokeLinecap="round" />
+                <path d="M 2 -52 C 14 -38 11 -26 18 -16" fill="none" stroke="#F4B2A6" strokeWidth="4.2" strokeLinecap="round" />
+                <line x1="0" y1="16" x2="0" y2="-62" stroke="#E0C39E" strokeWidth="7.5" strokeLinecap="round" />
+                <path
+                  d="M 0 -94 L 8 -76 L 27 -74 L 13 -61 L 17 -42 L 0 -52 L -17 -42 L -13 -61 L -27 -74 L -8 -76 Z"
+                  fill={`url(#${ids.hornGrad})`}
+                />
+                <circle cx="-4" cy="-73" r="3.5" fill="#FCFEFF" opacity="0.55" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "glow_lantern" && (
+              <g transform="translate(86 258)" filter={`url(#${ids.softShadow})`}>
+                <circle cx="-4" cy="36" r="42" fill={`url(#${ids.accLanternGlow})`} />
+                <path d="M 4 -6 C 4 -18 -14 -18 -14 -4 L -14 10" fill="none" stroke="#607F9C" strokeWidth="4.2" strokeLinecap="round" />
+                <rect x="-22" y="9" width="36" height="7" rx="3.5" fill="#4E6D8A" />
+                <rect x="-21" y="54" width="34" height="7" rx="3.5" fill="#4E6D8A" />
+                <rect x="-22" y="15" width="36" height="40" rx="13" fill="#FFF6C8" stroke="#E5C45F" strokeWidth="2.2" />
+                <circle cx="-4" cy="35" r="10.5" fill="#FEE88C" />
+                <circle cx="1" cy="32" r="7.8" fill="#FFF6C8" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "mini_plush" && (
+              <g transform="translate(86 254) rotate(-10)" filter={`url(#${ids.softShadow})`}>
+                <circle cx="-14" cy="-22" r="8.5" fill={`url(#${ids.accPlush})`} />
+                <circle cx="14" cy="-22" r="8.5" fill={`url(#${ids.accPlush})`} />
+                <circle cx="-14" cy="-22" r="4.2" fill="#F4C7C3" opacity="0.65" />
+                <circle cx="14" cy="-22" r="4.2" fill="#F4C7C3" opacity="0.65" />
+                <ellipse cx="0" cy="4" rx="22" ry="23" fill={`url(#${ids.accPlush})`} />
+                <ellipse cx="-6" cy="-6" rx="7" ry="4" transform="rotate(-18 -6 -6)" fill="#FCFEFF" opacity="0.55" />
+                <circle cx="-7.5" cy="-1" r="2.6" fill="#0F2033" />
+                <circle cx="7.5" cy="-1" r="2.6" fill="#0F2033" />
+                <ellipse cx="-12.5" cy="4" rx="3.4" ry="2" fill="#F4A8B2" opacity="0.7" />
+                <ellipse cx="12.5" cy="4" rx="3.4" ry="2" fill="#F4A8B2" opacity="0.7" />
+                <path d="M -3.5 4 Q 0 7.5 3.5 4" fill="none" stroke="#0F2033" strokeWidth="2.1" strokeLinecap="round" />
+                <ellipse cx="0" cy="14" rx="8" ry="3.6" fill="#C6E8D6" />
+              </g>
+            )}
+
+            {equippedAccessories.hand === "journal_book" && (
+              <g transform="translate(88 258) rotate(-14)" filter={`url(#${ids.softShadow})`}>
+                <path d="M -5 22 L -5 34 L 0 29 L 5 34 L 5 22 Z" fill="#F4B2A6" />
+                <rect x="-22" y="-24" width="42" height="48" rx="7.5" fill={`url(#${ids.accJournal})`} />
+                <rect x="-22" y="-24" width="9" height="48" rx="4" fill="#5A9FC9" />
+                <rect x="17" y="-20" width="4.5" height="40" rx="2" fill="#FFFDF6" />
+                <path d="M 2 -11 Q 2 -2 11 -2 Q 2 -2 2 7 Q 2 -2 -7 -2 Q 2 -2 2 -11 Z" fill="#FEE88C" />
+              </g>
+            )}
+          </g>
         </g>
         <g ref={rightArmRef}>
           <path

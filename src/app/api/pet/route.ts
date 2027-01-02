@@ -10,11 +10,15 @@ import {
   getMonthlyFreezeQuota,
   resolveEquippedAccessories,
   serializeHeadAndFace,
+  serializeNeckOutfitHand,
   syncAndGetPetStreakState,
 } from "@/lib/pet-streak";
 import {
   type FaceAccessoryId,
+  type HandAccessoryId,
   type HeadAccessoryId,
+  type NeckAccessoryId,
+  type OutfitAccessoryId,
 } from "@/lib/pet-streak-shared";
 import { getLocalDateKey } from "@/lib/timezone";
 
@@ -25,7 +29,7 @@ const petActionSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("equip"),
-    slot: z.enum(["head", "face", "neck"]),
+    slot: z.enum(["head", "face", "neck", "outfit", "hand"]),
     accessoryId: z.string().trim().max(32).nullable(),
   }),
   z.object({
@@ -159,16 +163,40 @@ export async function POST(request: Request) {
         }
       }
 
-      if (data.slot === "neck") {
+      const current = resolveEquippedAccessories(
+        user.equippedAccessoryHead,
+        user.equippedAccessoryNeck
+      );
+
+      if (
+        data.slot === "neck" ||
+        data.slot === "outfit" ||
+        data.slot === "hand"
+      ) {
+        const nextNeck =
+          data.slot === "neck"
+            ? (data.accessoryId as NeckAccessoryId | null)
+            : current.neck;
+        const nextOutfit =
+          data.slot === "outfit"
+            ? (data.accessoryId as OutfitAccessoryId | null)
+            : current.outfit;
+        const nextHand =
+          data.slot === "hand"
+            ? (data.accessoryId as HandAccessoryId | null)
+            : current.hand;
+
         await db
           .update(users)
-          .set({ equippedAccessoryNeck: data.accessoryId })
+          .set({
+            equippedAccessoryNeck: serializeNeckOutfitHand(
+              nextNeck,
+              nextOutfit,
+              nextHand
+            ),
+          })
           .where(eq(users.id, user.id));
       } else {
-        const current = resolveEquippedAccessories(
-          user.equippedAccessoryHead,
-          user.equippedAccessoryNeck
-        );
         const nextHead =
           data.slot === "head"
             ? (data.accessoryId as HeadAccessoryId | null)

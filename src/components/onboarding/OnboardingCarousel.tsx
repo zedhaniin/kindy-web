@@ -65,7 +65,7 @@ export function OnboardingCarousel({ fullName }: { fullName: string }) {
 
   return (
     <div className="kindy-app flex min-h-screen w-full items-center justify-center bg-[#F4F8FC] text-[#0F2033] sm:p-6">
-      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#F8FAFC] sm:min-h-[680px] sm:max-w-[440px] sm:rounded-[36px] sm:border-2 sm:border-[#DCE6F0] sm:border-b-[5px] sm:border-b-[#C4D4E4] sm:shadow-[0_24px_60px_-16px_rgba(15,32,51,0.16)]">
+      <div className="relative flex min-h-screen w-full flex-col overflow-hidden bg-[#F8FAFC] sm:min-h-[680px] sm:max-w-[440px] sm:rounded-[36px] sm:border sm:border-[#D8E5F0] sm:shadow-[0_24px_60px_-16px_rgba(15,32,51,0.16)]">
         <AnimatePresence mode="wait">
           {/* STEP 0: SKY SPLASH SCREEN */}
           {step === 0 && (

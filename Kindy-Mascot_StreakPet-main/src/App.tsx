@@ -8,6 +8,10 @@ import { HeadToHeadVote } from './components/HeadToHeadVote';
 import { LiveMobileMockup } from './components/LiveMobileMockup';
 import { MonsterPlayground } from './components/MonsterPlayground';
 import {
+  KindyRedesignStudio,
+  RedesignView,
+} from './components/redesign/KindyRedesignStudio';
+import {
   ARTWORKS,
   CONCEPTS,
   ConceptId,
@@ -17,7 +21,7 @@ import {
   VoteState,
 } from './data/conceptStudio';
 
-type WorkspaceTab = 'playground' | 'brand' | 'gallery';
+type WorkspaceTab = 'redesign' | 'brand' | 'playground' | 'gallery';
 
 const VOTE_STORAGE_KEY = 'wellness_25d_mascot_vote_v1';
 
@@ -54,7 +58,8 @@ function readStoredVote(): VoteState {
 }
 
 export default function App() {
-  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('brand');
+  const [workspaceTab, setWorkspaceTab] = useState<WorkspaceTab>('redesign');
+  const [redesignView, setRedesignView] = useState<RedesignView>('landing');
   const [externalTapTrigger, setExternalTapTrigger] = useState(0);
   const [viewFilter, setViewFilter] = useState<ViewFilter>('both');
   const [lightboxAssetId, setLightboxAssetId] = useState<string | null>(null);
@@ -118,12 +123,13 @@ export default function App() {
     <div className="min-h-screen bg-[#F4F6F8] text-[#0F2033]">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-[#F4F6F8]/90 backdrop-blur-md border-b border-[#D6E2EE]">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1200px] px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
           <a
             href="#top"
             onClick={(e) => {
               e.preventDefault();
-              handleSwitchWorkspace('playground');
+              setRedesignView('landing');
+              handleSwitchWorkspace('redesign');
             }}
             aria-label="Kindy Beranda"
             className="inline-flex items-center whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0F2033] focus-visible:outline-offset-4 rounded-xl"
@@ -131,110 +137,48 @@ export default function App() {
             <KindyLogo size="sm" />
           </a>
 
-          {workspaceTab === 'playground' ? (
-            <nav
-              aria-label="Playground sections"
-              className="hidden md:flex items-center gap-6 text-sm font-medium text-[#526478]"
-            >
-              <a
-                href="#stage"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Stage
-              </a>
-              <a
-                href="#treats"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Makan &amp; Minum
-              </a>
-              <button
-                type="button"
-                onClick={() => handleSwitchWorkspace('brand')}
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Brand 2D
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchWorkspace('gallery')}
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Galeri Konsep
-              </button>
-            </nav>
-          ) : workspaceTab === 'brand' ? (
-            <nav
-              aria-label="Brand kit sections"
-              className="hidden md:flex items-center gap-6 text-sm font-medium text-[#526478]"
-            >
-              <a
-                href="#brand-logo"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Logo 2D
-              </a>
-              <a
-                href="#brand-mascot"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Maskot 2D
-              </a>
-              <a
-                href="#brand-onboarding"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Onboarding
-              </a>
-              <button
-                type="button"
-                onClick={() => handleSwitchWorkspace('playground')}
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Kamar Kindy
-              </button>
-            </nav>
-          ) : (
-            <nav
-              aria-label="Gallery sections"
-              className="hidden md:flex items-center gap-6 text-sm font-medium text-[#526478]"
-            >
-              <button
-                type="button"
-                onClick={() => handleSwitchWorkspace('playground')}
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Playground
-              </button>
-              <button
-                type="button"
-                onClick={() => handleSwitchWorkspace('brand')}
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Brand 2D
-              </button>
-              <a
-                href="#portraits"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Portraits
-              </a>
-              <a
-                href="#poses"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Pose Sheets
-              </a>
-              <a
-                href="#vote"
-                className="hover:text-[#0F2033] transition-colors whitespace-nowrap shrink-0"
-              >
-                Vote
-              </a>
-            </nav>
-          )}
+          <nav
+            aria-label="Navigasi utama Kindy"
+            className="hidden md:flex items-center gap-6 text-sm font-medium text-[#526478]"
+          >
+            {(
+              [
+                { id: 'redesign', label: 'Redesign Web' },
+                { id: 'brand', label: 'Brand 2D' },
+                { id: 'playground', label: 'Kamar 2.5D' },
+                { id: 'gallery', label: 'Galeri Konsep' },
+              ] as const
+            ).map((nav) => {
+              const isActive = workspaceTab === nav.id;
+              return (
+                <button
+                  key={nav.id}
+                  type="button"
+                  onClick={() => handleSwitchWorkspace(nav.id)}
+                  className={`transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    isActive
+                      ? 'text-[#0F2033] font-semibold'
+                      : 'text-[#526478] hover:text-[#0F2033]'
+                  }`}
+                >
+                  {nav.label}
+                </button>
+              );
+            })}
+          </nav>
 
-          {workspaceTab === 'playground' ? (
+          {workspaceTab === 'redesign' ? (
+            <button
+              type="button"
+              onClick={() => {
+                setRedesignView((prev) => (prev === 'landing' ? 'dashboard' : 'landing'));
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="h-10 px-4 rounded-full bg-[#0F2033] hover:bg-[#19324D] active:scale-[0.98] text-[#F8FAFC] text-xs font-semibold inline-flex items-center justify-center transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2033] focus-visible:outline-offset-2"
+            >
+              {redesignView === 'landing' ? 'Coba Dashboard' : 'Lihat Landing'}
+            </button>
+          ) : workspaceTab === 'playground' ? (
             <button
               type="button"
               onClick={() => setExternalTapTrigger((prev) => prev + 1)}
@@ -242,157 +186,144 @@ export default function App() {
             >
               Sentuh Kindy
             </button>
-          ) : workspaceTab === 'brand' ? (
+          ) : (
             <button
               type="button"
-              onClick={() => handleSwitchWorkspace('playground')}
+              onClick={() => {
+                setRedesignView('dashboard');
+                handleSwitchWorkspace('redesign');
+              }}
               className="h-10 px-4 rounded-full bg-[#0F2033] hover:bg-[#19324D] active:scale-[0.98] text-[#F8FAFC] text-xs font-semibold inline-flex items-center justify-center transition-all whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-[#0F2033] focus-visible:outline-offset-2"
             >
-              Buka Kamar Kindy
+              Buka Redesign Web
             </button>
-          ) : (
-            <a
-              href="#vote"
-              className="h-10 px-4 rounded-full bg-[#0F2033] hover:bg-[#19324D] text-[#F8FAFC] text-xs font-semibold inline-flex items-center justify-center transition-colors whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#0F2033] focus-visible:outline-offset-2"
-            >
-              Cast Vote
-            </a>
           )}
         </div>
       </header>
 
-      <div id="top" className="mx-auto max-w-[1200px] px-5 sm:px-8 py-8 sm:py-11 space-y-12">
-        {/* Hero Title & Primary Workspace Switcher */}
-        <section className="space-y-5">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="font-mono text-xs text-[#526478]">
-                {workspaceTab === 'playground'
-                  ? 'Kindy Companion · 60fps Soft-Matte 2.5D Spring Rig'
-                  : workspaceTab === 'brand'
-                    ? 'Kindy Brand System · Lineless Flat 2D · Logo, Maskot & Onboarding'
-                    : '2.5D Companion Exploration · Reference-Locked Concept Review'}
-              </div>
-              <h1 className="text-3xl sm:text-[40px] font-extrabold tracking-[-0.03em] leading-[1.12] text-[#0F2033] text-balance">
-                {workspaceTab === 'playground'
-                  ? 'Playground Animasi Kindy'
-                  : workspaceTab === 'brand'
-                    ? 'Identitas Logo, Maskot 2D & Onboarding Kindy'
-                    : 'Baby Seal vs. Friendly Little Monster'}
-              </h1>
-              <p className="text-[15px] sm:text-base text-[#526478] leading-relaxed text-balance">
-                {workspaceTab === 'playground'
-                  ? 'Animasi idle bernapas alami yang menyambung mulus dengan 3 reaksi sentuhan acak serta 3 aksi makan dan minum interaktif.'
-                  : workspaceTab === 'brand'
-                    ? 'Translasi karakter 2.5D Kindy menjadi sistem brand 2D geometris tanpa outline—lengkap dengan app icon close-up, lockup logo, 4 pose maskot 2D, dan prototype onboarding 9:16.'
-                    : 'Compare soft-matte clay-vinyl and plush-clay wellness companions across hero portraits, four-pose sheets, and calm neo-bento mobile screens.'}
-              </p>
-            </div>
+      <div id="top" className="mx-auto max-w-[1200px] px-5 sm:px-8 py-6 sm:py-10 space-y-10">
+        {/* Mobile-only compact workspace pills so mobile users can reach all 4 workspaces */}
+        <div className="md:hidden flex items-center gap-1.5 overflow-x-auto pb-1">
+          {(
+            [
+              { id: 'redesign', label: 'Redesign Web' },
+              { id: 'brand', label: 'Brand 2D' },
+              { id: 'playground', label: 'Kamar 2.5D' },
+              { id: 'gallery', label: 'Galeri' },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => handleSwitchWorkspace(tab.id)}
+              className={`min-h-[36px] px-3.5 rounded-full text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer ${
+                workspaceTab === tab.id
+                  ? 'bg-[#0F2033] text-[#F8FAFC]'
+                  : 'bg-[#F8FAFC] border border-[#D6E2EE] text-[#526478]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
 
-            {/* Clean Segmented Workspace Switcher (Below Header, Touch-Friendly) */}
-            <div className="flex flex-wrap items-center gap-3 self-start lg:self-end shrink-0">
-              <div
-                role="tablist"
-                aria-label="Pilih tampilan studio"
-                className="neo-bento-well rounded-full p-1 inline-flex items-center gap-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workspaceTab === 'brand'}
-                  onClick={() => setWorkspaceTab('brand')}
-                  className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
-                    workspaceTab === 'brand'
-                      ? 'bg-[#0F2033] text-[#F8FAFC]'
-                      : 'text-[#526478] hover:text-[#0F2033]'
-                  }`}
-                >
-                  Brand &amp; Onboarding 2D
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workspaceTab === 'playground'}
-                  onClick={() => setWorkspaceTab('playground')}
-                  className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
-                    workspaceTab === 'playground'
-                      ? 'bg-[#0F2033] text-[#F8FAFC]'
-                      : 'text-[#526478] hover:text-[#0F2033]'
-                  }`}
-                >
-                  Kamar Kindy 2.5D
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={workspaceTab === 'gallery'}
-                  onClick={() => setWorkspaceTab('gallery')}
-                  className={`min-h-[40px] px-4 py-2 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
-                    workspaceTab === 'gallery'
-                      ? 'bg-[#0F2033] text-[#F8FAFC]'
-                      : 'text-[#526478] hover:text-[#0F2033]'
-                  }`}
-                >
-                  Galeri Konsep
-                </button>
-              </div>
-            </div>
-          </div>
-
-          {/* Unboxed Shared Color Token Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D6E2EE]">
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-[#526478]">
-              {STUDIO_PALETTE.map((swatch) => (
-                <div key={swatch.hex} className="inline-flex items-center gap-2 whitespace-nowrap">
-                  <span
-                    className="w-3.5 h-3.5 rounded-full border border-[#0F2033]/15 shrink-0"
-                    style={{ backgroundColor: swatch.hex }}
-                    aria-hidden="true"
-                  />
-                  <span className="text-[#0F2033] font-medium">{swatch.hex}</span>
-                  <span>{swatch.label}</span>
+        {/* Studio Header (Shown on Brand 2D, Kamar 2.5D, and Galeri; omitted on Redesign so Landing Hero owns above-the-fold) */}
+        {workspaceTab !== 'redesign' && (
+          <section className="space-y-5">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+              <div className="space-y-2.5 max-w-2xl">
+                <div className="font-mono text-xs text-[#526478]">
+                  {workspaceTab === 'playground'
+                    ? 'Kindy Companion · 60fps Soft-Matte 2.5D Spring Rig'
+                    : workspaceTab === 'brand'
+                      ? 'Kindy Brand System · Lineless Flat 2D · Logo, Maskot & Onboarding'
+                      : '2.5D Companion Exploration · Reference-Locked Concept Review'}
                 </div>
-              ))}
+                <h1 className="text-3xl sm:text-[40px] font-extrabold tracking-[-0.03em] leading-[1.12] text-[#0F2033] text-balance">
+                  {workspaceTab === 'playground'
+                    ? 'Playground Animasi Kindy'
+                    : workspaceTab === 'brand'
+                      ? 'Identitas Logo, Maskot 2D & Onboarding Kindy'
+                      : 'Baby Seal vs. Friendly Little Monster'}
+                </h1>
+                <p className="text-[15px] sm:text-base text-[#526478] leading-relaxed text-balance">
+                  {workspaceTab === 'playground'
+                    ? 'Animasi idle bernapas alami yang menyambung mulus dengan 3 reaksi sentuhan acak serta 3 aksi makan dan minum interaktif.'
+                    : workspaceTab === 'brand'
+                      ? 'Translasi karakter 2.5D Kindy menjadi sistem brand 2D geometris tanpa outline—lengkap dengan app icon close-up, lockup logo, 4 pose maskot 2D, dan prototype onboarding 9:16.'
+                      : 'Compare soft-matte clay-vinyl and plush-clay wellness companions across hero portraits, four-pose sheets, and calm neo-bento mobile screens.'}
+                </p>
+              </div>
             </div>
 
-            {workspaceTab === 'gallery' && (
-              <div
-                role="radiogroup"
-                aria-label="Filter concept view"
-                className="neo-bento-well rounded-full p-1 inline-flex items-center gap-1 shrink-0"
-              >
-                {(
-                  [
-                    { id: 'both', label: 'Side-by-Side' },
-                    { id: 'seal', label: 'Baby Seal' },
-                    { id: 'monster', label: 'Little Monster' },
-                  ] as const
-                ).map((option) => {
-                  const isActive = viewFilter === option.id;
-                  return (
-                    <button
-                      key={option.id}
-                      type="button"
-                      role="radio"
-                      aria-checked={isActive}
-                      onClick={() => handleFilterChange(option.id)}
-                      className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
-                        isActive
-                          ? 'bg-[#0F2033] text-[#F8FAFC]'
-                          : 'text-[#526478] hover:text-[#0F2033]'
-                      }`}
-                    >
-                      {option.label}
-                    </button>
-                  );
-                })}
+            {/* Unboxed Shared Color Token Strip */}
+            <div className="flex flex-wrap items-center justify-between gap-4 pt-4 border-t border-[#D6E2EE]">
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-mono text-[#526478]">
+                {STUDIO_PALETTE.map((swatch) => (
+                  <div key={swatch.hex} className="inline-flex items-center gap-2 whitespace-nowrap">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-[#0F2033]/15 shrink-0"
+                      style={{ backgroundColor: swatch.hex }}
+                      aria-hidden="true"
+                    />
+                    <span className="text-[#0F2033] font-medium">{swatch.hex}</span>
+                    <span>{swatch.label}</span>
+                  </div>
+                ))}
               </div>
-            )}
-          </div>
-        </section>
 
-        {/* WORKSPACE 1: BRAND, 2D MASCOT & ONBOARDING KIT */}
-        {workspaceTab === 'brand' ? (
+              {workspaceTab === 'gallery' && (
+                <div
+                  role="radiogroup"
+                  aria-label="Filter concept view"
+                  className="neo-bento-well rounded-full p-1 inline-flex items-center gap-1 shrink-0"
+                >
+                  {(
+                    [
+                      { id: 'both', label: 'Side-by-Side' },
+                      { id: 'seal', label: 'Baby Seal' },
+                      { id: 'monster', label: 'Little Monster' },
+                    ] as const
+                  ).map((option) => {
+                    const isActive = viewFilter === option.id;
+                    return (
+                      <button
+                        key={option.id}
+                        type="button"
+                        role="radio"
+                        aria-checked={isActive}
+                        onClick={() => handleFilterChange(option.id)}
+                        className={`px-3 py-1.5 rounded-full text-xs font-semibold cursor-pointer whitespace-nowrap shrink-0 transition-colors focus-visible:outline-2 focus-visible:outline-[#0F2033] ${
+                          isActive
+                            ? 'bg-[#0F2033] text-[#F8FAFC]'
+                            : 'text-[#526478] hover:text-[#0F2033]'
+                        }`}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* WORKSPACE 0: REDESIGNED KINDY WEB (Landing Page + App Dashboard) */}
+        {workspaceTab === 'redesign' ? (
+          <KindyRedesignStudio
+            activeView={redesignView}
+            onChangeView={setRedesignView}
+            onOpenOnboarding={() => {
+              handleSwitchWorkspace('brand');
+              window.setTimeout(() => {
+                document
+                  .getElementById('brand-onboarding')
+                  ?.scrollIntoView({ behavior: 'smooth' });
+              }, 80);
+            }}
+          />
+        ) : workspaceTab === 'brand' ? (
           <KindyBrandKit onEnterPlayground={() => handleSwitchWorkspace('playground')} />
         ) : workspaceTab === 'playground' ? (
           <div className="space-y-14">

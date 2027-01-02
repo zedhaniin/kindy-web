@@ -56,11 +56,11 @@ export function KindyModal({
             transition={{ type: "spring", stiffness: 380, damping: 28 }}
             onClick={(e) => e.stopPropagation()}
             className={cn(
-              "relative max-h-[88vh] w-full overflow-y-auto rounded-[28px] border-2 border-[#DCE6F0] border-b-[4px] border-b-[#C4D4E4] bg-[#FCFEFF] p-5 text-[#0F2033] shadow-[0_24px_48px_-14px_rgba(15,32,51,0.28)] sm:p-6",
+              "relative max-h-[88vh] w-full overflow-y-auto rounded-[28px] bg-[#FCFEFF] p-5 text-[#0F2033] shadow-[0_24px_48px_-14px_rgba(15,32,51,0.28)] sm:p-6",
               maxWidthClass
             )}
           >
-            <div className="mb-4 flex items-start justify-between gap-3 border-b-2 border-[#EBF1F6] pb-3">
+            <div className="mb-4 flex items-start justify-between gap-3 border-b-[1.5px] border-[#E6EEF5] pb-3">
               <div>
                 <h2 className="font-[family-name:var(--font-fredoka)] text-lg font-bold text-[#0F2033]">
                   {title}
